@@ -117,6 +117,7 @@ jq -n \
     wallpaperPath: "payload/wallpaper/flip2-wallpaper.png",
     catalogRenames: {
       "forkgram": "forkgram.apk",
+      "fluffychat": "fluffychat.apk",
       "intertune": "intertune.apk",
       "bouncy": "bouncy.apk",
       "astro-loop": "astro-loop.apk",
@@ -161,6 +162,7 @@ jq -n \
     wallpaperPath: "payload/wallpaper/flip2-wallpaper.png",
     catalogRenames: {
       "forkgram": "forkgram.apk",
+      "fluffychat": "fluffychat.apk",
       "intertune": "intertune.apk",
       "bouncy": "bouncy.apk",
       "astro-loop": "astro-loop.apk",

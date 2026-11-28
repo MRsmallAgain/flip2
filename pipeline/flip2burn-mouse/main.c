@@ -238,6 +238,8 @@ typedef struct
   char cfg_portrait_gamepad_pkgs[512];
   char cfg_native_bypass_pkgs[512];
   char cfg_portrait_sdl_pointer_pkgs[512];
+  /** Chat/IME apps: * and # reach null-keyboard (PTT + STT lang cycle), not gamepad RT. */
+  char cfg_ime_stt_pkgs[512];
   int keypad_detached;
   int landscape_cursor_override;
   int mouse_manual; /* left-soft toggle only; portrait SDL auto-mouse does not set */
@@ -535,6 +537,7 @@ static void cfg_load_gamepad(void)
   app_state.cfg_portrait_gamepad_pkgs[0] = '\0';
   app_state.cfg_native_bypass_pkgs[0] = '\0';
   app_state.cfg_portrait_sdl_pointer_pkgs[0] = '\0';
+  app_state.cfg_ime_stt_pkgs[0] = '\0';
   if (!f)
     return;
   char line[256];
@@ -586,6 +589,15 @@ static void cfg_load_gamepad(void)
         n = sizeof app_state.cfg_portrait_sdl_pointer_pkgs - 1;
       memcpy(app_state.cfg_portrait_sdl_pointer_pkgs, val, n);
       app_state.cfg_portrait_sdl_pointer_pkgs[n] = '\0';
+    }
+    else if (strncmp(line, "ime_stt_packages=", 17) == 0)
+    {
+      char *val = line + 17;
+      size_t n = strcspn(val, "\r\n");
+      if (n >= sizeof app_state.cfg_ime_stt_pkgs)
+        n = sizeof app_state.cfg_ime_stt_pkgs - 1;
+      memcpy(app_state.cfg_ime_stt_pkgs, val, n);
+      app_state.cfg_ime_stt_pkgs[n] = '\0';
     }
   }
   fclose(f);
@@ -673,6 +685,7 @@ static int fg_cached_portrait_gp;
 static int fg_cached_native_bypass;
 static int fg_cached_portrait_sdl_ptr;
 static int fg_cached_launcher4;
+static int fg_cached_ime_stt;
 
 static int poll_interval_ms(void)
 {
@@ -735,6 +748,8 @@ fg_cache_from_focus:
   fg_cached_portrait_sdl_ptr =
       focus_line_has_pkg_in_list(focus, app_state.cfg_portrait_sdl_pointer_pkgs);
   fg_cached_launcher4 = strstr(focus, LAUNCHER4_PKG) != NULL;
+  fg_cached_ime_stt =
+      focus_line_has_pkg_in_list(focus, app_state.cfg_ime_stt_pkgs);
 }
 
 static int foreground_in_launcher4(void)
@@ -760,6 +775,19 @@ static int foreground_in_native_bypass_list(void)
 static int foreground_in_portrait_sdl_pointer_list(void)
 {
   return fg_cached_portrait_sdl_ptr;
+}
+
+static int foreground_in_ime_stt_list(void)
+{
+  return fg_cached_ime_stt;
+}
+
+/* In chat/IME apps, * / # must reach null-keyboard (PTT, STT lang cycle). */
+static int ime_stt_star_pound_passthrough(int code)
+{
+  if (!foreground_in_ime_stt_list())
+    return 0;
+  return code == STAR_CODE || code == POUND_CODE;
 }
 
 /* Portrait SDL pointer: smaller steps (SDL_PTR_*), debounced OK only. */
@@ -2124,6 +2152,8 @@ static int handle_input_event(device_t *dev, struct input_event *ev)
       }
       return MUTE_EVENT;
     }
+    if (ime_stt_star_pound_passthrough(ev->code))
+      return PASS_THRU_EVENT;
     return gamepad_handle_key(ev->code, ev->value);
   }
 
@@ -2197,8 +2227,11 @@ static int handle_input_event(device_t *dev, struct input_event *ev)
       return MUTE_EVENT;
     }
 
-    if (ev->code == POUND_CODE)
+    if (ev->code == POUND_CODE && !foreground_in_ime_stt_list())
       ev->code = KEY_SEND;
+
+    if (ime_stt_star_pound_passthrough(ev->code) && !app_state.star_ime_handoff)
+      return PASS_THRU_EVENT;
 
     return mouse_handle_event(dev, ev);
   }

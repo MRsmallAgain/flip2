@@ -106,10 +106,6 @@ if { [ "$FLAVOR" = full ] || [ "$FLAVOR" = base ]; } && [ -f "$MOD/payload/data/
     [ -n "$line" ] || continue
     mid=${line%% *}
     f=${line#* }
-    if [ "$mid" = flip2burnMouse ]; then
-      echo "skip module: flip2burnMouse (wizard Arcade profile only)"
-      continue
-    fi
     T=/data/adb/modules/$mid
     mkdir -p "$T"
     if unzip -o "$MOD/payload/modules/$f" -d "$T/" >/dev/null 2>&1; then
@@ -118,21 +114,21 @@ if { [ "$FLAVOR" = full ] || [ "$FLAVOR" = base ]; } && [ -f "$MOD/payload/data/
       echo "FAILED to unpack module: $mid"
     fi
   done < "$MOD/payload/data/modules.txt"
-  for LEG in FlipMouseArcade flip2burnMouse; do
+  for LEG in FlipMouse FlipMouseArcade; do
     L=/data/adb/modules/$LEG
     if [ -d "$L" ]; then
       touch "$L/disable"
       rm -f "$L/update"
-      echo "disabled $LEG (Base flash default is FlipMouse)"
+      echo "disabled legacy $LEG (replaced by flip2burnMouse)"
     fi
   done
-  FM=/data/adb/modules/FlipMouse
+  FM=/data/adb/modules/flip2burnMouse
   if [ -x "$FM/mouse" ]; then
     rm -f "$FM/update" "$FM/disable"
     chmod 755 "$FM/mouse" "$FM/service.sh" 2>/dev/null
     chmod 644 "$FM/module.prop" 2>/dev/null
     nohup sh "$FM/service.sh" </dev/null >/dev/null 2>&1 &
-    echo "FlipMouse daemon started"
+    echo "flip2burnMouse daemon started"
   fi
 fi
 
@@ -159,7 +155,7 @@ if [ -f "$MOD/payload/data/gamepad.conf" ]; then
     [ -n "$line" ] || continue
     key="${line%%=*}"
     case "$key" in
-    block_cursor_toggle_packages|portrait_gamepad_packages|native_keypad_bypass_packages|portrait_sdl_pointer_packages)
+    block_cursor_toggle_packages|portrait_gamepad_packages|native_keypad_bypass_packages|portrait_sdl_pointer_packages|ime_stt_packages)
       sed -i "/^${key}=/d" "$GP" 2>/dev/null || true
       echo "$line" >> "$GP"
       echo "gamepad.conf: $line"

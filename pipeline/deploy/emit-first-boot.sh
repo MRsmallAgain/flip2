@@ -140,3 +140,20 @@ if [[ -n "$SDL_PTR" ]]; then
   printf 'echo '\''portrait_sdl_pointer_packages=%s'\'' >> "$GP"\n' "$SDL_PTR"
   printf 'chmod 0664 "$GP" 2>/dev/null || true\n'
 fi
+
+echo ""
+echo "# --- gamepad.conf (image_policy.ime_stt) ---"
+IME_STT="$(jq -r '
+  [.components[]
+   | select((.tiers | index("image")) or (.tiers | index("full")))
+   | select(.image_policy.ime_stt == true)
+   | .package
+   | select(. != null and . != "")] | unique | join(",")' "$MANIFEST")"
+if [[ -n "$IME_STT" ]]; then
+  printf "mkdir -p /data/local/flip2\n"
+  printf "GP=/data/local/flip2/gamepad.conf\n"
+  printf '[ ! -f "$GP" ] && printf '\''landscape_auto=1\nenabled=0\n'\'' > "$GP"\n'
+  printf 'sed -i '\''/^ime_stt_packages=/d'\'' "$GP" 2>/dev/null || true\n'
+  printf 'echo '\''ime_stt_packages=%s'\'' >> "$GP"\n' "$IME_STT"
+  printf 'chmod 0664 "$GP" 2>/dev/null || true\n'
+fi

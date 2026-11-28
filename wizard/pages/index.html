@@ -105,6 +105,7 @@
     </p>
   </div>
   <p class="guide-intro">Your profile decides which apps, Magisk modules, and phone settings this setup installs—pick one below.</p>
+  <p class="note" id="bundled-apps-hint">Optional apps (e.g. FluffyChat) default <strong>off</strong> for Apply. Open the <button type="button" class="tier-jump" data-goto-step="apps">Bundled Apps</button> tab before Set up to turn items on or off.</p>
   <div id="profile-list"></div>
   <p id="profile-msg" class="status"></p>
   <div id="arcade-acceptance" class="profile-flags hidden" role="group" aria-labelledby="arcade-accept-label">
@@ -118,43 +119,21 @@
   <button type="button" class="big-btn" id="start-setup-btn" data-goto-step="prepare">Start setup</button>
   <button type="button" class="big-btn secondary" data-goto-step="apps">Phone already done?</button>
 
-  <details class="apps-panel tier-blocks-advanced">
-    <summary>More: operate &amp; recover</summary>
-    <article class="tier-block" id="tier-setup">
-      <h3 class="tier-title"><span class="tier-n">1</span> Setup</h3>
-      <p class="tier-lead">Type <code>yes</code>, get files, install, check.</p>
-      <p class="tier-jumps">
-        <button type="button" class="tier-jump" data-goto-step="prepare">Set up</button>
-      </p>
-    </article>
-
-    <article class="tier-block" id="tier-operate">
-      <h3 class="tier-title"><span class="tier-n">2</span> Operate</h3>
-      <p class="tier-lead">Apply, <code>manage</code>, backup on <b>Device</b>, <code>unroot</code>.</p>
-      <p class="tier-jumps">
-        <button type="button" class="tier-jump" data-goto-step="apps">Bundled Apps</button><span class="sep">·</span>
-        <button type="button" class="tier-jump" data-goto-step="device">Device (backup)</button>
-      </p>
-    </article>
-
-    <article class="tier-block tier-block--recover" id="tier-recover">
-      <h3 class="tier-title"><span class="tier-n">3</span> Recover</h3>
-      <p class="tier-lead">Donor only — boot flash; wipe on phone.</p>
-      <p class="tier-jumps">
-        <button type="button" class="tier-jump" data-goto-step="root">Erase and root</button><span class="sep">·</span>
-        <button type="button" class="tier-jump" data-goto-step="factory">Return to factory</button>
-      </p>
-      <details class="tier-details">
-        <summary>Power cycle (rooting)</summary>
-        <img class="guide-figure" src="../assets/guide-power-cycle.svg" alt="Reboot with USB; or remove USB and battery, reinsert battery, plug USB about one second later" width="720" height="200">
-        <p class="note">Battery pull only for preloader during root.</p>
-      </details>
-    </article>
+  <details class="apps-panel tier-jumps-compact">
+    <summary>Other steps (Set up, Device, root, factory)</summary>
+    <p class="tier-jumps action-row action-row--compact">
+      <button type="button" class="tier-jump ghost small" data-goto-step="prepare">Set up</button>
+      <button type="button" class="tier-jump ghost small" data-goto-step="apps">Bundled Apps</button>
+      <button type="button" class="tier-jump ghost small" data-goto-step="device">Device</button>
+      <button type="button" class="tier-jump ghost small" data-goto-step="root">Erase and root</button>
+      <button type="button" class="tier-jump ghost small" data-goto-step="factory">Return to factory</button>
+    </p>
   </details>
 </section>
 
 <section class="step step-compact" id="step-apps">
   <h2>Bundled Apps</h2>
+  <p class="note apps-lead">Uncheck <strong>Apply</strong> to skip an item on the next profile push. <strong>Apply</strong> here opens Set up install — same as first-time setup.</p>
   <div id="apps-rows"></div>
   <div class="action-row action-row--compact">
     <button type="button" id="apps-refresh" class="ghost">Refresh</button>
@@ -163,11 +142,13 @@
     <span id="apps-msg" class="status"></span>
   </div>
   <pre class="log hidden" id="apps-log"></pre>
-  <details class="apps-panel hidden" id="bridges-panel">
-    <summary>Unified messaging (Matrix bridges)</summary>
-    <p class="note">Forkgram stays Telegram. FluffyChat + bridged WhatsApp, Signal, Google Voice. <a href="../../docs/BRIDGES-FLIP2.md" target="_blank" rel="noopener">Docs</a></p>
+  <details class="apps-panel apps-advanced-panel">
+    <summary>Advanced (messaging, Managed, unroot)</summary>
+    <details class="apps-subpanel hidden" id="bridges-panel">
+      <summary>Unified messaging (Matrix bridges)</summary>
+      <p class="note">Forkgram stays Telegram. FluffyChat + bridged WhatsApp, Signal, Google Voice. <a href="../../docs/BRIDGES-FLIP2.md" target="_blank" rel="noopener">Docs</a></p>
     <label class="stacked">Homeserver URL
-      <input type="url" id="bridges-homeserver" class="wide" autocomplete="off" spellcheck="false">
+      <input type="url" id="bridges-homeserver" class="wide" autocomplete="off" spellcheck="false" value="https://bridge.flip2burn.online" placeholder="https://bridge.flip2burn.online">
     </label>
     <div class="action-row action-row--compact">
       <button type="button" id="bridges-copy-hs" class="ghost small">Copy URL</button>
@@ -218,38 +199,41 @@
     <p class="note" id="bridges-tier-note"></p>
     <p class="note">Sign into Matrix on the phone, then DM each bridge bot and send the pairing command shown.</p>
     <div id="bridges-bot-list" class="bridges-bot-list"></div>
-    <span id="bridges-msg" class="status"></span>
-  </details>
-  <details class="apps-panel">
-    <summary>Device owner (Managed)</summary>
-    <div id="apps-owner" class="hidden">
-      <p id="apps-owner-warn" class="warn"></p>
-      <p>No accounts on phone. Type <b>manage</b>.</p>
-      <label class="inline">Type <b>manage</b>: <input id="apps-owner-input" autocomplete="off" size="8"></label>
-      <div class="action-row action-row--compact">
-        <button type="button" id="apps-owner-btn" disabled>Set device owner</button>
-        <span id="apps-owner-msg" class="status"></span>
+      <span id="bridges-msg" class="status"></span>
+    </details>
+    <details class="apps-subpanel">
+      <summary>Device owner (Managed)</summary>
+      <div id="apps-owner" class="hidden">
+        <p id="apps-owner-warn" class="warn"></p>
+        <p>No accounts on phone. Type <b>manage</b>.</p>
+        <label class="inline">Type <b>manage</b>: <input id="apps-owner-input" autocomplete="off" size="8"></label>
+        <div class="action-row action-row--compact">
+          <button type="button" id="apps-owner-btn" disabled>Set device owner</button>
+          <span id="apps-owner-msg" class="status"></span>
+        </div>
       </div>
-    </div>
-  </details>
-  <details class="apps-panel">
-    <summary>Unroot (last)</summary>
-    <p>Type <b>unroot</b> — marks modules, turns off USB debugging. Finish in Magisk on phone.</p>
-    <label class="inline">Type <b>unroot</b>: <input id="apps-unroot-input" autocomplete="off" size="8"></label>
-    <div class="action-row action-row--compact">
-      <button type="button" id="apps-unroot-btn" disabled>Unroot</button>
-      <span id="apps-unroot-msg" class="status"></span>
-    </div>
+    </details>
+    <details class="apps-subpanel">
+      <summary>Unroot (last)</summary>
+      <p>Type <b>unroot</b> — marks modules, turns off USB debugging. Finish in Magisk on phone.</p>
+      <label class="inline">Type <b>unroot</b>: <input id="apps-unroot-input" autocomplete="off" size="8"></label>
+      <div class="action-row action-row--compact">
+        <button type="button" id="apps-unroot-btn" disabled>Unroot</button>
+        <span id="apps-unroot-msg" class="status"></span>
+      </div>
+    </details>
   </details>
   <p class="note">Contacts, messages, and apps backup live on the <b>Device</b> tab.</p>
 </section>
 
 <section class="step step-compact hidden" id="step-credit" hidden aria-hidden="true"></section>
 
+<div id="step-prepare-bundle" class="step step-prepare-bundle step-compact hidden" data-prepare-bundle="1">
 <!-- 2: downloads + checksums -->
-	<section class="step step-compact" id="step-download">
-	  <h2>Get files</h2>
-	  <p class="step-lead">Confirm profile and consent, then download or pick verified copies on this PC.</p>
+	<section class="step step-compact prepare-substep" id="step-download">
+		  <h2>Get files</h2>
+		  <p class="step-lead">Confirm profile and consent, then download or pick verified copies on this PC.</p>
+		  <p class="note prepare-bundle-hint">Only checked items on <button type="button" class="tier-jump" data-goto-step="apps">Bundled Apps</button> are required here and on the phone.</p>
 	  <div id="credit-status-rows" class="status-rows" aria-live="polite">
 	    <div class="status-row"><span><span class="status-dot wait" id="credit-dot-phone"></span>Phone</span><strong id="credit-val-phone">—</strong></div>
 	    <div class="status-row"><span><span class="status-dot wait" id="credit-dot-profile"></span>Profile</span><strong id="credit-val-profile">—</strong></div>
@@ -259,28 +243,24 @@
 	    <label class="inline">Type <b>yes</b> to allow downloads: <input id="gate-input" autocomplete="off" size="6"></label>
 	    <span id="gate-msg" class="note"></span>
 	  </div>
-	  <p class="note">Typing <b>yes</b> confirms you have opened <b>Credits</b> below and reviewed each maintainer's repository and license, and that you thank them for their work. It only unlocks the download buttons — this PC fetches the listed files and checks each SHA-256. Nothing is sent to the phone until you press Install.</p>
+	  <p class="note">Typing <b>yes</b> confirms you reviewed <b>Credits &amp; safety</b> below. Downloads stay on this PC until Install.</p>
 	  <details class="apps-panel">
-	    <summary>Credits (authors &amp; links)</summary>
+	    <summary>Credits &amp; safety</summary>
 	    <div class="table-scroll">
 	      <table id="credit-table">
 	        <thead><tr><th>What</th><th>Credit</th><th>Link</th></tr></thead>
 	        <tbody></tbody>
 	      </table>
 	    </div>
-	  </details>
-	  <details class="apps-panel">
-	    <summary>Safety paths</summary>
 	    <table class="safety-paths">
-	      <thead><tr><th>Path</th><th>Flashes?</th><th>Wipes?</th></tr></thead>
+	      <thead><tr><th>Path</th><th>Flash?</th><th>Wipe?</th></tr></thead>
 	      <tbody>
-	        <tr><td><b>Prepare install</b></td><td>No</td><td>No</td></tr>
-	        <tr><td><b>Release zip</b></td><td>No</td><td>No</td></tr>
-	        <tr><td><b>Tier 3: erase and root</b></td><td><code>boot</code></td><td><b>Yes</b></td></tr>
-	        <tr><td><b>Tier 3: return to factory</b></td><td><code>boot</code></td><td>On phone</td></tr>
+	        <tr><td>Prepare install</td><td>No</td><td>No</td></tr>
+	        <tr><td>Erase and root</td><td><code>boot</code></td><td><b>Yes</b></td></tr>
+	        <tr><td>Return to factory</td><td><code>boot</code></td><td>On phone</td></tr>
 	      </tbody>
 	    </table>
-	    <p class="warn">Prepare: no super/system/preloader. Tier 3: <code>docs/SAFETY.md</code>.</p>
+	    <p class="warn">Prepare: no super/system/preloader. See <code>docs/SAFETY.md</code>.</p>
 	  </details>
 	  <p class="note">The first full download can take <b>10+ minutes</b> — large installer zips and voice models verify one file at a time. The status line may sit on one number for a while; that is normal.</p>
 	  <details class="apps-panel dl-files-panel" id="dl-files-panel">
@@ -312,7 +292,7 @@
 </section>
 
 	<!-- 3: udev pause -->
-	<section class="step" id="step-udev">
+	<section class="step prepare-substep" id="step-udev">
 	  <h2>USB rules</h2>
 	  <p class="step-lead" id="udev-lead">One-time on Linux — then replug the phone.</p>
 	  <p class="note hidden" id="udev-windows-note">On Windows, for adb (and fastboot after rooting) download <a href="https://dl.google.com/android/repository/usb_driver_r13-windows.zip" target="_blank" rel="noopener">Google USB driver ZIP</a> (no account), unpack, Device Manager → Browse → <code>usb_driver</code> folder. Rooting <b>VCOM</b> is bundled in the app — <b>VCOM driver steps</b> — not on Google’s site. No udev file — press <b>Continue</b>.</p>
@@ -337,7 +317,7 @@
 </section>
 
 <!-- 4: connect -->
-<section class="step" id="step-usb">
+<section class="step prepare-substep" id="step-usb">
   <div class="step-hero-compact">
     <div class="hero-icon" aria-hidden="true">🔌</div>
     <p class="hero-title">Allow USB debugging</p>
@@ -358,7 +338,7 @@
 </section>
 
 <!-- 5: install -->
-<section class="step" id="step-install">
+<section class="step prepare-substep" id="step-install">
   <h2>Put on phone</h2>
   <p class="step-lead">Needs root on the phone.</p>
   <p class="note">Pushing many files and running <code>install.sh</code> on the phone can take <b>several minutes</b> — large APKs, Sherpa models, and Magisk modules install sequentially. While <code>install.sh</code> runs as root the log may pause until the script finishes; that is normal.</p>
@@ -390,7 +370,7 @@
 </section>
 
 <!-- 6: verify -->
-<section class="step" id="step-verify">
+<section class="step prepare-substep" id="step-verify">
   <h2>Check phone</h2>
   <p class="step-lead">Runs checks on the device.</p>
   <div id="ver-celebrate" class="verify-celebrate hidden" aria-live="polite">
@@ -415,6 +395,7 @@
     <button class="ghost" data-back="install">Back</button>
   </div>
 </section>
+</div>
 
 <!-- rooting slice: not linked from the step bar -->
 <section class="step" id="step-root" hidden>
@@ -790,6 +771,7 @@
 <script src="js/fastboot.js"></script>
 <script src="js/profiles.js"></script>
 <script src="js/manager.js"></script>
+<script src="js/bridge-defaults.js"></script>
 <script src="js/bridges.js"></script>
 <script src="js/device.js"></script>
 <script src="js/main.js"></script>

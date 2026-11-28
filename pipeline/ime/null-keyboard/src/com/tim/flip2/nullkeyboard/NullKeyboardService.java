@@ -119,6 +119,8 @@ public class NullKeyboardService extends InputMethodService {
     private boolean mSttHadComposingPartial;
     /** Skip onIdle composing clear right after commit — avoids wiping smart-cap text some chats leave composing. */
     private boolean mSttSkipIdleDiscard;
+    /** # while listening: avoid discardSttComposing on stop; cancel mic restart if * released. */
+    private boolean mSttLangSwitchActive;
     /** Timestamp after STT commit — some chats leave stale composing; extra clear helps DEL/BACK. */
     private long mSttCommitAtMs;
 
@@ -183,15 +185,34 @@ public class NullKeyboardService extends InputMethodService {
             @Override
             public void onPreparing() {
                 mSttHadComposingPartial = false;
-                mSttSkipIdleDiscard = false;
+                if (!mSttLangSwitchActive) {
+                    mSttSkipIdleDiscard = false;
+                }
                 String lang = SherpaSttHelper.getLang(NullKeyboardService.this);
                 showNotice("Preparing mic (" + lang.toUpperCase() + ")… speak now", true);
+                if (mSttLangSwitchActive && !mStarKeyDown) {
+                    Log.i("Flip2IME", "lang switch cancel — * released during model load");
+                    mSttLangSwitchActive = false;
+                    mStt.stopListening(false);
+                }
             }
 
             @Override
             public void onListening() {
                 String lang = SherpaSttHelper.getLang(NullKeyboardService.this);
+                if (mSttLangSwitchActive && !mStarKeyDown) {
+                    Log.i("Flip2IME", "lang switch cancel — * up before listening");
+                    mSttLangSwitchActive = false;
+                    mStt.stopListening(false);
+                    return;
+                }
+                mSttLangSwitchActive = false;
                 showNotice("Listening (" + lang.toUpperCase() + ") — release * to stop", true);
+                mSttSkipIdleDiscard = false;
+                if (mStarKeyDown) {
+                    mStarSttSession = true;
+                    Log.i("Flip2IME", "listening re-arm star ptt (lang switch or restart)");
+                }
             }
 
             @Override
@@ -212,6 +233,7 @@ public class NullKeyboardService extends InputMethodService {
 
             @Override
             public void onError(String message) {
+                mSttLangSwitchActive = false;
                 toast(message);
                 hideNoticeIfListening();
             }
@@ -1421,6 +1443,8 @@ public class NullKeyboardService extends InputMethodService {
             if (action == KeyEvent.ACTION_DOWN && event.getRepeatCount() == 0) {
                 String next = SherpaSttHelper.cycleLang(this);
                 toast("STT lang: " + next.toUpperCase());
+                mSttLangSwitchActive = true;
+                mSttSkipIdleDiscard = true;
                 mStt.switchLangAndListen();
             }
             return true;

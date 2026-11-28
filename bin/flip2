@@ -27,9 +27,9 @@ Commands:
   navoverlay <sub>   framework-res RRO (menu bar/navbar 0px): build | install | status | rollback
   tagdrawer <sub>    Pixel Tag Drawer system (Magisk): pack | install | rollback | status
   vmouse <sub>       Simple mouse (neutronscott simple-release1): install | status
-  flip2burn-mouse    flip2burnMouse (gamepad + cursor + STT * handoff, Magisk): build | install | status | rollback
-  flipmouse          FlipMouse (deprecated portrait mouse, Base profile): build | install | status | rollback
-  flipmouse-arcade   (deprecated) use flip2 flip2burn-mouse — old FlipMouseArcade module frozen
+  flip2burn-mouse    flip2burnMouse (gamepad + cursor + IME * / #, Magisk): build | install | status | rollback
+  flipmouse          (deprecated) alias for flip2burn-mouse
+  flipmouse-arcade   (deprecated) alias for flip2burn-mouse
   gamepad <sub>      Landscape virtual gamepad (Magisk): build | install | status | rollback
   forkgram <sub>     Patched Forkgram APK: patch | release (BACK deletes in text fields)
   fluffychat <sub>   Matrix client (bridged WA/Signal/GV): release | patch
@@ -204,19 +204,20 @@ case "$cmd" in
     esac
     ;;
   flipmouse)
+    echo "flip2: flipmouse is deprecated — use: flip2 flip2burn-mouse $*" >&2
     sub="${1:-help}"
     shift || true
     case "$sub" in
-      build)    exec "$FLIP2_ROOT/pipeline/flipmouse/build.sh" "$@" ;;
-      install)  exec "$FLIP2_ROOT/pipeline/flipmouse/install.sh" ;;
-      status)   exec "$FLIP2_ROOT/pipeline/flipmouse/status.sh" ;;
-      rollback) exec "$FLIP2_ROOT/pipeline/flipmouse/rollback.sh" ;;
       build-system)
-        exec "$FLIP2_ROOT/pipeline/flipmouse/build-system.sh" "$@" ;;
+        echo "flip2: build-system was legacy FlipMouse in system image — use installer tiers" >&2
+        exit 1
+        ;;
+      build)    exec "$FLIP2_ROOT/pipeline/flip2burn-mouse/build.sh" "$@" ;;
+      install)  exec "$FLIP2_ROOT/pipeline/flip2burn-mouse/install.sh" ;;
+      status)   exec "$FLIP2_ROOT/pipeline/flip2burn-mouse/status.sh" ;;
+      rollback) exec "$FLIP2_ROOT/pipeline/flip2burn-mouse/rollback.sh" ;;
       help|-h|--help)
-        echo "Usage: flip2 flipmouse {build|install|status|rollback|build-system}"
-        echo "  Deprecated portrait mouse — Base/Slim wizard. No new features."
-        echo "  Arcade stack: flip2 flip2burn-mouse"
+        echo "Usage: flip2 flipmouse {build|install|status|rollback} — forwards to flip2burn-mouse"
         ;;
       *) echo "Unknown flipmouse subcommand: $sub" >&2; exit 1 ;;
     esac
@@ -480,6 +481,21 @@ case "$cmd" in
         echo "  See docs/IMAGE-BUILD.md."
         ;;
       *) echo "Unknown image subcommand: $sub" >&2; exit 1 ;;
+    esac
+    ;;
+  catalog)
+    sub="${1:-help}"
+    shift || true
+    case "$sub" in
+      verify)
+        exec bash "$FLIP2_ROOT/pipeline/wizard/verify-catalog-pins.sh" "$@"
+        ;;
+      help|-h|--help)
+        echo "Usage: flip2 catalog verify [--id ID] [--fix-hint]"
+        echo "  Compare catalog.json sha256/size to live download URLs."
+        echo "  After drift: update wizard/catalog.json, flip2 wizard pins, source-fetch."
+        ;;
+      *) echo "Unknown catalog subcommand: $sub" >&2; exit 1 ;;
     esac
     ;;
   wizard)

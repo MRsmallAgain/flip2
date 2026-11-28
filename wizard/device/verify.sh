@@ -54,46 +54,6 @@ want() {
   return 1
 }
 
-# --- mouse daemon (FlipMouse base vs flip2burnMouse arcade) -------------------
-check_mouse_legacy() {
-  leg=$1
-  if [ ! -d "/data/adb/modules/$leg" ]; then
-    echo "PASS: $leg not installed (expected)"
-    PASS=$((PASS + 1))
-  elif [ -f "/data/adb/modules/$leg/disable" ]; then
-    echo "PASS: $leg disabled"
-    PASS=$((PASS + 1))
-  else
-    echo "FAIL: $leg still enabled — install.sh should clear the other stack"
-    FAILS=$((FAILS + 1))
-  fi
-}
-if want flipmouse; then
-  FM_WANT=/data/adb/modules/FlipMouse
-  if pgrep -f "$FM_WANT/mouse" >/dev/null 2>&1; then
-    echo "PASS: FlipMouse daemon running"
-    PASS=$((PASS + 1))
-  else
-    echo "FAIL: FlipMouse daemon running (reboot, or run install.sh again)"
-    FAILS=$((FAILS + 1))
-  fi
-  check_mouse_legacy flip2burnMouse
-  check_mouse_legacy FlipMouseArcade
-elif want flip2burn_mouse; then
-  FM_WANT=/data/adb/modules/flip2burnMouse
-  if pgrep -f "$FM_WANT/mouse" >/dev/null 2>&1; then
-    echo "PASS: flip2burnMouse daemon running"
-    PASS=$((PASS + 1))
-  else
-    echo "FAIL: flip2burnMouse daemon running (reboot, or run install.sh again)"
-    FAILS=$((FAILS + 1))
-  fi
-  check_mouse_legacy FlipMouse
-  check_mouse_legacy FlipMouseArcade
-else
-  echo "NOTE: skip mouse module"
-fi
-
 # --- Null Keyboard is the default IME ---------------------------------------
 if want ime; then
   IME=$(settings get secure default_input_method 2>/dev/null)
@@ -142,6 +102,11 @@ if want forkgram; then
   check "Forkgram installed" pm path org.forkgram.classic
 else
   echo "NOTE: skip forkgram"
+fi
+if want fluffychat; then
+  check "FluffyChat installed" pm path chat.fluffy.fluffychat
+else
+  echo "NOTE: skip fluffychat"
 fi
 if want materialfiles; then
   check "Material Files installed" pm path me.zhanghai.android.files
@@ -275,6 +240,35 @@ else
 fi
 else
   echo "NOTE: skip wallpaper"
+fi
+
+# --- flip2burnMouse ---
+check_mouse_legacy() {
+  leg=$1
+  if [ ! -d "/data/adb/modules/$leg" ]; then
+    echo "PASS: $leg not installed (expected)"
+    PASS=$((PASS + 1))
+  elif [ -f "/data/adb/modules/$leg/disable" ]; then
+    echo "PASS: $leg disabled"
+    PASS=$((PASS + 1))
+  else
+    echo "FAIL: $leg still enabled — install.sh should clear legacy stacks"
+    FAILS=$((FAILS + 1))
+  fi
+}
+if want flip2burn_mouse; then
+  FM_WANT=/data/adb/modules/flip2burnMouse
+  if pgrep -f "$FM_WANT/mouse" >/dev/null 2>&1; then
+    echo "PASS: flip2burnMouse daemon running"
+    PASS=$((PASS + 1))
+  else
+    echo "FAIL: flip2burnMouse daemon running (reboot, or run install.sh again)"
+    FAILS=$((FAILS + 1))
+  fi
+  check_mouse_legacy FlipMouse
+  check_mouse_legacy FlipMouseArcade
+else
+  echo "NOTE: skip mouse module"
 fi
 # END GENERATED
 

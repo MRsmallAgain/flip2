@@ -1,20 +1,24 @@
 {
   "$comment": "Flip2 manager profiles. Canonical copy; wizard/profiles.json must stay byte-identical so the page can fetch it. Component ids match pipeline/deploy/manifest.json, plus sherpa-en and sherpa-uk (speech tarballs, not manifest components).",
+  "componentDefaults": {
+    "fluffychat": false
+  },
   "profiles": [
     {
       "id": "base",
       "label": "Base",
       "enabled": true,
-      "summary": "Today's full wizard install: modules, Launcher4, Null Keyboard, Forkgram, Material Files, AppShelf, F-Droid Basic, NewPipe, VLC, Intertune, Bouncy, home keys, 321×428, wallpaper, Sherpa-ONNX STT (EN+UK). FlipMouse (deprecated portrait mouse) — not flip2burnMouse.",
+      "summary": "Today's full wizard install: modules, Launcher4, Null Keyboard, Forkgram, optional FluffyChat (Matrix; Apply off by default), Material Files, AppShelf, F-Droid Basic, NewPipe, VLC, Intertune, Bouncy, home keys, 321×428, wallpaper, Sherpa-ONNX STT (EN+UK). flip2burnMouse (gamepad + cursor + IME * / #).",
       "components": [
         "navoverlay",
         "keypad",
-        "flipmouse",
+        "flip2burn_mouse",
         "tagdrawer",
         "launcher_overlay",
         "launcher4",
         "ime",
         "forkgram",
+        "fluffychat",
         "materialfiles",
         "appshelf",
         "fdroid_basic",
@@ -37,12 +41,13 @@
       "components": [
         "navoverlay",
         "keypad",
-        "flipmouse",
+        "flip2burn_mouse",
         "tagdrawer",
         "launcher_overlay",
         "launcher4",
         "ime",
         "forkgram",
+        "fluffychat",
         "materialfiles",
         "appshelf",
         "fdroid_basic",
@@ -97,6 +102,7 @@
         "launcher4",
         "ime",
         "forkgram",
+        "fluffychat",
         "materialfiles",
         "appshelf",
         "fdroid_basic",
@@ -120,8 +126,8 @@
       "adds": [
         "fluffychat"
       ],
-      "summary": "Base plus FluffyChat (Matrix) for bridged WhatsApp, Signal, and Google Voice. Forkgram stays for Telegram. See docs/BRIDGES-FLIP2.md.",
-      "warning": "Requires Matrix homeserver and bridges (tier 1–2). Patched FluffyChat mirror not in catalog yet — use flip2 fluffychat release --fdroid."
+      "summary": "Same as Base with FluffyChat Apply pre-enabled (Matrix bridges). Forkgram stays for Telegram. Default homeserver: bridge.flip2burn.online (tier 2). See docs/BRIDGES-FLIP2.md.",
+      "warning": "Experimental — Matrix bridges and wizard UI ship on feature/experimental-matrix-bridges until merged to master. Requires homeserver + mautrix bridges (tier 1–2)."
     },
     {
       "id": "secure",

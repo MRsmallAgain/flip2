@@ -190,45 +190,30 @@ TDE
 
   cat <<'FM'
 
-# --- FlipMouse: Base, legacy Arcade, and flip2burnMouse are mutually exclusive
-	# Each ships a `mouse` daemon; only one may run. Arcade profile uses flip2burn_mouse.
-	FM_BASE=/data/adb/modules/FlipMouse
-	FM_ARCADE=/data/adb/modules/FlipMouseArcade
-	FM_BURN=/data/adb/modules/flip2burnMouse
-	if want flipmouse; then
-	  FM=$FM_BASE
-	  FM_NAME=FlipMouse
-	elif want flipmouse_arcade; then
-	  FM=$FM_ARCADE
-	  FM_NAME="Flip Mouse Arcade"
-	elif want flip2burn_mouse; then
-	  FM=$FM_BURN
-	  FM_NAME=flip2burnMouse
+# --- flip2burnMouse (legacy FlipMouse / FlipMouseArcade disabled on start) ---
+	FM=/data/adb/modules/flip2burnMouse
+	if want flip2burn_mouse; then
+	  for LEG in FlipMouse FlipMouseArcade; do
+	    L=/data/adb/modules/$LEG
+	    if [ -d "$L" ]; then
+	      touch "$L/disable" || fail "could not disable $LEG"
+	      rm -f "$L/update" 2>/dev/null
+	      ok "disabled $LEG"
+	    fi
+	    pkill -f "$L/service.sh" 2>/dev/null
+	    pkill -f "$L/mouse" 2>/dev/null
+	  done
+	  pkill -f "$FM/mouse" 2>/dev/null
+	  sleep 1
+	  [ -x "$FM/mouse" ] || fail "flip2burnMouse module has no mouse binary"
+	  rm -f "$FM/update" "$FM/disable" 2>/dev/null
+	  chmod 755 "$FM/mouse" "$FM/service.sh" 2>/dev/null
+	  chmod 644 "$FM/module.prop" 2>/dev/null
+	  nohup sh "$FM/service.sh" </dev/null >/dev/null 2>&1 &
+	  ok "flip2burnMouse daemon started"
 	else
-	  FM=
+	  echo "NOTE: skip mouse daemon"
 	fi
-if [ -z "$FM" ]; then
-  echo "NOTE: skip mouse daemon"
-else
-  for OTHER in "$FM_BASE" "$FM_ARCADE" "$FM_BURN"; do
-    [ "$OTHER" = "$FM" ] && continue
-    if [ -d "$OTHER" ]; then
-      touch "$OTHER/disable" || fail "could not disable $(basename "$OTHER")"
-      rm -f "$OTHER/update" 2>/dev/null
-      ok "disabled $(basename "$OTHER") — one mouse daemon per phone"
-    fi
-    pkill -f "$OTHER/service.sh" 2>/dev/null
-    pkill -f "$OTHER/mouse" 2>/dev/null
-  done
-  pkill -f "$FM/mouse" 2>/dev/null
-  sleep 1
-  [ -x "$FM/mouse" ] || fail "$FM_NAME module has no mouse binary"
-  rm -f "$FM/update" "$FM/disable" 2>/dev/null
-  chmod 755 "$FM/mouse" "$FM/service.sh" 2>/dev/null
-  chmod 644 "$FM/module.prop" 2>/dev/null
-  nohup sh "$FM/service.sh" </dev/null >/dev/null 2>&1 &
-  ok "$FM_NAME daemon started"
-fi
 
 # --- user APKs, manifest 60-80 plus the wizard's own downloads -------------
 install_apk() {
@@ -467,6 +452,37 @@ TD
   echo "else"
   echo '  echo "NOTE: skip wallpaper"'
   echo "fi"
+  cat <<'MOUSE'
+
+# --- flip2burnMouse ---
+check_mouse_legacy() {
+  leg=$1
+  if [ ! -d "/data/adb/modules/$leg" ]; then
+    echo "PASS: $leg not installed (expected)"
+    PASS=$((PASS + 1))
+  elif [ -f "/data/adb/modules/$leg/disable" ]; then
+    echo "PASS: $leg disabled"
+    PASS=$((PASS + 1))
+  else
+    echo "FAIL: $leg still enabled — install.sh should clear legacy stacks"
+    FAILS=$((FAILS + 1))
+  fi
+}
+if want flip2burn_mouse; then
+  FM_WANT=/data/adb/modules/flip2burnMouse
+  if pgrep -f "$FM_WANT/mouse" >/dev/null 2>&1; then
+    echo "PASS: flip2burnMouse daemon running"
+    PASS=$((PASS + 1))
+  else
+    echo "FAIL: flip2burnMouse daemon running (reboot, or run install.sh again)"
+    FAILS=$((FAILS + 1))
+  fi
+  check_mouse_legacy FlipMouse
+  check_mouse_legacy FlipMouseArcade
+else
+  echo "NOTE: skip mouse module"
+fi
+MOUSE
 }
 
 # The script carries three regions: PATHS (used by everything below), INGEST

@@ -934,7 +934,40 @@ final class SherpaSttHelper implements SttEngine {
         synchronized (mOfflinePcm) { mOfflinePcm.clear(); }
     }
 
-    @Override public void switchLangAndListen() { stopListening(false); invalidateRecognizer(); startListening(); }
+    /** STT lang cycle (# while listening): tear down mic + recognizer on bg, then restart — avoids racing release with capture/load. */
+    private volatile boolean mSwitchingLang;
+
+    @Override public void switchLangAndListen() {
+        if (mSwitchingLang) {
+            Log.i(TAG, "switchLang ignored — already switching");
+            return;
+        }
+        mSwitchingLang = true;
+        final String lang = getLang(mApp);
+        Log.i(TAG, "switchLang start -> " + lang);
+        stopListening(false);
+        mBg.execute(() -> {
+            try {
+                releaseRecognizersLocked();
+                ensureOfflineLocked(lang);
+            } catch (Throwable t) {
+                Log.e(TAG, "switchLang load " + lang, t);
+                final String err = t.getMessage() != null ? t.getMessage() : t.getClass().getSimpleName();
+                mMain.post(() -> {
+                    mSwitchingLang = false;
+                    mListener.onError("STT lang switch: " + err);
+                    mListener.onIdle();
+                });
+                return;
+            }
+            mMain.post(() -> {
+                mSwitchingLang = false;
+                if (!startListening()) {
+                    Log.w(TAG, "switchLang restart failed");
+                }
+            });
+        });
+    }
 
     @Override
     public void release() {

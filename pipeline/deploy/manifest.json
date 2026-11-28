@@ -37,24 +37,6 @@
       "install_order": 20
     },
     {
-      "name": "flipmouse",
-      "artifact": "magisk-module",
-      "zip": "pipeline/flipmouse/build/FlipMouse.zip",
-      "build": "flip2 flipmouse build",
-      "module_id": "FlipMouse",
-      "root_install": true,
-      "root_runtime": true,
-      "rootless_survives_deroot": false,
-      "reboot": false,
-      "tiers": [
-        "base",
-        "full",
-        "image"
-      ],
-      "install_order": 30,
-      "notes": "Deprecated — portrait soft-key mouse only. No new features; Base/Slim/Managed wizard profiles and Tier B base flash. Arcade uses flip2burn_mouse."
-    },
-    {
       "name": "flip2burn_mouse",
       "artifact": "magisk-module",
       "zip": "pipeline/flip2burn-mouse/build/flip2burnMouse.zip",
@@ -65,11 +47,13 @@
       "rootless_survives_deroot": false,
       "reboot": false,
       "tiers": [
+        "base",
         "full",
+        "image",
         "wizard"
       ],
-      "install_order": 31,
-      "notes": "Active stack: gamepad, landscape cursor, portrait mouse, star IME handoff. Wizard Arcade profile; bundled in full installer for Apply only."
+      "install_order": 30,
+      "notes": "Unified input daemon: gamepad, landscape cursor, portrait mouse, star IME handoff, ime_stt * / # passthrough. Replaces FlipMouse and FlipMouseArcade."
     },
     {
       "name": "tagdrawer",
@@ -185,6 +169,9 @@
       "install_order": 80,
       "incoming": "forkgram-13.0.2.0-flip2-patched.apk",
       "label": "Forkgram",
+      "image_policy": {
+        "ime_stt": true
+      },
       "external": {
         "repo": "MRsmallAgain/TelegramAndroid",
         "tag": "flip2-13.0.2.0-r1",
@@ -202,14 +189,21 @@
       "rootless_survives_deroot": true,
       "reboot": false,
       "tiers": [
-        "messaging"
+        "base",
+        "full",
+        "slim",
+        "messaging",
+        "wizard"
       ],
       "install_order": 81,
       "incoming": "fluffychat.apk",
       "label": "FluffyChat",
-      "notes": "Opt-in messaging profile only until patched mirror + catalog pin. Use flip2 fluffychat release --fdroid for Phase 0.",
+      "image_policy": {
+        "ime_stt": true
+      },
+      "notes": "Opt-in on Base/Slim (componentDefaults off). Messaging preset turns Apply on. F-Droid v3580; bridge.flip2burn.online tier 2.",
       "external": {
-        "note": "AGPL; catalog pin TBD — F-Droid or flip2burn packages mirror"
+        "note": "AGPL; wizard/catalog.json id fluffychat"
       }
     },
     {
@@ -591,14 +585,14 @@
       "default IME"
     ],
     "dies": [
-      "flipmouse Magisk module (Tier A system init FlipMouse survives boot restore)",
+      "flip2burnMouse Magisk module (reads /dev/input)",
       "keypad KL remap (survives if baked in image)",
       "navoverlay (survives if baked in image)",
       "tagdrawer system placement (survives if baked in image)",
       "launcher_overlay RRO (menu survives via launcher4 baked slots)"
     ],
     "image_tier_survives_after_boot_restore": [
-      "system FlipMouse (init service)",
+      "flip2burnMouse (if baked in image tier)",
       "keypad KL",
       "nav overlay",
       "tagdrawer",
@@ -610,13 +604,13 @@
     ]
   },
   "tiers": {
-    "image": "Tier A — system tree for base-image builds (system/app + product/overlay + system FlipMouse)",
+    "image": "Tier A — system tree for base-image builds (system/app + product/overlay + input modules)",
     "image-post": "Tier B after Tier A flash — GPL sideloads + IME settings + deroot helper; no duplicate modules/APKs",
     "clean": "Tier B clean — user APKs + settings only; installer self-removes; de-root friendly",
     "full": "Tier B full / Tier C — everything, root required",
     "bundle": "Tier D — per-component zips + APKs + SHA256SUMS",
-    "base": "Tier B base — wizard Base profile: FlipMouse (not Arcade), no Astro Loop; modules + Sherpa like full"
+    "base": "Tier B base — wizard Base/Slim/Managed: flip2burnMouse + modules + Sherpa like full"
   },
-  "version": "1.4.0-alpha.38-flip2",
-  "versionCode": 20261127
+  "version": "1.4.0-alpha.39-experimental-bridge",
+  "versionCode": 20261128
 }

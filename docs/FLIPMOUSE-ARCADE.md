@@ -1,6 +1,8 @@
-# FlipMouse Arcade — gesture card
+# flip2burnMouse — gesture card
 
-Shipped module: **`FlipMouseArcade`** (`flip2 flipmouse-arcade build|install`). Config: `/data/local/flip2/gamepad.conf`.
+Shipped module: **`flip2burnMouse`** (`flip2 flip2burn-mouse build|install`). Config: `/data/local/flip2/gamepad.conf`.
+
+Legacy **`FlipMouse`** / **`FlipMouseArcade`** are dropped from installers and wizard payloads; `flip2 flipmouse` and `flip2 flipmouse-arcade` forward to `flip2 flip2burn-mouse`.
 
 ## Rule of thumb
 
@@ -38,6 +40,7 @@ enabled=0
 # block_cursor_toggle_packages=com.dozingcatsoftware.bouncy
 # portrait_gamepad_packages=com.shatteredpixel.shatteredpixeldungeon
 # portrait_sdl_pointer_packages=org.scummvm.scummvm
+# ime_stt_packages=org.forkgram.classic
 ```
 
 | Key | Effect |
@@ -48,6 +51,7 @@ enabled=0
 | `portrait_gamepad_packages` | Virtual gamepad in **portrait** with standard Up/Down/Left/Right stick mapping (not 90° CCW) |
 | `portrait_sdl_pointer_packages` | Portrait software-cursor apps. Auto mouse with the SDL step profile below while that package is foreground. Does not stick after you leave |
 | `native_keypad_bypass_packages` | While that app is foreground, Arcade closes matrix-keypad and mtk-kpd so it stops reading physical keys, then reattaches when you leave. For apps that need the raw keypad. Keep portrait SDL pointer packages off this list. `sync_keypad_bypass()` also refuses to detach while one of them is foreground |
+| `ime_stt_packages` | Chat/messaging apps using Null Keyboard dictation. While foreground, physical **\*** (PTT) and **\#** (STT EN↔UK while listening) pass through instead of gamepad RT / mouse scroll. Set `image_policy.ime_stt` on the component in `manifest.json`; emit/first-boot write this line |
 | `back_short=android` | **Landscape gamepad:** short **Back** (key 158) sends real Android Back. Long hold ≥2 s then release → `BTN_START` pulse (pause / in-game Start). Default. |
 | `back_short=start` | Legacy: short Back → `BTN_START`; real Back only after ≥2 s hold |
 
@@ -74,7 +78,7 @@ Two profiles. Homescreen left-soft mouse was verified on ONTK (`ONTKKB9L7PEUX4Z5
 
 Portrait speed comes from `/data/local/flip2/flipmouse-speed-portrait` (falls back to legacy `/data/local/flip2/flipmouse-speed`, default **20**). Landscape cursor speed uses `/data/local/flip2/flipmouse-speed-landscape`. Arcade reloads both on its poll when files change; Flip 2 Companion / Manager can write them (then `killall mouse`). There is no in-game Star+Vol adjustment.
 
-Base FlipMouse (`pipeline/flipmouse`, the other daemon) is still 400 ms / 100 ms. Leave those defines there.
+Homescreen / manual portrait mouse uses **200 ms** delay and **50 ms** repeat (`REPEAT_DELAY_MS` / `REPEAT_INTERVAL_MS` in `pipeline/flip2burn-mouse/main.c`).
 
 ### Portrait SDL pointer
 
@@ -102,7 +106,7 @@ Foreground cache, once per poll: the first `ResumedActivity` / `topResumedActivi
 2. Leave `native_keypad_bypass` unset. Bypass detaches the keypad, so Arcade cannot inject REL.
 3. A new package does not need an Arcade rebuild. Add it to `portrait_sdl_pointer_packages` (comma-separated, no spaces) and the next poll picks it up, or regenerate first-boot and flash.
 4. If the app binds Flip2 Null Keyboard and still needs D-pad, OK, BACK, or Star delivered to the activity, add the same package to `SDL_POINTER_PACKAGES` in `NullKeyboardService.java` and reinstall the IME. The IME does not read `gamepad.conf`. Launcher DecorView and SystemUI are `TYPE_NULL` and stay off that list.
-5. Rebuild Arcade only when the step profile or the mode rules change (`pipeline/flipmouse-arcade/build.sh`, then `install.sh`).
+5. Rebuild when the step profile or mode rules change (`flip2 flip2burn-mouse build`, then `install`).
 
 ## ScummVM
 
@@ -126,30 +130,30 @@ Game data, `scummvm.ini`, and scaling: memory `project-flip2-scummvm`.
 
 Apps in `portrait_sdl_pointer_packages` keep SDL pointer mode in **landscape** as well (cursor + OK click + right-soft right click). Other landscape apps still use `landscape_auto` gamepad unless you toggle landscape cursor. The blocklist is for Bouncy-style pinball only.
 
-`./build.sh --debug` logs keypad detach/reattach to `/cache/FlipMouse.log`.
+`flip2 flip2burn-mouse build --debug` (or `#define DEBUG` in `main.c`) logs to `/cache/FlipMouse.log`.
 
 ## Shattered Pixel Dungeon (portrait)
 
-Set `portrait_gamepad_packages=com.shatteredpixel.shatteredpixeldungeon`. D-pad / numpad cross map to `AXIS_X`/`AXIS_Y`; **5** = `BTN_SOUTH`. Expect `mode -> 1` and `portrait_gp=1` in `/cache/FlipMouseArcade.log` when the app is foreground.
+Set `portrait_gamepad_packages=com.shatteredpixel.shatteredpixeldungeon`. D-pad / numpad cross map to `AXIS_X`/`AXIS_Y`; **5** = `BTN_SOUTH`. Expect `mode -> 1` and `portrait_gp=1` in `/cache/FlipMouse.log` when the app is foreground.
 
 ## Landscape stick rotation
 
 In **landscape** gamepad, D-pad and numpad use **90° CCW** mapping (phone top to your left). In **portrait gamepad** profile, mapping is **standard** (Up = −Y, etc.). The same layout helpers drive the virtual stick/hat and **landscape cursor** REL steps (`layout_for_gamepad` / `layout_for_mouse_cursor` in `main.c`); orientation flips clear held directions so a cross held across rotate cannot stick the wrong axis. Details: [landscape-gamepad README](../pipeline/landscape-gamepad/README.md).
 
-**Arcade supersedes** the standalone **Flip2Gamepad** Magisk module — do not install both with grab active.
+**flip2burnMouse supersedes** legacy FlipMouse, FlipMouseArcade, and standalone **Flip2Gamepad** — only one grab daemon.
 
 ## Commands
 
 ```bash
-flip2 flipmouse-arcade build
-flip2 flipmouse-arcade install   # needs authorized adb + Magisk
-flip2 flipmouse-arcade status
-flip2 flipmouse-arcade rollback
+flip2 flip2burn-mouse build
+flip2 flip2burn-mouse install   # authorized adb + Magisk; removes FlipMouse / FlipMouseArcade dirs
+flip2 flip2burn-mouse status
+flip2 flip2burn-mouse rollback
 ```
 
-Log: `/cache/FlipMouseArcade.log` (and legacy `/cache/FlipMouse.log` on some builds).
+Log: `/cache/FlipMouse.log` (path kept for compatibility).
 
 ## Related
 
-- [FLIPMOUSE-SYSTEM.md](FLIPMOUSE-SYSTEM.md) — base FlipMouse (passive + portrait mouse only)
-- [pipeline/flipmouse/VENDORED.md](../pipeline/flipmouse/VENDORED.md) — upstream toggle semantics
+- [SHERPA-STT.md](SHERPA-STT.md) — `ime_stt_packages` chat apps and hold-* / # dictation
+- [pipeline/flip2burn-mouse/main.c](../pipeline/flip2burn-mouse/main.c) — gesture implementation (vendored from TylerBoni/FlipMouse)

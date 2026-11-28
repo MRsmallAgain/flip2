@@ -107,6 +107,21 @@ function initFrontNav() {
   }
 }
 
+function handleGotoStep(btn) {
+  var step = btn.getAttribute('data-goto-step');
+  if (!step) return;
+  if (step === 'prepare') {
+    if (typeof PROFILES !== 'undefined' && !PROFILES.startSetupAllowed()) {
+      syncArcadeAcceptanceUi();
+      return;
+    }
+    showStep('prepare');
+    return;
+  }
+  if (step === 'profile') showStep('start');
+  else showStep(step);
+}
+
 function initGettingStarted() {
   var box = $('step-start');
   if (!box) return;
@@ -118,18 +133,14 @@ function initGettingStarted() {
       return;
     }
     var btn = ev.target.closest('[data-goto-step]');
-    if (!btn) return;
-    var step = btn.getAttribute('data-goto-step');
-    if (step === 'prepare') {
-      if (typeof PROFILES !== 'undefined' && !PROFILES.startSetupAllowed()) {
-        syncArcadeAcceptanceUi();
-        return;
-      }
-      showStep('prepare');
-      return;
-    }
-    else if (step === 'profile') showStep('start');
-    else showStep(step);
+    if (btn) handleGotoStep(btn);
+  });
+  if (initGettingStarted.docBound) return;
+  initGettingStarted.docBound = true;
+  document.addEventListener('click', function (ev) {
+    if (ev.target.closest('#step-start')) return;
+    var btn = ev.target.closest('[data-goto-step]');
+    if (btn) handleGotoStep(btn);
   });
 }
 
@@ -437,6 +448,21 @@ function profileLabel(p) {
   return p.id;
 }
 
+/** Short line on profile cards; full summary stays in profile-meta details. */
+function profileTagline(p) {
+  if (!p) return '';
+  var tags = {
+    base: 'Full stack · modules · Forkgram · Sherpa STT',
+    slim: 'Base without bundled voice models',
+    managed: 'Base · Headwind MDM · Where',
+    arcade: 'Base · flip2burnMouse landscape stack',
+    messaging: 'Base · FluffyChat · bridged chat',
+    secure: 'Not in this repo'
+  };
+  if (tags[p.id]) return tags[p.id];
+  return (p.summary || '').split('.')[0] || '';
+}
+
 function syncArcadeAcceptanceUi() {
   var panel = $('arcade-acceptance');
   var cb = $('arcade-accept-cb');
@@ -464,30 +490,31 @@ function renderProfiles() {
   var box = $('profile-list');
   if (!box || !PROFILES.data) return;
   box.textContent = '';
+  var grid = document.createElement('div');
+  grid.className = 'profile-grid';
   PROFILES.list().forEach(function (p) {
+    var wrap = document.createElement('div');
+    wrap.className = 'profile-card-wrap';
     var card = document.createElement('button');
     card.type = 'button';
-    card.className = 'profile-card' + (p.id === PROFILES.selectedId ? ' on' : '');
+    card.className = 'profile-card profile-card--compact' + (p.id === PROFILES.selectedId ? ' on' : '');
     card.disabled = p.enabled === false;
+    var head = document.createElement('span');
+    head.className = 'profile-card-head';
     var title = document.createElement('strong');
     title.textContent = profileLabel(p);
-    card.appendChild(title);
+    head.appendChild(title);
     if (p.experimental) {
       var badge = document.createElement('span');
       badge.className = 'badge-exp';
-      badge.textContent = 'Experimental';
-      card.appendChild(badge);
+      badge.textContent = 'Exp';
+      head.appendChild(badge);
     }
-    var sum = document.createElement('span');
-    sum.className = 'profile-summary';
-    sum.textContent = p.summary || '';
-    card.appendChild(sum);
-    if (p.warning) {
-      var w = document.createElement('span');
-      w.className = 'profile-warn';
-      w.textContent = p.warning;
-      card.appendChild(w);
-    }
+    card.appendChild(head);
+    var tag = document.createElement('span');
+    tag.className = 'profile-tagline';
+    tag.textContent = profileTagline(p);
+    card.appendChild(tag);
     if (p.enabled === false && p.reason) {
       var reason = document.createElement('span');
       reason.className = 'profile-reason';
@@ -497,16 +524,39 @@ function renderProfiles() {
     if (p.enabled !== false) {
       card.addEventListener('click', function () { PROFILES.select(p.id); });
     }
-    box.appendChild(card);
+    wrap.appendChild(card);
+    if ((p.summary || p.warning) && p.enabled !== false) {
+      var meta = document.createElement('details');
+      meta.className = 'profile-meta';
+      var sumEl = document.createElement('summary');
+      sumEl.textContent = 'Details';
+      meta.appendChild(sumEl);
+      if (p.summary) {
+        var sumP = document.createElement('p');
+        sumP.className = 'profile-summary note';
+        sumP.textContent = p.summary;
+        meta.appendChild(sumP);
+      }
+      if (p.warning) {
+        var w = document.createElement('p');
+        w.className = 'profile-warn warn';
+        w.textContent = p.warning;
+        meta.appendChild(w);
+      }
+      wrap.appendChild(meta);
+    }
+    grid.appendChild(wrap);
   });
+  box.appendChild(grid);
   var cur = PROFILES.selected();
   if (cur && cur.flags && cur.flags.length && cur.enabled !== false) {
-    var flags = document.createElement('div');
-    flags.className = 'profile-flags';
-    var heading = document.createElement('p');
-    heading.className = 'note';
-    heading.textContent = 'Managed: disable packages for this user (Apply writes profile.list).';
-    flags.appendChild(heading);
+    var flagDetails = document.createElement('details');
+    flagDetails.className = 'profile-flags profile-flags--collapse';
+    var flagSum = document.createElement('summary');
+    flagSum.textContent = 'Managed options (camera, browser)';
+    flagDetails.appendChild(flagSum);
+    var inner = document.createElement('div');
+    inner.className = 'profile-flags-inner';
     cur.flags.forEach(function (f) {
       var lab = document.createElement('label');
       lab.className = 'profile-flag';
@@ -528,9 +578,10 @@ function renderProfiles() {
         text.appendChild(detail);
       }
       lab.appendChild(text);
-      flags.appendChild(lab);
+      inner.appendChild(lab);
     });
-    box.appendChild(flags);
+    flagDetails.appendChild(inner);
+    box.appendChild(flagDetails);
   }
   var label = cur ? profileLabel(cur) : PROFILES.selectedId;
   var note = $('inst-profile-note');
@@ -667,22 +718,52 @@ function refreshAppsStatus(doneMsg) {
   });
 }
 
-function appendAppIncludeToggle(parent, row, onSummary) {
+function appendAppIncludeToggle(parent, row) {
   var lab = document.createElement('label');
-  lab.className = 'app-include' + (onSummary ? ' app-include--summary' : '');
+  lab.className = 'app-include';
   var input = document.createElement('input');
   input.type = 'checkbox';
   input.checked = PROFILES.isComponentIncluded(row.id);
-  input.title = 'Include in profile.list on Apply';
-  input.addEventListener('click', function (ev) { ev.stopPropagation(); });
+  input.setAttribute('aria-label', 'Include ' + row.label + ' on Apply');
+  input.title = 'If unchecked, next Apply skips this item (profile.list)';
+  function stopEv(ev) {
+    ev.stopPropagation();
+    if (ev.stopImmediatePropagation) ev.stopImmediatePropagation();
+  }
+  lab.addEventListener('mousedown', stopEv);
+  lab.addEventListener('click', stopEv);
+  input.addEventListener('mousedown', stopEv);
+  input.addEventListener('click', stopEv);
   input.addEventListener('change', function () {
     PROFILES.setComponentInclude(row.id, input.checked);
+    renderApps();
+    if (typeof refreshDownloadGate === 'function') refreshDownloadGate();
   });
   lab.appendChild(input);
   var span = document.createElement('span');
-  span.textContent = 'Include on Apply';
+  span.textContent = 'Apply';
   lab.appendChild(span);
   parent.appendChild(lab);
+}
+
+function renderAppActions(actions, row) {
+  if (row.kind === 'apk') {
+    var inst = document.createElement('button');
+    inst.type = 'button';
+    inst.className = 'small ghost';
+    inst.textContent = 'Install';
+    inst.title = 'Install this APK only (full stack still uses Apply or Set up)';
+    inst.addEventListener('click', function () { installOne(row); });
+    actions.appendChild(inst);
+  }
+  if (row.kind === 'apk' || row.kind === 'module') {
+    var rm = document.createElement('button');
+    rm.type = 'button';
+    rm.className = 'small ghost';
+    rm.textContent = 'Remove';
+    rm.addEventListener('click', function () { removeOne(row); });
+    actions.appendChild(rm);
+  }
 }
 
 function renderApps() {
@@ -695,70 +776,29 @@ function renderApps() {
     (function (row) {
       var st = appStatus(row);
       var included = PROFILES.isComponentIncluded(row.id);
-      if (row.kind === 'settings') {
-        var staticRow = document.createElement('div');
-        staticRow.className = 'app-row app-row-static';
-        var main = document.createElement('div');
-        main.className = 'app-main';
-        var title = document.createElement('strong');
-        title.textContent = row.label;
-        main.appendChild(title);
-        var note = document.createElement('span');
-        note.className = st.cls ? ('status ' + st.cls) : 'note';
-        note.textContent = st.text;
-        main.appendChild(note);
-        staticRow.appendChild(main);
-        appendAppIncludeToggle(staticRow, row, false);
-        if (!included) staticRow.classList.add('app-row--excluded');
-        box.appendChild(staticRow);
-        return;
-      }
-      var details = document.createElement('details');
-      details.className = 'app-widget-panel';
-      var summary = document.createElement('summary');
-      summary.className = 'app-widget-summary';
-      appendAppIncludeToggle(summary, row, true);
-      var sumTitle = document.createElement('span');
-      sumTitle.className = 'app-widget-title';
-      sumTitle.textContent = row.label;
-      summary.appendChild(sumTitle);
-      var sumSt = document.createElement('span');
-      sumSt.className = st.cls ? ('status ' + st.cls) : 'note';
-      sumSt.textContent = st.text;
-      summary.appendChild(sumSt);
-      details.appendChild(summary);
-      var rowEl = document.createElement('div');
-      rowEl.className = 'app-row';
+      var rowWrap = document.createElement('div');
+      rowWrap.className = 'app-row app-row-compact';
+      if (!included) rowWrap.classList.add('app-row--excluded');
+
+      appendAppIncludeToggle(rowWrap, row);
+
+      var main = document.createElement('div');
+      main.className = 'app-main';
+      var title = document.createElement('strong');
+      title.textContent = row.label;
+      main.appendChild(title);
+      var note = document.createElement('span');
+      note.className = st.cls ? ('status ' + st.cls) : 'note';
+      note.textContent = st.text;
+      main.appendChild(note);
+      rowWrap.appendChild(main);
+
       var actions = document.createElement('div');
       actions.className = 'app-actions';
-      if (row.kind === 'apk') {
-        var inst = document.createElement('button');
-        inst.type = 'button';
-        inst.className = 'small';
-        inst.textContent = 'Install';
-        inst.addEventListener('click', function () { installOne(row); });
-        actions.appendChild(inst);
-      } else if (row.kind === 'module') {
-        var instM = document.createElement('button');
-        instM.type = 'button';
-        instM.className = 'small ghost';
-        instM.textContent = 'Install';
-        instM.disabled = true;
-        instM.title = 'Module install is part of Apply';
-        actions.appendChild(instM);
-      }
-      if (row.kind === 'apk' || row.kind === 'module') {
-        var rm = document.createElement('button');
-        rm.type = 'button';
-        rm.className = 'small ghost';
-        rm.textContent = 'Remove';
-        rm.addEventListener('click', function () { removeOne(row); });
-        actions.appendChild(rm);
-      }
-      rowEl.appendChild(actions);
-      details.appendChild(rowEl);
-      if (!included) details.classList.add('app-widget-panel--excluded');
-      box.appendChild(details);
+      renderAppActions(actions, row);
+      rowWrap.appendChild(actions);
+
+      box.appendChild(rowWrap);
     })(rows[i]);
   }
   var owner = $('apps-owner');

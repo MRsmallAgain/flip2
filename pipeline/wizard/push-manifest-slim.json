@@ -4,7 +4,6 @@
   "installerModulePaths": [
     "payload/modules/flip2_nav_overlay-magisk.zip",
     "payload/modules/flip2_keypad_backspace-magisk.zip",
-    "payload/modules/FlipMouse.zip",
     "payload/modules/flip2burnMouse.zip",
     "payload/modules/flip2_launcher_overlay-magisk.zip"
   ],
@@ -13,6 +12,7 @@
     "payload/apks/launcher4.apk",
     "payload/apks/nullkeyboard.apk",
     "payload/apks/forkgram.apk",
+    "payload/apks/fluffychat.apk",
     "payload/apks/materialfiles.apk",
     "payload/apks/intertune.apk",
     "payload/apks/bouncy.apk",
@@ -27,6 +27,7 @@
   "wallpaperPath": "payload/wallpaper/flip2-wallpaper.png",
   "catalogRenames": {
     "forkgram": "forkgram.apk",
+    "fluffychat": "fluffychat.apk",
     "intertune": "intertune.apk",
     "bouncy": "bouncy.apk",
     "astro-loop": "astro-loop.apk",
@@ -41,13 +42,13 @@
   "requiredIncoming": [
     "flip2_nav_overlay-magisk.zip",
     "flip2_keypad_backspace-magisk.zip",
-    "FlipMouse.zip",
     "flip2burnMouse.zip",
     "flip2_launcher_overlay-magisk.zip",
     "flip2_pixel_tag_drawer-magisk.zip",
     "launcher4.apk",
     "nullkeyboard.apk",
     "forkgram.apk",
+    "fluffychat.apk",
     "materialfiles.apk",
     "intertune.apk",
     "bouncy.apk",
@@ -62,13 +63,13 @@
   "requiredIncomingWithVoices": [
     "flip2_nav_overlay-magisk.zip",
     "flip2_keypad_backspace-magisk.zip",
-    "FlipMouse.zip",
     "flip2burnMouse.zip",
     "flip2_launcher_overlay-magisk.zip",
     "flip2_pixel_tag_drawer-magisk.zip",
     "launcher4.apk",
     "nullkeyboard.apk",
     "forkgram.apk",
+    "fluffychat.apk",
     "materialfiles.apk",
     "intertune.apk",
     "bouncy.apk",

@@ -94,10 +94,7 @@ while IFS='|' read -r _order name artifact zip apk pkg mid _erepo _etag _easset 
       fi
       ;;
     magisk-module)
-      # flip2burn_mouse is wizard Arcade only — payload zip for Apply, not auto-flash.
-      if [[ "$name" == "flip2burn_mouse" ]]; then
-        :
-      elif [[ -n "$zip" && -n "$mid" ]]; then
+      if [[ -n "$zip" && -n "$mid" ]]; then
         base="$(basename "$zip")"
         printf '%s %s\n' "$mid" "$base" >> "$DATA/modules.txt"
       fi
@@ -167,4 +164,14 @@ SDL_PTR="$(jq -r --arg flavor "$EMIT_FLAVOR" '
    | select(. != null and . != "")] | unique | join(",")' "$MANIFEST")"
 if [[ -n "$SDL_PTR" ]]; then
   echo "portrait_sdl_pointer_packages=$SDL_PTR" >> "$DATA/gamepad.conf"
+fi
+
+IME_STT="$(jq -r --arg flavor "$EMIT_FLAVOR" '
+  [.components[]
+   | select([.tiers[]] | index($flavor))
+   | select(.image_policy.ime_stt == true)
+   | .package
+   | select(. != null and . != "")] | unique | join(",")' "$MANIFEST")"
+if [[ -n "$IME_STT" ]]; then
+  echo "ime_stt_packages=$IME_STT" >> "$DATA/gamepad.conf"
 fi
