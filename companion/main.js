@@ -1509,6 +1509,7 @@ async function factoryState(expectedFingerprint) {
 // pipeline/wizard/device-paths.json, so the host path and the browser path
 // cannot disagree about where a push is staged or where it lands.
 const DP = require('./device-paths');
+const DEVICE_STANDARDS = require('./device-standards');
 // adbd cannot create files under the stage root (SELinux); stage on sdcard,
 // then su cp. A failed browser attempt leaves files in DP.shellStaging, and
 // install.sh ingests any staging dir it finds — so a host run clears that
@@ -1525,7 +1526,7 @@ function installOutputLooksOk(lines) {
 const FLIPMOUSE_SPEED_PATHS = Object.create(null);
 FLIPMOUSE_SPEED_PATHS[DP.flipmouseSpeedPortrait] = true;
 FLIPMOUSE_SPEED_PATHS[DP.flipmouseSpeedLandscape] = true;
-const FLIPMOUSE_SPEED_DEFAULT = 20;
+const FLIPMOUSE_SPEED_DEFAULT = DEVICE_STANDARDS.flipmouseSpeed.legacy;
 const FLIPMOUSE_SPEED_MIN = 1;
 const FLIPMOUSE_SPEED_MAX = 99;
 

@@ -46,6 +46,12 @@ mkdir -p "$DATA"
 : > "$DATA/modules.txt"
 : > "$DATA/apks.txt"
 
+DEVICE_STANDARDS_JSON="$ROOT/pipeline/wizard/device-standards.json"
+if [[ -f "$DEVICE_STANDARDS_JSON" ]]; then
+  : > "$DATA/gamepad.conf"
+  jq -r '.gamepadConf | to_entries[] | "\(.key)=\(.value)"' "$DEVICE_STANDARDS_JSON" >> "$DATA/gamepad.conf"
+fi
+
 ROWS="$(jq -r --arg flavor "$EMIT_FLAVOR" '
   .components[]
   | select([.tiers[]] | index($flavor))

@@ -338,6 +338,7 @@ else
   echo "NOTE: skip browser"
 fi
 
+# BEGIN GENERATED STANDARDS
 # --- Sherpa-ONNX models (tokens.txt per lang) ---------------------------------
 if want sherpa-en; then
   check "sherpa en model" test -s "/data/data/$NULL_PKG/files/sherpa/en/tokens.txt"
@@ -350,15 +351,15 @@ else
   echo "NOTE: skip sherpa-uk"
 fi
 
-# --- stt_lang=uk --------------------------------------------------------------
+# --- stt_lang=en (device-standards.json) -------------------------------------
 if want ime; then
   LANG_NOW=$(grep stt_lang "/data/data/$NULL_PKG/shared_prefs/flip2_null_ime.xml" 2>/dev/null \
     | sed 's/.*>\([^<]*\)<.*/\1/')
-  if [ "$LANG_NOW" = "uk" ]; then
-    echo "PASS: stt_lang=uk"
+  if [ "$LANG_NOW" = "en" ]; then
+    echo "PASS: stt_lang=en"
     PASS=$((PASS + 1))
   else
-    echo "FAIL: stt_lang='$LANG_NOW' (expected uk)"
+    echo "FAIL: stt_lang='$LANG_NOW' (expected en)"
     FAILS=$((FAILS + 1))
   fi
 else
@@ -366,10 +367,6 @@ else
 fi
 
 # --- IME-related settings ------------------------------------------------------
-# accessibility_soft_keyboard_mode is deliberately NOT a check: TCL's
-# system_server force-reverts it to 0 within seconds (dumpsys shows the value
-# owned by pkg:android), and pipeline/ime/ime.sh treats it as best-effort too.
-# Null Keyboard draws no soft keyboard, so the revert is cosmetic.
 if want ime; then
   for entry in \
     'show_ime_with_hard_keyboard secure 1' \
@@ -391,6 +388,31 @@ if want ime; then
 else
   echo "NOTE: skip ime settings"
 fi
+
+if want navoverlay; then
+  if cmd overlay list 2>/dev/null | grep -q "\[x\] com.tim.flip2.navoverlay"; then
+    echo "PASS: nav overlay enabled"
+    PASS=$((PASS + 1))
+  else
+    echo "FAIL: nav overlay not enabled (com.tim.flip2.navoverlay)"
+    FAILS=$((FAILS + 1))
+  fi
+else
+  echo "NOTE: skip nav overlay"
+fi
+
+if want flip2burn_mouse; then
+  SPEED=$(cat /data/local/flip2/flipmouse-speed 2>/dev/null | tr -d '[:space:]')
+  if [ "$SPEED" = "19" ]; then
+    echo "PASS: flipmouse-speed=19"
+    PASS=$((PASS + 1))
+  else
+    echo "NOTE: flipmouse-speed is '$SPEED' (standard is 19)"
+  fi
+else
+  echo "NOTE: skip flipmouse-speed"
+fi
+# END GENERATED STANDARDS
 
 # The wallpaper check is generated (pipeline/wizard/render.sh, gen_verify): it
 # compares the live file against the default's md5, baked in at render time

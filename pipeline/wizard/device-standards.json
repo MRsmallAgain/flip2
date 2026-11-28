@@ -1,0 +1,19 @@
+{
+  "$comment": "Repo defaults for on-device tuning (ONTK reference, 2026-11-28). install.sh, verify.sh, emit.sh, companion, and first-boot read this via render.sh / gen-pipeline-js.sh. Do not hand-edit generated script literals.",
+  "sttLangDefault": "en",
+  "flipmouseSpeed": {
+    "legacy": 19,
+    "portrait": 19,
+    "landscape": 19,
+    "seedPortraitLandscapeOnInstall": false
+  },
+  "gamepadConf": {
+    "landscape_auto": "1",
+    "enabled": "0",
+    "block_cursor_toggle_packages": "com.dozingcatsoftware.bouncy",
+    "portrait_gamepad_packages": "com.shatteredpixel.shatteredpixeldungeon",
+    "portrait_sdl_pointer_packages": "org.scummvm.scummvm"
+  },
+  "navOverlayPackage": "com.tim.flip2.navoverlay",
+  "navOverlayEnabled": true
+}

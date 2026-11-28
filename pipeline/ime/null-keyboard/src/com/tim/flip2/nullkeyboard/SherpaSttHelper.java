@@ -253,7 +253,7 @@ final class SherpaSttHelper implements SttEngine {
     }
 
     static String getLang(Context ctx) {
-        return ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY_LANG, LANG_UK);
+        return ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY_LANG, LANG_EN);
     }
     static void setLang(Context ctx, String lang) {
         ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()

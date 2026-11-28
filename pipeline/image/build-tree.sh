@@ -239,7 +239,12 @@ fi
 echo "first-boot done. Reboot to apply the logical display size."
 FB_TAIL
 	} > "$OUT/first-boot.sh"
-		MOUSE_SPEED="${FLIPMOUSE_DEFAULT_SPEED:-20}"
+		DEVICE_STANDARDS_JSON="$ROOT/pipeline/wizard/device-standards.json"
+		if [[ -f "$DEVICE_STANDARDS_JSON" ]]; then
+		  MOUSE_SPEED="$(jq -r '.flipmouseSpeed.legacy // 19' "$DEVICE_STANDARDS_JSON")"
+		else
+		  MOUSE_SPEED="${FLIPMOUSE_DEFAULT_SPEED:-19}"
+		fi
 		sed -i "s/@VERSION@/$VERSION/g; s/@MOUSE_SPEED@/$MOUSE_SPEED/g" "$OUT/first-boot.sh"
 		chmod 755 "$OUT/first-boot.sh"
 

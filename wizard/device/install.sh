@@ -445,6 +445,8 @@ else
   echo "NOTE: skip browser"
 fi
 
+# BEGIN GENERATED STANDARDS
+# --- device standards (pipeline/wizard/device-standards.json) ---
 # --- Sherpa-ONNX: tar.bz2 with inner dir containing tokens.txt ---------------
 place_sherpa() {
   name=$1; tar=$2
@@ -462,6 +464,16 @@ place_sherpa() {
   ok "sherpa placed: $name"
 }
 
+if want flip2burn_mouse; then
+  mkdir -p /data/local/flip2
+  if [ ! -f /data/local/flip2/flipmouse-speed ]; then
+    echo "19" > /data/local/flip2/flipmouse-speed
+    ok "flipmouse-speed=19"
+  fi
+else
+  echo "NOTE: skip flipmouse-speed defaults"
+fi
+
 if want sherpa-en; then
   place_sherpa en sherpa-onnx-nemo-fast-conformer-transducer-be-de-en-es-fr-hr-it-pl-ru-uk-20k-int8.tar.bz2
 else
@@ -473,8 +485,7 @@ else
   echo "NOTE: skip sherpa-uk"
 fi
 
-# Model ownership and stt_lang follow the speech models and the IME.
-# A profile that lists none of them must not fail on a missing model file.
+# Model ownership and stt_lang follow device-standards.json.
 if want sherpa-en || want sherpa-uk || want ime; then
   OWNER=$(stat -c %u:%g /data/data/$NULL_PKG 2>/dev/null)
   [ -n "$OWNER" ] || fail "could not stat /data/data/$NULL_PKG"
@@ -489,7 +500,7 @@ if want sherpa-en || want sherpa-uk || want ime; then
     cat > "$STAGE/flip2_null_ime.xml" <<XML
 <?xml version='1.0' encoding='utf-8' standalone='yes' ?>
 <map>
-    <string name="stt_lang">uk</string>
+    <string name="stt_lang">en</string>
 </map>
 XML
     cp "$STAGE/flip2_null_ime.xml" "$SP/flip2_null_ime.xml" || fail "stt_lang copy"
@@ -498,13 +509,20 @@ XML
     chmod 660 "$SP/flip2_null_ime.xml"
     rm -f "$STAGE/flip2_null_ime.xml"
     restorecon -RF "$SP" 2>/dev/null
-    ok "stt_lang=uk"
+    ok "stt_lang=en"
   else
     echo "NOTE: skip stt_lang"
   fi
 else
   echo "NOTE: skip stt_lang"
 fi
+
+if want navoverlay; then
+  cmd overlay enable com.tim.flip2.navoverlay 2>/dev/null && ok "nav overlay enabled" || echo "NOTE: could not enable nav overlay"
+else
+  echo "NOTE: skip nav overlay"
+fi
+# END GENERATED STANDARDS
 
 # incoming/ stays — a Retry re-run needs it; the page cleans up on success.
 echo "DONE: install complete"
