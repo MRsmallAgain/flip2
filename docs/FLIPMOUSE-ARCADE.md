@@ -120,9 +120,11 @@ In SDL pointer mode while ScummVM is foreground (portrait or landscape — same 
 | OK / Enter | **Left click** (Walk / Look / Talk / select verb on icon bar) |
 | Right soft (48) | **Right click** (Use in BASS; verb change in classic point-and-click) |
 
-Set `onscreen_control=true` in `[scummvm]` and per-game sections in `scummvm.ini` on the phone so Android shows verb / menu touch overlays when a physical right button is awkward. Templates: `~/scummvm-flip2/scummvm.ini`.
+Canonical `scummvm.ini`: [docs/templates/scummvm.ini](templates/scummvm.ini) (also `~/scummvm-flip2/scummvm.ini`). Push, audio (`music_driver=adlib`), game paths: [SCUMMVM.md](SCUMMVM.md).
 
-Game data, `scummvm.ini`, and scaling: memory `project-flip2-scummvm`.
+Optional `onscreen_control=true` in ini for verb/menu touch overlays; the saved profile uses `onscreen_control=false` on `[sky]` (SDL pointer + right soft).
+
+Game data and input scaling: memory `project-flip2-scummvm`.
 
 Apps in `portrait_sdl_pointer_packages` keep SDL pointer mode in **landscape** as well (cursor + OK click + right-soft right click). Other landscape apps still use `landscape_auto` gamepad unless you toggle landscape cursor. The blocklist is for Bouncy-style pinball only.
 
