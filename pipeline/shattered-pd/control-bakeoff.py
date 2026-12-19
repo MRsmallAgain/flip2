@@ -442,6 +442,14 @@ def build_scheme_visuals() -> dict[str, dict[str, str]]:
         **arr, "1": "Diag", "2": "↑", "3": "Diag", "4": "←", "5": "OK", "6": "Ex", "7": "Diag", "8": "↓", "9": "Diag",
         "0": "Wait", "OK": "OK", "STAR": "Inv", "POUND": "Ex", "BACK": "Back",
     }
+    # Shipped default (alpha.40+): D-pad cursor, numpad→virtual gamepad — not in bake-off rankings.
+    pad_move = {str(n): "Move" for n in range(10)}
+    schemes["HYBRID"] = {
+        "DPAD_UP": "Cur↑", "DPAD_DOWN": "Cur↓", "DPAD_LEFT": "Cur←", "DPAD_RIGHT": "Cur→",
+        **pad_move,
+        "0": "B Wait", "5": "A", "STAR": "Y Inv", "POUND": "RT Ex",
+        "OK": "Click", "BACK": "Back",
+    }
     for sid in schemes:
         for k in ALL_VIS_KEYS:
             schemes[sid].setdefault(k, "")
@@ -450,7 +458,9 @@ def build_scheme_visuals() -> dict[str, dict[str, str]]:
 
 def write_html(path: Path, rows: list[dict], winner: dict) -> None:
     scheme_visuals = build_scheme_visuals()
-    schemes_js = json.dumps({r["id"]: r["name"] for r in rows})
+    scheme_labels = {r["id"]: r["name"] for r in rows}
+    scheme_labels["HYBRID"] = "Hybrid portrait cursor + gamepad (shipped default)"
+    schemes_js = json.dumps(scheme_labels)
     visuals_json = json.dumps(scheme_visuals)
     key_digit_json = json.dumps(KEY_DIGIT)
     win_id = winner["id"]
@@ -490,7 +500,7 @@ def write_html(path: Path, rows: list[dict], winner: dict) -> None:
 </head>
 <body>
 <h1>Shattered Pixel Dungeon — Flip2 keypad</h1>
-<p class="meta" id="schemeDesc">Bake-off winner: <strong>{win_id} — {winner["name"]}</strong> (score {winner["score"]}). Native keypad bypass.</p>
+	<p class="meta" id="schemeDesc">Default overlay: <strong>HYBRID</strong> (flip2burnMouse shipped in alpha.40+). Bake-off winner among bypass schemes: <strong>{win_id}</strong> (score {winner["score"]}).</p>
 <label>Overlay scheme: <select id="scheme"></select></label>
 <div class="wrap">
   <div class="phone">
@@ -511,22 +521,23 @@ const schemes = {schemes_js};
 const schemeVisuals = {visuals_json};
 const keyDigit = {key_digit_json};
 const COLORS = {{ move:"#3d9a5c", confirm:"#3a7bd5", wait:"#d4a72c", ui:"#9b59b6", back:"#7f8c8d", other:"#4a5568" }};
-function roleFromTag(tag) {{
-  if (!tag) return "other";
-  const t = String(tag).toLowerCase();
-  if (t === "bk" || t === "back") return "back";
-  if (/^[↑↓←→]/.test(tag) || t === "diag") return "move";
-  if (t === "wait") return "wait";
-  if (t === "ok" || t === "menu") return "confirm";
-  if (t.startsWith("inv") || t === "ex") return "ui";
-  return "other";
-}}
+	function roleFromTag(tag) {{
+	  if (!tag) return "other";
+	  const t = String(tag).toLowerCase();
+	  if (t === "bk" || t === "back") return "back";
+	  if (t.startsWith("cur")) return "confirm";
+	  if (t === "move" || /^[↑↓←→]/.test(tag) || t === "diag") return "move";
+	  if (t === "wait" || t.includes("wait")) return "wait";
+	  if (t === "ok" || t === "click" || t === "menu" || t === "a") return "confirm";
+	  if (t.includes("inv") || t.includes("ex") || t.startsWith("y ") || t.startsWith("rt ")) return "ui";
+	  return "other";
+	}}
 function digitFor(k) {{
   if (keyDigit[k] !== undefined) return keyDigit[k];
   return k.length === 1 ? k : "";
 }}
-function applyScheme(id) {{
-  const map = schemeVisuals[id] || schemeVisuals["{win_id}"];
+	function applyScheme(id) {{
+	  const map = schemeVisuals[id] || schemeVisuals["HYBRID"] || schemeVisuals["{win_id}"];
   document.querySelectorAll("rect.key").forEach(rect => {{
     const k = rect.getAttribute("data-key");
     const tag = map[k] || "";
@@ -546,7 +557,7 @@ Object.entries(schemes).forEach(([id, name]) => {{
   const o = document.createElement("option");
   o.value = id;
   o.textContent = id + " — " + name;
-  if (id === "{win_id}") o.selected = true;
+  if (id === "HYBRID") o.selected = true;
   sel.appendChild(o);
 }});
 function onSchemeChange() {{

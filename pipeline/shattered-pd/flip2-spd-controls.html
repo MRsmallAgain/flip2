@@ -21,7 +21,7 @@
 </head>
 <body>
 <h1>Shattered Pixel Dungeon — Flip2 keypad</h1>
-<p class="meta" id="schemeDesc">Bake-off winner: <strong>S1 — D-pad purist</strong> (score 97.75). Native keypad bypass.</p>
+	<p class="meta" id="schemeDesc">Default overlay: <strong>HYBRID</strong> (flip2burnMouse shipped in alpha.40+). Bake-off winner among bypass schemes: <strong>S1</strong> (score 97.75).</p>
 <label>Overlay scheme: <select id="scheme"></select></label>
 <div class="wrap">
   <div class="phone">
@@ -55,26 +55,27 @@
   </div>
 </div>
 <script>
-const schemes = {"S1": "D-pad purist", "S4": "SPD keyboard mirror", "S6": "Five-hub", "S3": "Dual-cluster", "S7": "Diagonal fighter", "S8": "Menu-first", "S5": "OK-centric", "S9": "Minimal travel hub", "S2": "Numpad purist", "S10": "Native bypass baseline"};
-const schemeVisuals = {"S1": {"DPAD_UP": "\u2191", "DPAD_DOWN": "\u2193", "DPAD_LEFT": "\u2190", "DPAD_RIGHT": "\u2192", "0": "Wait", "1": "Diag", "2": "", "3": "Diag", "4": "", "5": "", "6": "", "7": "Diag", "8": "", "9": "Diag", "STAR": "Inv", "POUND": "Ex", "OK": "OK", "BACK": "Back"}, "S2": {"1": "Diag", "2": "\u2191", "3": "Diag", "4": "\u2190", "5": "", "6": "\u2192", "7": "Ex", "8": "\u2193", "9": "Diag", "0": "Wait", "OK": "OK", "BACK": "Back", "DPAD_UP": "", "DPAD_DOWN": "", "DPAD_LEFT": "", "DPAD_RIGHT": "", "STAR": "", "POUND": ""}, "S3": {"DPAD_UP": "\u2191", "DPAD_DOWN": "\u2193", "DPAD_LEFT": "\u2190", "DPAD_RIGHT": "\u2192", "0": "Wait", "1": "Diag", "2": "", "3": "Diag", "4": "", "5": "OK", "6": "Ex", "7": "Diag", "8": "", "9": "Diag", "STAR": "Inv", "OK": "Menu", "BACK": "Back", "POUND": ""}, "S4": {"DPAD_UP": "\u2191", "DPAD_DOWN": "\u2193", "DPAD_LEFT": "\u2190", "DPAD_RIGHT": "\u2192", "0": "Wait", "1": "Diag", "2": "", "3": "Diag", "4": "", "5": "", "6": "", "7": "Diag", "8": "", "9": "Diag", "STAR": "Inv", "POUND": "Ex", "OK": "OK", "BACK": "Back"}, "S5": {"DPAD_UP": "\u2191", "DPAD_DOWN": "\u2193", "DPAD_LEFT": "\u2190", "DPAD_RIGHT": "\u2192", "0": "Wait", "1": "Diag", "2": "", "3": "Diag", "4": "", "5": "", "6": "", "7": "Diag", "8": "", "9": "Diag", "OK": "OK", "BACK": "Back", "STAR": "", "POUND": ""}, "S6": {"DPAD_UP": "\u2191", "DPAD_DOWN": "\u2193", "DPAD_LEFT": "\u2190", "DPAD_RIGHT": "\u2192", "1": "Diag", "2": "", "3": "Diag", "4": "", "5": "Wait", "6": "", "7": "", "8": "", "9": "", "0": "Inv", "OK": "OK", "POUND": "Ex", "BACK": "Back", "STAR": ""}, "S7": {"DPAD_UP": "\u2191", "DPAD_DOWN": "\u2193", "DPAD_LEFT": "\u2190", "DPAD_RIGHT": "\u2192", "0": "Wait", "1": "Diag", "2": "", "3": "Diag", "4": "", "5": "", "6": "", "7": "Ex", "8": "", "9": "Inv", "OK": "OK", "BACK": "Back", "STAR": "", "POUND": ""}, "S8": {"DPAD_UP": "\u2191", "DPAD_DOWN": "\u2193", "DPAD_LEFT": "\u2190", "DPAD_RIGHT": "\u2192", "0": "Wait", "1": "Diag", "2": "Inv\u00d72", "3": "Diag", "4": "", "5": "", "6": "", "7": "Diag", "8": "", "9": "Diag", "OK": "OK", "BACK": "Back", "STAR": "", "POUND": ""}, "S9": {"DPAD_UP": "Menu", "DPAD_DOWN": "Menu", "DPAD_LEFT": "Menu", "DPAD_RIGHT": "Menu", "1": "Diag", "2": "\u2191", "3": "Diag", "4": "\u2190", "5": "Menu", "6": "\u2192", "7": "Diag", "8": "\u2193", "9": "Diag", "0": "Wait", "OK": "OK", "BACK": "Back", "STAR": "", "POUND": ""}, "S10": {"DPAD_UP": "\u2191", "DPAD_DOWN": "\u2193", "DPAD_LEFT": "\u2190", "DPAD_RIGHT": "\u2192", "1": "Diag", "2": "\u2191", "3": "Diag", "4": "\u2190", "5": "OK", "6": "Ex", "7": "Diag", "8": "\u2193", "9": "Diag", "0": "Wait", "OK": "OK", "STAR": "Inv", "POUND": "Ex", "BACK": "Back"}};
+const schemes = {"S1": "D-pad purist", "S4": "SPD keyboard mirror", "S6": "Five-hub", "S3": "Dual-cluster", "S7": "Diagonal fighter", "S8": "Menu-first", "S5": "OK-centric", "S9": "Minimal travel hub", "S2": "Numpad purist", "S10": "Native bypass baseline", "HYBRID": "Hybrid portrait cursor + gamepad (shipped default)"};
+const schemeVisuals = {"S1": {"DPAD_UP": "\u2191", "DPAD_DOWN": "\u2193", "DPAD_LEFT": "\u2190", "DPAD_RIGHT": "\u2192", "0": "Wait", "1": "Diag", "2": "", "3": "Diag", "4": "", "5": "", "6": "", "7": "Diag", "8": "", "9": "Diag", "STAR": "Inv", "POUND": "Ex", "OK": "OK", "BACK": "Back"}, "S2": {"1": "Diag", "2": "\u2191", "3": "Diag", "4": "\u2190", "5": "", "6": "\u2192", "7": "Ex", "8": "\u2193", "9": "Diag", "0": "Wait", "OK": "OK", "BACK": "Back", "DPAD_UP": "", "DPAD_DOWN": "", "DPAD_LEFT": "", "DPAD_RIGHT": "", "STAR": "", "POUND": ""}, "S3": {"DPAD_UP": "\u2191", "DPAD_DOWN": "\u2193", "DPAD_LEFT": "\u2190", "DPAD_RIGHT": "\u2192", "0": "Wait", "1": "Diag", "2": "", "3": "Diag", "4": "", "5": "OK", "6": "Ex", "7": "Diag", "8": "", "9": "Diag", "STAR": "Inv", "OK": "Menu", "BACK": "Back", "POUND": ""}, "S4": {"DPAD_UP": "\u2191", "DPAD_DOWN": "\u2193", "DPAD_LEFT": "\u2190", "DPAD_RIGHT": "\u2192", "0": "Wait", "1": "Diag", "2": "", "3": "Diag", "4": "", "5": "", "6": "", "7": "Diag", "8": "", "9": "Diag", "STAR": "Inv", "POUND": "Ex", "OK": "OK", "BACK": "Back"}, "S5": {"DPAD_UP": "\u2191", "DPAD_DOWN": "\u2193", "DPAD_LEFT": "\u2190", "DPAD_RIGHT": "\u2192", "0": "Wait", "1": "Diag", "2": "", "3": "Diag", "4": "", "5": "", "6": "", "7": "Diag", "8": "", "9": "Diag", "OK": "OK", "BACK": "Back", "STAR": "", "POUND": ""}, "S6": {"DPAD_UP": "\u2191", "DPAD_DOWN": "\u2193", "DPAD_LEFT": "\u2190", "DPAD_RIGHT": "\u2192", "1": "Diag", "2": "", "3": "Diag", "4": "", "5": "Wait", "6": "", "7": "", "8": "", "9": "", "0": "Inv", "OK": "OK", "POUND": "Ex", "BACK": "Back", "STAR": ""}, "S7": {"DPAD_UP": "\u2191", "DPAD_DOWN": "\u2193", "DPAD_LEFT": "\u2190", "DPAD_RIGHT": "\u2192", "0": "Wait", "1": "Diag", "2": "", "3": "Diag", "4": "", "5": "", "6": "", "7": "Ex", "8": "", "9": "Inv", "OK": "OK", "BACK": "Back", "STAR": "", "POUND": ""}, "S8": {"DPAD_UP": "\u2191", "DPAD_DOWN": "\u2193", "DPAD_LEFT": "\u2190", "DPAD_RIGHT": "\u2192", "0": "Wait", "1": "Diag", "2": "Inv\u00d72", "3": "Diag", "4": "", "5": "", "6": "", "7": "Diag", "8": "", "9": "Diag", "OK": "OK", "BACK": "Back", "STAR": "", "POUND": ""}, "S9": {"DPAD_UP": "Menu", "DPAD_DOWN": "Menu", "DPAD_LEFT": "Menu", "DPAD_RIGHT": "Menu", "1": "Diag", "2": "\u2191", "3": "Diag", "4": "\u2190", "5": "Menu", "6": "\u2192", "7": "Diag", "8": "\u2193", "9": "Diag", "0": "Wait", "OK": "OK", "BACK": "Back", "STAR": "", "POUND": ""}, "S10": {"DPAD_UP": "\u2191", "DPAD_DOWN": "\u2193", "DPAD_LEFT": "\u2190", "DPAD_RIGHT": "\u2192", "1": "Diag", "2": "\u2191", "3": "Diag", "4": "\u2190", "5": "OK", "6": "Ex", "7": "Diag", "8": "\u2193", "9": "Diag", "0": "Wait", "OK": "OK", "STAR": "Inv", "POUND": "Ex", "BACK": "Back"}, "HYBRID": {"DPAD_UP": "Cur\u2191", "DPAD_DOWN": "Cur\u2193", "DPAD_LEFT": "Cur\u2190", "DPAD_RIGHT": "Cur\u2192", "0": "B Wait", "1": "Move", "2": "Move", "3": "Move", "4": "Move", "5": "A", "6": "Move", "7": "Move", "8": "Move", "9": "Move", "STAR": "Y Inv", "POUND": "RT Ex", "OK": "Click", "BACK": "Back"}};
 const keyDigit = {"DPAD_UP": "\u2191", "DPAD_DOWN": "\u2193", "DPAD_LEFT": "\u2190", "DPAD_RIGHT": "\u2192", "BACK": "Bk", "OK": "OK", "STAR": "*", "POUND": "#"};
 const COLORS = { move:"#3d9a5c", confirm:"#3a7bd5", wait:"#d4a72c", ui:"#9b59b6", back:"#7f8c8d", other:"#4a5568" };
-function roleFromTag(tag) {
-  if (!tag) return "other";
-  const t = String(tag).toLowerCase();
-  if (t === "bk" || t === "back") return "back";
-  if (/^[↑↓←→]/.test(tag) || t === "diag") return "move";
-  if (t === "wait") return "wait";
-  if (t === "ok" || t === "menu") return "confirm";
-  if (t.startsWith("inv") || t === "ex") return "ui";
-  return "other";
-}
+	function roleFromTag(tag) {
+	  if (!tag) return "other";
+	  const t = String(tag).toLowerCase();
+	  if (t === "bk" || t === "back") return "back";
+	  if (t.startsWith("cur")) return "confirm";
+	  if (t === "move" || /^[↑↓←→]/.test(tag) || t === "diag") return "move";
+	  if (t === "wait" || t.includes("wait")) return "wait";
+	  if (t === "ok" || t === "click" || t === "menu" || t === "a") return "confirm";
+	  if (t.includes("inv") || t.includes("ex") || t.startsWith("y ") || t.startsWith("rt ")) return "ui";
+	  return "other";
+	}
 function digitFor(k) {
   if (keyDigit[k] !== undefined) return keyDigit[k];
   return k.length === 1 ? k : "";
 }
-function applyScheme(id) {
-  const map = schemeVisuals[id] || schemeVisuals["S1"];
+	function applyScheme(id) {
+	  const map = schemeVisuals[id] || schemeVisuals["HYBRID"] || schemeVisuals["S1"];
   document.querySelectorAll("rect.key").forEach(rect => {
     const k = rect.getAttribute("data-key");
     const tag = map[k] || "";
@@ -94,7 +95,7 @@ Object.entries(schemes).forEach(([id, name]) => {
   const o = document.createElement("option");
   o.value = id;
   o.textContent = id + " — " + name;
-  if (id === "S1") o.selected = true;
+  if (id === "HYBRID") o.selected = true;
   sel.appendChild(o);
 });
 function onSchemeChange() {
