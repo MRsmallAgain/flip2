@@ -92,53 +92,91 @@ var STEP_COLLAPSE_TITLE = {
   factory: 'Return to factory'
 };
 
+var MAIN_TAB_IDS = ['start', 'apps', 'device'];
+
 function stepCollapseIds() {
-  return ['start', 'apps', 'device'].concat(PREPARE).concat(['root', 'factory']);
+  return MAIN_TAB_IDS.concat(PREPARE).concat(['root', 'factory']);
 }
 
-function initStepCollapsibles() {
-  stepCollapseIds().forEach(function (id) {
-    var section = $('step-' + id);
-    if (!section || section.dataset.stepCollapse) return;
-    section.dataset.stepCollapse = '1';
-    var h2 = section.querySelector(':scope > h2');
-    var title = STEP_COLLAPSE_TITLE[id] || id;
+function wrapSectionInCollapse(section, id, title, panelClass) {
+  if (!section || section.dataset.stepCollapse) return;
+  section.dataset.stepCollapse = '1';
+  var h2 = section.querySelector(':scope > h2');
+  if (!title) {
+    title = STEP_COLLAPSE_TITLE[id] || id;
     if (h2 && !h2.classList.contains('visually-hidden')) title = h2.textContent.trim();
     else if (!h2) {
       var heroT = section.querySelector('.step-hero-compact .hero-title');
       if (heroT) title = heroT.textContent.trim();
     }
-    var details = document.createElement('details');
-    details.className = 'step-collapse-panel';
-    details.id = 'step-collapse-' + id;
-    var summary = document.createElement('summary');
-    summary.className = 'step-collapse-summary';
-    summary.textContent = title;
-    var body = document.createElement('div');
-    body.className = 'step-collapse-body';
-    var kids = [];
-    var n;
-    for (n = 0; n < section.childNodes.length; n++) kids.push(section.childNodes[n]);
-    kids.forEach(function (node) {
-      if (node.nodeType === 1 && node.tagName === 'H2') {
-        node.parentNode.removeChild(node);
-        return;
-      }
-      body.appendChild(node);
+  }
+  var details = document.createElement('details');
+  details.className = 'step-collapse-panel' + (panelClass ? ' ' + panelClass : '');
+  details.id = 'step-collapse-' + id;
+  var summary = document.createElement('summary');
+  summary.className = 'step-collapse-summary';
+  summary.textContent = title;
+  var body = document.createElement('div');
+  body.className = 'step-collapse-body';
+  var kids = [];
+  var n;
+  for (n = 0; n < section.childNodes.length; n++) kids.push(section.childNodes[n]);
+  kids.forEach(function (node) {
+    if (node.nodeType === 1 && node.tagName === 'H2') {
+      node.parentNode.removeChild(node);
+      return;
+    }
+    body.appendChild(node);
+  });
+  details.appendChild(summary);
+  details.appendChild(body);
+  section.appendChild(details);
+}
+
+function initStepCollapsibles() {
+  var bundle = $('step-prepare-bundle');
+  if (bundle && !bundle.dataset.bundleInit) {
+    bundle.dataset.bundleInit = '1';
+    PREPARE.forEach(function (id) {
+      var section = $('step-' + id);
+      if (section) wrapSectionInCollapse(section, id, null, 'step-collapse-panel--prepare-sub');
     });
-    details.appendChild(summary);
-    details.appendChild(body);
-    section.appendChild(details);
+  }
+  MAIN_TAB_IDS.concat(['root', 'factory']).forEach(function (id) {
+    var section = $('step-' + id);
+    if (!section || section.dataset.stepCollapse) return;
+    wrapSectionInCollapse(section, id, null, '');
   });
 }
 
-var STEP_COLLAPSE_PINNED = { start: true, device: true };
+var STEP_COLLAPSE_PINNED = {};
+
+function syncMainStepVisibility(pill, prepareActive) {
+  var overlay = pill === 'root' || pill === 'factory';
+  var mainOn = overlay ? null : (prepareActive ? 'prepare' : pill);
+  MAIN_TAB_IDS.forEach(function (id) {
+    var el = $('step-' + id);
+    if (el) el.classList.toggle('hidden', overlay || id !== mainOn);
+  });
+  var bundle = $('step-prepare-bundle');
+  if (bundle) bundle.classList.toggle('hidden', overlay || mainOn !== 'prepare');
+}
 
 function syncStepCollapsePanels(name) {
+  var inPrepare = PREPARE.indexOf(name) >= 0;
   stepCollapseIds().forEach(function (id) {
     var d = $('step-collapse-' + id);
     if (!d) return;
-    if (id === name || STEP_COLLAPSE_PINNED[id]) d.setAttribute('open', '');
+    var open = false;
+    if (PREPARE.indexOf(id) >= 0) {
+      open = inPrepare && id === name;
+    } else if (MAIN_TAB_IDS.indexOf(id) >= 0) {
+      open = !inPrepare && id === name;
+      if (STEP_COLLAPSE_PINNED[id]) open = true;
+    } else if (id === 'root' || id === 'factory') {
+      open = name === id;
+    }
+    if (open) d.setAttribute('open', '');
     else d.removeAttribute('open');
   });
 }
@@ -150,14 +188,17 @@ function showStep(name) {
   var i = ORDER.indexOf(pill), n;
   var first = !shownStep;
   if (i >= 0) REACHED[pill] = true;
-  ORDER.forEach(function (id) {
+  MAIN_TAB_IDS.forEach(function (id) {
     var el = $('step-' + id);
-    if (el) el.classList.toggle('on', id === name);
+    if (el) el.classList.toggle('on', !prepare && id === name);
   });
   PREPARE.forEach(function (id) {
     var el = $('step-' + id);
     if (el) el.classList.toggle('on', id === name);
   });
+  var bundle = $('step-prepare-bundle');
+  if (bundle) bundle.classList.toggle('on', prepare);
+  syncMainStepVisibility(pill, prepare);
   var spans = document.querySelectorAll('#steps span[data-step]');
   for (n = 0; n < spans.length; n++) {
     var step = spans[n].getAttribute('data-step');
@@ -165,8 +206,6 @@ function showStep(name) {
     spans[n].classList.toggle('on', step === pill);
     spans[n].classList.toggle('done', idx >= 0 && i >= 0 && idx < i);
   }
-  // Rooting and return-to-factory stay off the main scroll. Opening one
-  // closes the other. Prepare subsections are not extra pills.
   ['root', 'factory'].forEach(function (extra) {
     var el = $('step-' + extra);
     if (!el) return;
@@ -186,14 +225,17 @@ function showStep(name) {
       typeof window.refreshAllBackupInfo === 'function') {
     window.refreshAllBackupInfo(false);
   }
-  // The first call is the page load. Later calls jump to that section
-  // without hiding the rest of the page. Instant, because a smooth jump
-  // started from a pill click is ignored in this window.
   if (!first) {
-    var target = $('step-' + name);
     if (name === 'start') window.scrollTo(0, 0);
-    else if (target && !target.hidden) {
-      target.scrollIntoView({ behavior: 'auto', block: 'start' });
+    else if (prepare && bundle && !bundle.classList.contains('hidden')) {
+      bundle.scrollIntoView({ behavior: 'auto', block: 'start' });
+      var sub = $('step-collapse-' + name);
+      if (sub && sub.hasAttribute('open')) sub.scrollIntoView({ behavior: 'auto', block: 'nearest' });
+    } else {
+      var target = $('step-' + name);
+      if (target && !target.hidden && !target.classList.contains('hidden')) {
+        target.scrollIntoView({ behavior: 'auto', block: 'start' });
+      }
     }
   }
 }

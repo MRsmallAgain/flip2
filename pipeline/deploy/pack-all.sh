@@ -157,9 +157,9 @@ cat >> "$OUT/README.md" <<'MD'
 
 ## Install notes
 
-- **Magisk modules** (`*-magisk.zip`, `FlipMouse.zip`): flash in the Magisk app
-  or `su -c 'magisk --install-module <zip>'`. FlipMouse also needs its
-  daemon started after boot — use `flip2 flipmouse install` or the module's
+- **Magisk modules** (`*-magisk.zip`, `flip2burnMouse.zip`): flash in the Magisk app
+  or `su -c 'magisk --install-module <zip>'`. flip2burnMouse also needs its
+  daemon started after boot — use `flip2 flip2burn-mouse install` or the module's
   ondevice-install step (Magisk 25.2 stages modules until reboot).
 - **User APKs**: `adb install -r <apk>`. Launcher4 should be set as HOME
   (`cmd package set-home-activity com.tim.flip2.launcher4/com.android.launcher3.Launcher`).
@@ -197,7 +197,7 @@ pm disable-user --user 0 com.iqqijni.dvt912key
 
 Survive de-root: launcher4, null keyboard (APK + settings), Forkgram,
 Material Files, home_keys, default HOME/IME.
-Dies on de-root: FlipMouse (reads /dev/input), keypad ⌫ keylayout remap,
+Dies on de-root: flip2burnMouse (reads /dev/input), keypad ⌫ keylayout remap,
 nav overlay (30px nav bar returns), tagdrawer system placement,
 launcher-overlay RRO (Launcher4's baked menu survives).
 MD

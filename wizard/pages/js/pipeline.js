@@ -39,13 +39,13 @@ function textBytes(text) {
 var INCOMING_FOR_COMPONENT = {
   navoverlay: ['flip2_nav_overlay-magisk.zip'],
   keypad: ['flip2_keypad_backspace-magisk.zip'],
-  flipmouse: ['FlipMouse.zip'],
   flip2burn_mouse: ['flip2burnMouse.zip'],
   tagdrawer: ['flip2_pixel_tag_drawer-magisk.zip'],
   launcher_overlay: ['flip2_launcher_overlay-magisk.zip'],
   launcher4: ['launcher4.apk'],
   ime: ['nullkeyboard.apk'],
   forkgram: ['forkgram.apk'],
+  fluffychat: ['fluffychat.apk'],
   materialfiles: ['materialfiles.apk'],
   intertune: ['intertune.apk'],
   bouncy: ['bouncy.apk'],
@@ -111,16 +111,22 @@ var PIPE = {
     }
     for (i = 0; i < manifest.installerApkPaths.length; i++) {
       path = manifest.installerApkPaths[i];
-      if (!installer[path]) throw new Error('installer zip is missing ' + path);
       name = path.split('/').pop();
       if (skipIncoming(name)) continue;
+      if (!installer[path]) {
+        if (allowed) continue;
+        throw new Error('installer zip is missing ' + path);
+      }
       out[name] = installer[path];
     }
     var sherpaPaths = manifest.installerSherpaPaths;
     if (sherpaPaths) {
       for (i = 0; i < sherpaPaths.length; i++) {
         path = sherpaPaths[i];
-        if (!installer[path]) throw new Error('installer zip is missing ' + path);
+        if (!installer[path]) {
+          // Published installer-full may match slim (no payload/sherpa); catalogRenames fills in.
+          continue;
+        }
         name = path.split('/').pop();
         if (skipIncoming(name)) continue;
         out[name] = installer[path];

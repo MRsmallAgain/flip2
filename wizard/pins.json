@@ -1,6 +1,6 @@
 {
-  "version": "1.4.0-alpha.38-flip2",
-  "pinned": "2026-11-21",
+  "version": "1.4.0-alpha.39-experimental-bridge",
+  "pinned": "2026-11-28",
   "catalog": "wizard/catalog.json",
   "files": [
     {
@@ -34,9 +34,9 @@
     {
       "id": "fluffychat",
       "file": "fluffychat.apk",
-      "sha256": "d26c0c0f7245dbeb8ccb22cb330a62732c44f712f26e64ee026fe9dd13e8c062",
-      "size": 199696276,
-      "url": "https://f-droid.org/repo/chat.fluffy.fluffychat_3578.apk"
+      "sha256": "d784396550127c1acaf7813aacc2b96f15cd7af5fbb4d7edc2f709da5e669b3d",
+      "size": 198432575,
+      "url": "https://f-droid.org/repo/chat.fluffy.fluffychat_3580.apk"
     },
     {
       "id": "sherpa-en",

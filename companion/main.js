@@ -18,6 +18,637 @@ const {
   resolveInstallInf,
   stageVcomFromBundled,
 } = require('./lib/vcom-driver-fetch');
+const { registerMatrixUserSharedSecret, randomPassword } = require('./lib/matrix-register');
+const { buildFluffychatDumpFromPasswordLogin } = require('./lib/matrix-fluffychat-dump');
+const { whatsappQrProjector } = require('./lib/matrix-wa-qr');
+
+function flip2RepoRoot() {
+  if (app.isPackaged) return null;
+  return path.join(__dirname, '..');
+}
+
+function bridgeDotEnvPath() {
+  const root = flip2RepoRoot();
+  if (!root) return null;
+  const p = path.join(root, 'pipeline', 'bridge-kit', '.env');
+  return fs.existsSync(p) ? p : null;
+}
+
+function parseDotEnv(text) {
+  const out = {};
+  String(text || '').split(/\r?\n/).forEach(function (line) {
+    line = line.trim();
+    if (!line || line.charAt(0) === '#') return;
+    const i = line.indexOf('=');
+    if (i < 1) return;
+    const k = line.slice(0, i).trim();
+    let v = line.slice(i + 1).trim();
+    if ((v.charAt(0) === '"' && v.charAt(v.length - 1) === '"') ||
+        (v.charAt(0) === "'" && v.charAt(v.length - 1) === "'")) {
+      v = v.slice(1, -1);
+    }
+    out[k] = v;
+  });
+  return out;
+}
+
+async function bridgeMatrixHasLocalSecret() {
+  const envPath = bridgeDotEnvPath();
+  if (!envPath) return { ok: true, hasSecret: false };
+  try {
+    const raw = await fsp.readFile(envPath, 'utf8');
+    const env = parseDotEnv(raw);
+    return { ok: true, hasSecret: !!String(env.SYNAPSE_REGISTRATION_SHARED_SECRET || '').trim() };
+  } catch (_e) {
+    return { ok: true, hasSecret: false };
+  }
+}
+
+async function bridgeMatrixRegisterUser(payload) {
+  payload = payload || {};
+  const homeserverUrl = String(payload.homeserverUrl || '').replace(/\/$/, '');
+  const username = String(payload.username || '').trim();
+  let password = payload.password != null ? String(payload.password) : '';
+  let registrationSharedSecret = String(payload.registrationSharedSecret || '').trim();
+
+  if (!registrationSharedSecret) {
+    const envPath = bridgeDotEnvPath();
+    if (envPath) {
+      const raw = await fsp.readFile(envPath, 'utf8');
+      const env = parseDotEnv(raw);
+      registrationSharedSecret = String(env.SYNAPSE_REGISTRATION_SHARED_SECRET || '').trim();
+    }
+  }
+
+  if (!registrationSharedSecret) {
+    return {
+      ok: false,
+      error: 'Registration shared secret required — paste from VPS .env or run flip2 bridges rotate-creds on this PC.',
+    };
+  }
+
+  if (!password) password = randomPassword(16);
+
+  const result = await registerMatrixUserSharedSecret(net.fetch.bind(net), {
+    homeserverUrl,
+    username,
+    password,
+    registrationSharedSecret,
+  });
+  if (result && result.ok) {
+    await bridgeMatrixSaveCredsFile({
+      userId: result.userId,
+      username: result.username,
+      password: result.password,
+      homeserverUrl: result.homeserverUrl,
+      savedAt: new Date().toISOString(),
+    });
+  }
+  return result;
+}
+
+const BRIDGE_MATRIX_CREDS_FILE = 'bridge-matrix-creds.json';
+
+async function bridgeMatrixCredsPath() {
+  await app.whenReady();
+  return path.join(app.getPath('userData'), BRIDGE_MATRIX_CREDS_FILE);
+}
+
+async function bridgeMatrixLoadCredsFile() {
+  try {
+    const file = await bridgeMatrixCredsPath();
+    const raw = JSON.parse(await fsp.readFile(file, 'utf8'));
+    if (!raw || !raw.password || !raw.userId) return { ok: true, creds: null };
+    return { ok: true, creds: raw };
+  } catch (_e) {
+    return { ok: true, creds: null };
+  }
+}
+
+async function bridgeMatrixSaveCredsFile(creds) {
+  if (!creds || !creds.password || !creds.userId) return { ok: false, error: 'invalid creds' };
+  const file = await bridgeMatrixCredsPath();
+  await fsp.mkdir(path.dirname(file), { recursive: true });
+  const tmp = file + '.tmp';
+  await fsp.writeFile(tmp, JSON.stringify(creds, null, 2) + '\n', 'utf8');
+  await fsp.rename(tmp, file);
+  return { ok: true };
+}
+
+const MATRIX_LOGIN_BACKUP_KIND = 'flip2.matrix-login-backup';
+const MATRIX_LOGIN_BACKUP_VERSION = 1;
+
+function bridgeMatrixNormalizeCreds(raw) {
+  if (!raw || !raw.password || !raw.userId) return null;
+  const homeserverUrl = String(raw.homeserverUrl || '').replace(/\/$/, '');
+  let username = raw.username ? String(raw.username).trim() : '';
+  if (!username) {
+    const m = String(raw.userId).match(/^@([^:]+):/);
+    if (m) username = m[1];
+  }
+  return {
+    userId: String(raw.userId),
+    password: String(raw.password),
+    homeserverUrl: homeserverUrl || 'https://bridge.flip2burn.online',
+    username: username,
+    savedAt: raw.savedAt || new Date().toISOString(),
+  };
+}
+
+function bridgeMatrixBackupDocument(creds) {
+  const c = bridgeMatrixNormalizeCreds(creds);
+  if (!c) return null;
+  return {
+    kind: MATRIX_LOGIN_BACKUP_KIND,
+    version: MATRIX_LOGIN_BACKUP_VERSION,
+    exportedAt: new Date().toISOString(),
+    account: {
+      userId: c.userId,
+      username: c.username,
+      homeserverUrl: c.homeserverUrl,
+      password: c.password,
+      savedAt: c.savedAt,
+    },
+  };
+}
+
+function bridgeMatrixCredsFromBackupDoc(parsed) {
+  if (!parsed || typeof parsed !== 'object') return null;
+  if (parsed.kind === MATRIX_LOGIN_BACKUP_KIND && parsed.account) {
+    return bridgeMatrixNormalizeCreds(parsed.account);
+  }
+  if (parsed.userId && parsed.password) {
+    return bridgeMatrixNormalizeCreds(parsed);
+  }
+  return null;
+}
+
+function bridgeMatrixLoginBackupDefaultName(creds) {
+  const c = bridgeMatrixNormalizeCreds(creds);
+  const local = (c && c.username) ? c.username : 'matrix';
+  const day = new Date().toISOString().slice(0, 10);
+  return 'flip2-matrix-login-' + local + '-' + day + '.json';
+}
+
+function bridgeMatrixFocusedWindow() {
+  const win = BrowserWindow.getFocusedWindow() || BrowserWindow.getAllWindows()[0];
+  if (win) {
+    if (win.isMinimized()) win.restore();
+    win.show();
+    win.focus();
+  }
+  return win;
+}
+
+async function bridgeMatrixExportLoginBackup(payload) {
+  payload = payload || {};
+  let creds = null;
+  if (payload.userId && payload.password) {
+    creds = bridgeMatrixNormalizeCreds(payload);
+  }
+  if (!creds) {
+    const loaded = await bridgeMatrixLoadCredsFile();
+    creds = loaded.creds;
+  }
+  const doc = bridgeMatrixBackupDocument(creds);
+  if (!doc) {
+    return {
+      ok: false,
+      error: 'No Matrix login to export — create or show last saved first.',
+    };
+  }
+  const win = bridgeMatrixFocusedWindow();
+  const defaultPath = path.join(downloadDir(), bridgeMatrixLoginBackupDefaultName(creds));
+  const opts = {
+    title: 'Save Matrix login backup',
+    defaultPath: defaultPath,
+    filters: [{ name: 'Flip2 Matrix login', extensions: ['json'] }],
+  };
+  const result = win ? await dialog.showSaveDialog(win, opts) : await dialog.showSaveDialog(opts);
+  if (result.canceled || !result.filePath) {
+    return { ok: false, canceled: true };
+  }
+  let outPath = result.filePath;
+  if (!outPath.toLowerCase().endsWith('.json')) outPath += '.json';
+  const body = JSON.stringify(doc, null, 2) + '\n';
+  await fsp.writeFile(outPath, body, 'utf8');
+  return {
+    ok: true,
+    path: outPath,
+    hint: 'Backup saved — store securely; it contains your Matrix password.',
+    creds: doc.account,
+  };
+}
+
+async function bridgeMatrixApplyLoginBackupDoc(parsed, sourceLabel) {
+  const creds = bridgeMatrixCredsFromBackupDoc(parsed);
+  if (!creds) {
+    return {
+      ok: false,
+      error: 'Not a valid Flip2 Matrix login backup (expected kind ' + MATRIX_LOGIN_BACKUP_KIND + ').',
+    };
+  }
+  await bridgeMatrixSaveCredsFile(creds);
+  return {
+    ok: true,
+    path: sourceLabel || '',
+    creds: creds,
+    hint: 'Restored — password visible in wizard. Delete backup file if stored insecurely.',
+  };
+}
+
+async function bridgeMatrixImportLoginBackupFromJson(payload) {
+  payload = payload || {};
+  let parsed = payload.parsed;
+  if (!parsed && payload.jsonText) {
+    try {
+      parsed = JSON.parse(String(payload.jsonText));
+    } catch (e) {
+      return { ok: false, error: 'Invalid JSON: ' + ((e && e.message) || String(e)) };
+    }
+  }
+  if (!parsed) return { ok: false, error: 'No backup data in request.' };
+  return bridgeMatrixApplyLoginBackupDoc(parsed, payload.fileName || '');
+}
+
+async function bridgeMatrixImportLoginBackup() {
+  try {
+    const win = bridgeMatrixFocusedWindow();
+    const dl = downloadDir();
+    await fsp.mkdir(dl, { recursive: true }).catch(function () {});
+    const opts = {
+      title: 'Restore Matrix login backup',
+      properties: ['openFile'],
+      filters: [
+        { name: 'Flip2 Matrix login', extensions: ['json'] },
+        { name: 'All files', extensions: ['*'] },
+      ],
+      defaultPath: dl,
+      modal: true,
+    };
+    const result = win
+      ? await dialog.showOpenDialog(win, opts)
+      : await dialog.showOpenDialog(opts);
+    if (result.canceled || !result.filePaths || !result.filePaths.length) {
+      return { ok: false, canceled: true };
+    }
+    const filePath = result.filePaths[0];
+    let parsed;
+    try {
+      parsed = JSON.parse(await fsp.readFile(filePath, 'utf8'));
+    } catch (e) {
+      return { ok: false, error: 'Could not read backup file: ' + ((e && e.message) || String(e)) };
+    }
+    const out = await bridgeMatrixApplyLoginBackupDoc(parsed, filePath);
+    if (!out.ok) return out;
+    return Object.assign(out, { path: filePath });
+  } catch (e) {
+    return {
+      ok: false,
+      error: 'File dialog failed: ' + ((e && e.message) || String(e)).slice(0, 200),
+      useFilePickerFallback: true,
+    };
+  }
+}
+
+const FLIP2_PHONE_DOWNLOAD = '/sdcard/Download';
+const DEVICE_MATRIX_LOGIN_BASENAME = 'flip2-matrix-login.txt';
+const DEVICE_MATRIX_CREDS_REMOTE = FLIP2_PHONE_DOWNLOAD + '/' + DEVICE_MATRIX_LOGIN_BASENAME;
+
+/** mkdir Download + adb push + verify file exists (used by matrix login + paste fallbacks). */
+async function flip2PhonePushUtf8File(serial, utf8Text, remoteBasename) {
+  const safe = String(remoteBasename || '').replace(/[^a-zA-Z0-9._-]/g, '');
+  if (!safe) throw new Error('invalid remote file name');
+  const remote = FLIP2_PHONE_DOWNLOAD + '/' + safe;
+  const mk = await adbRunShell(['-s', serial, 'shell', 'mkdir', '-p', FLIP2_PHONE_DOWNLOAD], 30000);
+  if (mk.code !== 0) {
+    throw new Error(String(mk.stderr || mk.stdout || 'could not create Download on phone').trim());
+  }
+  const tmpLocal = path.join(os.tmpdir(), 'flip2-push-' + Date.now() + '-' + safe);
+  await fsp.writeFile(tmpLocal, utf8Text, 'utf8');
+  try {
+    await adbRun(['-s', serial, 'push', tmpLocal, remote], 180000);
+  } finally {
+    await fsp.unlink(tmpLocal).catch(function () {});
+  }
+  const q = "'" + remote.replace(/'/g, "'\\''") + "'";
+  const probe = await adbRunShell(['-s', serial, 'shell', 'sh', '-c', 'test -f ' + q + ' && echo OK'], 15000);
+  const out = String(probe.stdout || '').trim();
+  if (probe.code !== 0 || out.indexOf('OK') < 0) {
+    throw new Error('adb push did not create ' + remote + ' — check USB debugging and storage permission.');
+  }
+  return { remote: remote, basename: safe };
+}
+
+/** Push a local file (any bytes) to phone Download + verify. */
+async function flip2PhonePushLocalFile(serial, localPath, remoteBasename) {
+  const safe = String(remoteBasename || '').replace(/[^a-zA-Z0-9._-]/g, '');
+  if (!safe) throw new Error('invalid remote file name');
+  const st = await fsp.stat(localPath);
+  if (!st.isFile() || st.size < 1) throw new Error('backup file missing or empty');
+  if (st.size > 64 * 1024 * 1024) throw new Error('file too large (max 64 MiB for phone push)');
+  const remote = FLIP2_PHONE_DOWNLOAD + '/' + safe;
+  const mk = await adbRunShell(['-s', serial, 'shell', 'mkdir', '-p', FLIP2_PHONE_DOWNLOAD], 30000);
+  if (mk.code !== 0) {
+    throw new Error(String(mk.stderr || mk.stdout || 'could not create Download on phone').trim());
+  }
+  await adbRun(['-s', serial, 'push', localPath, remote], 300000);
+  const q = "'" + remote.replace(/'/g, "'\\''") + "'";
+  const probe = await adbRunShell(['-s', serial, 'shell', 'sh', '-c', 'test -f ' + q + ' && echo OK'], 15000);
+  const out = String(probe.stdout || '').trim();
+  if (probe.code !== 0 || out.indexOf('OK') < 0) {
+    throw new Error('adb push did not create ' + remote + ' — check USB debugging and storage permission.');
+  }
+  return { remote: remote, basename: safe, bytes: st.size };
+}
+
+const DEVICE_FLUFFY_CLIENT_BACKUP_DEFAULT = 'fluffychat-client-backup.json';
+
+function bridgeFluffychatRemoteBasename(sourcePath) {
+  const base = path.basename(String(sourcePath || ''));
+  const safe = base.replace(/[^a-zA-Z0-9._-]/g, '');
+  if (safe && safe.length <= 120) return safe;
+  return DEVICE_FLUFFY_CLIENT_BACKUP_DEFAULT;
+}
+
+/** FluffyChat login-screen restore: client.importDump(bytes) — not Flip2 login JSON. */
+async function bridgeFluffychatPushClientBackup() {
+  try {
+    const win = bridgeMatrixFocusedWindow();
+    const dl = downloadDir();
+    await fsp.mkdir(dl, { recursive: true }).catch(function () {});
+    const opts = {
+      title: 'Choose FluffyChat client backup (session dump)',
+      properties: ['openFile'],
+      filters: [
+        { name: 'FluffyChat backup', extensions: ['json', 'txt', 'bin', 'fc'] },
+        { name: 'All files', extensions: ['*'] },
+      ],
+      defaultPath: dl,
+      modal: true,
+    };
+    const result = win
+      ? await dialog.showOpenDialog(win, opts)
+      : await dialog.showOpenDialog(opts);
+    if (result.canceled || !result.filePaths || !result.filePaths.length) {
+      return { ok: false, canceled: true };
+    }
+    const filePath = result.filePaths[0];
+    let serial;
+    try {
+      serial = await adbSerial();
+    } catch (e) {
+      return { ok: false, error: (e && e.message) || String(e) };
+    }
+    const remoteName = bridgeFluffychatRemoteBasename(filePath);
+    try {
+      const pushed = await flip2PhonePushLocalFile(serial, filePath, remoteName);
+      return {
+        ok: true,
+        path: pushed.remote,
+        basename: pushed.basename,
+        verified: true,
+        sourcePath: filePath,
+        hint:
+          'On the Flip: open FluffyChat (logged out) → Restore backup / Hydrate → pick Download → ' +
+          pushed.basename +
+          '. This restores the full FluffyChat session (not the Flip2 login .json backup).',
+      };
+    } catch (e) {
+      return { ok: false, error: (e && e.message ? e.message : String(e)).slice(0, 280) };
+    }
+  } catch (e) {
+    return {
+      ok: false,
+      error: 'File dialog failed: ' + ((e && e.message) || String(e)).slice(0, 200),
+      useFilePickerFallback: true,
+    };
+  }
+}
+
+async function bridgeFluffychatPushClientBackupFromPath(payload) {
+  payload = payload || {};
+  const filePath = String(payload.filePath || '').trim();
+  if (!filePath) return { ok: false, error: 'filePath required' };
+  const real = path.resolve(filePath);
+  try {
+    const st = await fsp.stat(real);
+    if (!st.isFile()) return { ok: false, error: 'Not a file: ' + real };
+  } catch (e) {
+    return { ok: false, error: 'Could not read backup file: ' + ((e && e.message) || String(e)) };
+  }
+  let serial;
+  try {
+    serial = await adbSerial();
+  } catch (e) {
+    return { ok: false, error: (e && e.message) || String(e) };
+  }
+  const remoteName =
+    payload.remoteBasename && String(payload.remoteBasename).replace(/[^a-zA-Z0-9._-]/g, '')
+      ? String(payload.remoteBasename).replace(/[^a-zA-Z0-9._-]/g, '')
+      : bridgeFluffychatRemoteBasename(real);
+  try {
+    const pushed = await flip2PhonePushLocalFile(serial, real, remoteName);
+    return {
+      ok: true,
+      path: pushed.remote,
+      basename: pushed.basename,
+      verified: true,
+      hint:
+        'FluffyChat → sign-in screen → Restore backup → Download → ' +
+        pushed.basename,
+    };
+  } catch (e) {
+    return { ok: false, error: (e && e.message ? e.message : String(e)).slice(0, 280) };
+  }
+}
+
+async function bridgeMatrixResolveLoginCreds(payload) {
+  payload = payload || {};
+  let c = null;
+  if (payload.userId && payload.password) {
+    c = bridgeMatrixNormalizeCreds(payload);
+  }
+  if (!c) {
+    const loaded = await bridgeMatrixLoadCredsFile();
+    c = loaded.creds;
+  }
+  return c;
+}
+
+function bridgeFluffychatEmitSessionDefaultName(creds) {
+  const local = creds && creds.username
+    ? creds.username
+    : (String((creds && creds.userId) || '').match(/^@([^:]+):/) || [])[1] || 'matrix';
+  const day = new Date().toISOString().slice(0, 10);
+  return 'fluffychat-session-' + local + '-' + day + '.json';
+}
+
+const FLUFFY_HYDRATE_HINT_SUFFIX =
+  ' FluffyChat (logged out) → Hydrate / restore backup → Download. Each emit is a new device login.';
+
+/** Password login → matrix-dart-sdk importDump JSON; save to PC. */
+async function bridgeFluffychatExportSessionDump(payload) {
+  payload = payload || {};
+  const c = await bridgeMatrixResolveLoginCreds(payload);
+  if (!c || !c.password || !c.userId) {
+    return {
+      ok: false,
+      error: 'No login — create an account or Show last saved so password and MXID appear above.',
+    };
+  }
+  const built = await buildFluffychatDumpFromPasswordLogin(net.fetch.bind(net), {
+    homeserverUrl: c.homeserverUrl,
+    userId: c.userId,
+    password: c.password,
+  });
+  if (!built.ok) {
+    return { ok: false, error: built.error || 'Could not build FluffyChat session dump.' };
+  }
+  const win = bridgeMatrixFocusedWindow();
+  const defaultPath = path.join(downloadDir(), bridgeFluffychatEmitSessionDefaultName(c));
+  const opts = {
+    title: 'Save FluffyChat session for Hydrate',
+    defaultPath: defaultPath,
+    filters: [{ name: 'FluffyChat session dump', extensions: ['json'] }],
+  };
+  const result = win ? await dialog.showSaveDialog(win, opts) : await dialog.showSaveDialog(opts);
+  if (result.canceled || !result.filePath) {
+    return { ok: false, canceled: true };
+  }
+  let outPath = result.filePath;
+  if (!outPath.toLowerCase().endsWith('.json')) outPath += '.json';
+  await fsp.writeFile(outPath, built.dump, 'utf8');
+  return {
+    ok: true,
+    path: outPath,
+    userId: built.userId,
+    deviceId: built.deviceId,
+    hint:
+      (built.hint || 'Session dump saved.') +
+      ' Copy to phone or use Push generated FluffyChat session to phone.' +
+      FLUFFY_HYDRATE_HINT_SUFFIX,
+  };
+}
+
+/** Password login → importDump JSON → adb push to Download. */
+async function bridgeFluffychatPushSessionDumpToPhone(payload) {
+  payload = payload || {};
+  const c = await bridgeMatrixResolveLoginCreds(payload);
+  if (!c || !c.password || !c.userId) {
+    return {
+      ok: false,
+      error: 'No login — create an account or Show last saved first.',
+    };
+  }
+  const built = await buildFluffychatDumpFromPasswordLogin(net.fetch.bind(net), {
+    homeserverUrl: c.homeserverUrl,
+    userId: c.userId,
+    password: c.password,
+  });
+  if (!built.ok) {
+    return { ok: false, error: built.error || 'Login failed — check password and homeserver.' };
+  }
+  let serial;
+  try {
+    serial = await adbSerial();
+  } catch (e) {
+    return { ok: false, error: (e && e.message) || String(e) };
+  }
+  const remoteName = bridgeFluffychatRemoteBasename(
+    bridgeFluffychatEmitSessionDefaultName(c)
+  );
+  try {
+    const pushed = await flip2PhonePushUtf8File(serial, built.dump, remoteName);
+    return {
+      ok: true,
+      path: pushed.remote,
+      basename: pushed.basename,
+      verified: true,
+      userId: built.userId,
+      deviceId: built.deviceId,
+      hint:
+        'On the Flip: open FluffyChat (logged out) → Hydrate / restore backup → Download → ' +
+        pushed.basename +
+        '. ' +
+        (built.hint || '') +
+        FLUFFY_HYDRATE_HINT_SUFFIX,
+    };
+  } catch (e) {
+    return { ok: false, error: (e && e.message ? e.message : String(e)).slice(0, 280) };
+  }
+}
+
+async function bridgeMatrixPushCredsToPhone(payload) {
+  payload = payload || {};
+  let c = null;
+  if (payload.userId && payload.password) {
+    c = {
+      userId: String(payload.userId),
+      password: String(payload.password),
+      homeserverUrl: String(payload.homeserverUrl || '').replace(/\/$/, ''),
+      username: payload.username ? String(payload.username) : '',
+    };
+  }
+  if (!c) {
+    const loaded = await bridgeMatrixLoadCredsFile();
+    c = loaded.creds;
+  }
+  if (!c || !c.password) {
+    return {
+      ok: false,
+      error:
+        'No login details — use Show last saved, or create an account so the password shows above, then try again.',
+    };
+  }
+  const localpart = c.username || (String(c.userId || '').match(/^@([^:]+):/) || [])[1] || '';
+  const lines = [
+    'Flip2 Matrix login (delete after sign-in)',
+    '',
+    'Homeserver:',
+    c.homeserverUrl || 'https://bridge.flip2burn.online',
+    '',
+    'Username (localpart):',
+    localpart,
+    '',
+    'User (MXID):',
+    c.userId || '',
+    '',
+    'Password:',
+    c.password,
+    '',
+    'Open: Material Files → Download → ' + DEVICE_MATRIX_LOGIN_BASENAME,
+  ].join('\n');
+  let serial;
+  try {
+    serial = await adbSerial();
+  } catch (e) {
+    return { ok: false, error: (e && e.message) || String(e) };
+  }
+  try {
+    const pushed = await flip2PhonePushUtf8File(serial, lines, DEVICE_MATRIX_LOGIN_BASENAME);
+    return {
+      ok: true,
+      path: pushed.remote,
+      verified: true,
+      hint:
+        'Verified on phone. Material Files → Internal storage → Download → ' + DEVICE_MATRIX_LOGIN_BASENAME,
+    };
+  } catch (e) {
+    return { ok: false, error: (e && e.message ? e.message : String(e)).slice(0, 240) };
+  }
+}
+
+async function bridgeWhatsappQrProjector(payload) {
+  payload = payload || {};
+  return whatsappQrProjector(net.fetch.bind(net), {
+    homeserverUrl: payload.homeserverUrl || 'https://bridge.flip2burn.online',
+    userId: payload.userId,
+    password: payload.password,
+    botMxid: payload.botMxid,
+    timeoutMs: payload.timeoutMs || 120000,
+  });
+}
 
 function wizardRoot() {
   if (app.isPackaged) {
@@ -1038,6 +1669,105 @@ async function wizardHostShell(payload) {
   }
 }
 
+const DEVICE_CLIPBOARD_REMOTE = '/sdcard/Download/.flip2-clip.txt';
+const KEYCODE_PASTE = 279;
+
+function adbShellQuoteForCat(pathStr) {
+  return "'" + String(pathStr).replace(/'/g, "'\\''") + "'";
+}
+
+function wizardHostSafeFieldFilename(name) {
+  const base = String(name || '').trim();
+  if (!base || !/^[a-zA-Z0-9._-]+$/.test(base) || base.indexOf('..') >= 0) return null;
+  return base.endsWith('.txt') ? base : base + '.txt';
+}
+
+async function wizardHostPushTextToDownload(serial, text, remoteBasename) {
+  const safe = wizardHostSafeFieldFilename(remoteBasename);
+  if (!safe) return null;
+  const pushed = await flip2PhonePushUtf8File(serial, text, safe);
+  return pushed.remote;
+}
+
+/** Put text on the device clipboard over adb. Optional fieldFile → Download/ for Material Files fallback. */
+async function wizardHostSetDeviceClipboard(payload) {
+  const text = payload && payload.text != null ? String(payload.text) : '';
+  const sendPaste = !!(payload && payload.sendPaste);
+  const fieldFile = payload && payload.fieldFile;
+  if (!text.length) return { ok: false, error: 'clipboard: text required' };
+  if (text.length > 8000) return { ok: false, error: 'clipboard: text too long' };
+  const serial = await adbSerial();
+
+  let fieldRemote = null;
+  if (fieldFile) {
+    try {
+      fieldRemote = await wizardHostPushTextToDownload(serial, text, fieldFile);
+    } catch (_e) {
+      fieldRemote = null;
+    }
+  }
+
+  const tmpLocal = path.join(os.tmpdir(), 'flip2-clip-' + Date.now() + '.txt');
+  await fsp.writeFile(tmpLocal, text, 'utf8');
+  try {
+    await adbRun(['-s', serial, 'push', tmpLocal, DEVICE_CLIPBOARD_REMOTE], 60000);
+  } finally {
+    await fsp.unlink(tmpLocal).catch(function () {});
+  }
+  const q = adbShellQuoteForCat(DEVICE_CLIPBOARD_REMOTE);
+  const b64 = Buffer.from(text, 'utf8').toString('base64');
+  const clipCmds = [
+    'content=$(cat ' + q + ') && cmd clipboard set "$content"',
+    'content=$(cat ' + q + ') && cmd clipboard set-primary-clip --text "$content"',
+    'cat ' + q + ' | cmd clipboard set',
+    'cmd clipboard set ' + shellQuote(text),
+    'echo ' + shellQuote(b64) + ' | base64 -d | cmd clipboard set',
+  ];
+  let lastErr = '';
+  for (let i = 0; i < clipCmds.length; i++) {
+    try {
+      await adbRun(['-s', serial, 'shell', clipCmds[i]], 15000);
+      await adbRun(['-s', serial, 'shell', 'rm', '-f', DEVICE_CLIPBOARD_REMOTE], 10000).catch(function () {});
+      if (sendPaste) {
+        await adbRunShell(['-s', serial, 'shell', 'input', 'keyevent', String(KEYCODE_PASTE)], 15000).catch(function () {});
+      }
+      const fileHint = fieldRemote
+        ? ' Also: Material Files → Download → ' + path.basename(fieldRemote) + ' (one line to retype if paste failed).'
+        : '';
+      return {
+        ok: true,
+        hint: (sendPaste
+          ? 'Clipboard set and Paste key sent — check the focused field on the phone.'
+          : 'On phone: focus the field, long-press → Paste.') + fileHint,
+      };
+    } catch (e) {
+      lastErr = e && e.message ? e.message : String(e);
+    }
+  }
+  await adbRun(['-s', serial, 'shell', 'rm', '-f', DEVICE_CLIPBOARD_REMOTE], 10000).catch(function () {});
+
+  if (fieldRemote) {
+    return {
+      ok: true,
+      clipboardFailed: true,
+      hint:
+        'ADB clipboard unavailable on this phone. Open Material Files → Download → ' +
+        path.basename(fieldRemote) +
+        ' — file contains one line; retype into FluffyChat.',
+    };
+  }
+  return {
+    ok: false,
+    error: 'Phone clipboard failed (' + lastErr.slice(0, 140) + '). Use Save login file on phone or Copy on desktop.',
+  };
+}
+
+async function wizardHostDevicePasteKey() {
+  const serial = await adbSerial();
+  const res = await adbRunShell(['-s', serial, 'shell', 'input', 'keyevent', String(KEYCODE_PASTE)], 15000);
+  return { ok: res.code === 0, text: deviceCommandText(res) };
+}
+
 const IDENTITY_PROPS = [
   'ro.product.model', 'ro.product.device', 'ro.build.fingerprint',
   'ro.build.description', 'ro.build.version.release',
@@ -1421,6 +2151,7 @@ async function factoryState(expectedFingerprint) {
 // pipeline/wizard/device-paths.json, so the host path and the browser path
 // cannot disagree about where a push is staged or where it lands.
 const DP = require('./device-paths');
+const DEVICE_STANDARDS = require('./device-standards');
 // adbd cannot create files under the stage root (SELinux); stage on sdcard,
 // then su cp. A failed browser attempt leaves files in DP.shellStaging, and
 // install.sh ingests any staging dir it finds — so a host run clears that
@@ -1437,7 +2168,7 @@ function installOutputLooksOk(lines) {
 const FLIPMOUSE_SPEED_PATHS = Object.create(null);
 FLIPMOUSE_SPEED_PATHS[DP.flipmouseSpeedPortrait] = true;
 FLIPMOUSE_SPEED_PATHS[DP.flipmouseSpeedLandscape] = true;
-const FLIPMOUSE_SPEED_DEFAULT = 20;
+const FLIPMOUSE_SPEED_DEFAULT = DEVICE_STANDARDS.flipmouseSpeed.legacy;
 const FLIPMOUSE_SPEED_MIN = 1;
 const FLIPMOUSE_SPEED_MAX = 99;
 
@@ -1506,7 +2237,7 @@ async function wizardHostWriteRootFile(serial, destPath, content, mode) {
 // cleanup deletes incoming/*, and the page must not choose another path.
 const PROFILE_PATH = DP.profileList;
 const PROFILE_IDS = {
-  navoverlay: true, keypad: true, flipmouse: true, flipmouse_arcade: true, flip2burn_mouse: true,
+  navoverlay: true, keypad: true, flipmouse_arcade: true, flip2burn_mouse: true,
   tagdrawer: true, launcher_overlay: true, launcher4: true, ime: true, forkgram: true,
   materialfiles: true, appshelf: true, fdroid_basic: true, newpipe: true, vlc: true,
   intertune: true, bouncy: true, home_keys: true,
@@ -2812,6 +3543,8 @@ app.whenReady().then(function () {
   });
   ipcMain.handle('wizard-host-adb-ready', function () { return wizardHostAdbReady(); });
   ipcMain.handle('wizard-host-shell', function (_e, payload) { return wizardHostShell(payload); });
+  ipcMain.handle('wizard-host-set-device-clipboard', function (_e, payload) { return wizardHostSetDeviceClipboard(payload); });
+  ipcMain.handle('wizard-host-device-paste-key', function () { return wizardHostDevicePasteKey(); });
   ipcMain.handle('wizard-host-prepare', function () { return wizardHostPrepare(); });
   ipcMain.handle('wizard-host-push-one', function (_e, payload) { return wizardHostPushOne(payload); });
   ipcMain.handle('wizard-host-run-install', function (_e, payload) { return wizardHostRunInstall(payload); });
@@ -2831,6 +3564,28 @@ app.whenReady().then(function () {
   ipcMain.handle('device-push-file', function (_e, payload) { return devicePushFile(payload); });
   ipcMain.handle('device-screencap', function () { return deviceScreencap(); });
   ipcMain.handle('device-key', function (_e, payload) { return deviceKey(payload); });
+  ipcMain.handle('bridge-matrix-has-local-secret', function () { return bridgeMatrixHasLocalSecret(); });
+  ipcMain.handle('bridge-matrix-register-user', function (_e, payload) { return bridgeMatrixRegisterUser(payload); });
+  ipcMain.handle('bridge-matrix-load-creds', function () { return bridgeMatrixLoadCredsFile(); });
+  ipcMain.handle('bridge-matrix-push-creds-phone', function (_e, payload) { return bridgeMatrixPushCredsToPhone(payload); });
+  ipcMain.handle('bridge-matrix-export-login-backup', function (_e, payload) { return bridgeMatrixExportLoginBackup(payload); });
+  ipcMain.handle('bridge-matrix-import-login-backup', function () { return bridgeMatrixImportLoginBackup(); });
+  ipcMain.handle('bridge-matrix-import-login-backup-from-json', function (_e, payload) {
+    return bridgeMatrixImportLoginBackupFromJson(payload);
+  });
+  ipcMain.handle('bridge-fluffychat-push-client-backup', function () {
+    return bridgeFluffychatPushClientBackup();
+  });
+  ipcMain.handle('bridge-fluffychat-push-client-backup-from-path', function (_e, payload) {
+    return bridgeFluffychatPushClientBackupFromPath(payload);
+  });
+  ipcMain.handle('bridge-fluffychat-export-session-dump', function (_e, payload) {
+    return bridgeFluffychatExportSessionDump(payload);
+  });
+  ipcMain.handle('bridge-fluffychat-push-session-dump-phone', function (_e, payload) {
+    return bridgeFluffychatPushSessionDumpToPhone(payload);
+  });
+  ipcMain.handle('bridge-whatsapp-qr-projector', function (_e, payload) { return bridgeWhatsappQrProjector(payload); });
   createWindow();
   app.on('activate', function () {
     if (BrowserWindow.getAllWindows().length === 0) createWindow();

@@ -154,11 +154,6 @@ if want keypad; then
 else
   echo "NOTE: skip keypad"
 fi
-if want flipmouse; then
-  place_module FlipMouse                      FlipMouse.zip
-else
-  echo "NOTE: skip flipmouse"
-fi
 if want flip2burn_mouse; then
   place_module flip2burnMouse                 flip2burnMouse.zip
 else
@@ -185,45 +180,30 @@ if want tagdrawer; then
 fi
 
 
-# --- FlipMouse: Base, legacy Arcade, and flip2burnMouse are mutually exclusive
-	# Each ships a `mouse` daemon; only one may run. Arcade profile uses flip2burn_mouse.
-	FM_BASE=/data/adb/modules/FlipMouse
-	FM_ARCADE=/data/adb/modules/FlipMouseArcade
-	FM_BURN=/data/adb/modules/flip2burnMouse
-	if want flipmouse; then
-	  FM=$FM_BASE
-	  FM_NAME=FlipMouse
-	elif want flipmouse_arcade; then
-	  FM=$FM_ARCADE
-	  FM_NAME="Flip Mouse Arcade"
-	elif want flip2burn_mouse; then
-	  FM=$FM_BURN
-	  FM_NAME=flip2burnMouse
+# --- flip2burnMouse (legacy FlipMouse / FlipMouseArcade disabled on start) ---
+	FM=/data/adb/modules/flip2burnMouse
+	if want flip2burn_mouse; then
+	  for LEG in FlipMouse FlipMouseArcade; do
+	    L=/data/adb/modules/$LEG
+	    if [ -d "$L" ]; then
+	      touch "$L/disable" || fail "could not disable $LEG"
+	      rm -f "$L/update" 2>/dev/null
+	      ok "disabled $LEG"
+	    fi
+	    pkill -f "$L/service.sh" 2>/dev/null
+	    pkill -f "$L/mouse" 2>/dev/null
+	  done
+	  pkill -f "$FM/mouse" 2>/dev/null
+	  sleep 1
+	  [ -x "$FM/mouse" ] || fail "flip2burnMouse module has no mouse binary"
+	  rm -f "$FM/update" "$FM/disable" 2>/dev/null
+	  chmod 755 "$FM/mouse" "$FM/service.sh" 2>/dev/null
+	  chmod 644 "$FM/module.prop" 2>/dev/null
+	  nohup sh "$FM/service.sh" </dev/null >/dev/null 2>&1 &
+	  ok "flip2burnMouse daemon started"
 	else
-	  FM=
+	  echo "NOTE: skip mouse daemon"
 	fi
-if [ -z "$FM" ]; then
-  echo "NOTE: skip mouse daemon"
-else
-  for OTHER in "$FM_BASE" "$FM_ARCADE" "$FM_BURN"; do
-    [ "$OTHER" = "$FM" ] && continue
-    if [ -d "$OTHER" ]; then
-      touch "$OTHER/disable" || fail "could not disable $(basename "$OTHER")"
-      rm -f "$OTHER/update" 2>/dev/null
-      ok "disabled $(basename "$OTHER") — one mouse daemon per phone"
-    fi
-    pkill -f "$OTHER/service.sh" 2>/dev/null
-    pkill -f "$OTHER/mouse" 2>/dev/null
-  done
-  pkill -f "$FM/mouse" 2>/dev/null
-  sleep 1
-  [ -x "$FM/mouse" ] || fail "$FM_NAME module has no mouse binary"
-  rm -f "$FM/update" "$FM/disable" 2>/dev/null
-  chmod 755 "$FM/mouse" "$FM/service.sh" 2>/dev/null
-  chmod 644 "$FM/module.prop" 2>/dev/null
-  nohup sh "$FM/service.sh" </dev/null >/dev/null 2>&1 &
-  ok "$FM_NAME daemon started"
-fi
 
 # --- user APKs, manifest 60-80 plus the wizard's own downloads -------------
 install_apk() {
@@ -265,6 +245,11 @@ if want forkgram; then
   install_apk forkgram.apk           org.forkgram.classic
 else
   echo "NOTE: skip forkgram"
+fi
+if want fluffychat; then
+  install_apk fluffychat.apk         chat.fluffy.fluffychat
+else
+  echo "NOTE: skip fluffychat"
 fi
 if want materialfiles; then
   install_apk materialfiles.apk      me.zhanghai.android.files
@@ -460,6 +445,8 @@ else
   echo "NOTE: skip browser"
 fi
 
+# BEGIN GENERATED STANDARDS
+# --- device standards (pipeline/wizard/device-standards.json) ---
 # --- Sherpa-ONNX: tar.bz2 with inner dir containing tokens.txt ---------------
 place_sherpa() {
   name=$1; tar=$2
@@ -477,6 +464,16 @@ place_sherpa() {
   ok "sherpa placed: $name"
 }
 
+if want flip2burn_mouse; then
+  mkdir -p /data/local/flip2
+  if [ ! -f /data/local/flip2/flipmouse-speed ]; then
+    echo "19" > /data/local/flip2/flipmouse-speed
+    ok "flipmouse-speed=19"
+  fi
+else
+  echo "NOTE: skip flipmouse-speed defaults"
+fi
+
 if want sherpa-en; then
   place_sherpa en sherpa-onnx-nemo-fast-conformer-transducer-be-de-en-es-fr-hr-it-pl-ru-uk-20k-int8.tar.bz2
 else
@@ -488,8 +485,7 @@ else
   echo "NOTE: skip sherpa-uk"
 fi
 
-# Model ownership and stt_lang follow the speech models and the IME.
-# A profile that lists none of them must not fail on a missing model file.
+# Model ownership and stt_lang follow device-standards.json.
 if want sherpa-en || want sherpa-uk || want ime; then
   OWNER=$(stat -c %u:%g /data/data/$NULL_PKG 2>/dev/null)
   [ -n "$OWNER" ] || fail "could not stat /data/data/$NULL_PKG"
@@ -504,7 +500,7 @@ if want sherpa-en || want sherpa-uk || want ime; then
     cat > "$STAGE/flip2_null_ime.xml" <<XML
 <?xml version='1.0' encoding='utf-8' standalone='yes' ?>
 <map>
-    <string name="stt_lang">uk</string>
+    <string name="stt_lang">en</string>
 </map>
 XML
     cp "$STAGE/flip2_null_ime.xml" "$SP/flip2_null_ime.xml" || fail "stt_lang copy"
@@ -513,13 +509,20 @@ XML
     chmod 660 "$SP/flip2_null_ime.xml"
     rm -f "$STAGE/flip2_null_ime.xml"
     restorecon -RF "$SP" 2>/dev/null
-    ok "stt_lang=uk"
+    ok "stt_lang=en"
   else
     echo "NOTE: skip stt_lang"
   fi
 else
   echo "NOTE: skip stt_lang"
 fi
+
+if want navoverlay; then
+  cmd overlay enable com.tim.flip2.navoverlay 2>/dev/null && ok "nav overlay enabled" || echo "NOTE: could not enable nav overlay"
+else
+  echo "NOTE: skip nav overlay"
+fi
+# END GENERATED STANDARDS
 
 # incoming/ stays — a Retry re-run needs it; the page cleans up on success.
 echo "DONE: install complete"

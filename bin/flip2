@@ -27,14 +27,15 @@ Commands:
   navoverlay <sub>   framework-res RRO (menu bar/navbar 0px): build | install | status | rollback
   tagdrawer <sub>    Pixel Tag Drawer system (Magisk): pack | install | rollback | status
   vmouse <sub>       Simple mouse (neutronscott simple-release1): install | status
-  flip2burn-mouse    flip2burnMouse (gamepad + cursor + STT * handoff, Magisk): build | install | status | rollback
-  flipmouse          FlipMouse (deprecated portrait mouse, Base profile): build | install | status | rollback
-  flipmouse-arcade   (deprecated) use flip2 flip2burn-mouse — old FlipMouseArcade module frozen
+  flip2burn-mouse    flip2burnMouse (gamepad + cursor + IME * / #, Magisk): build | install | status | rollback
+  flipmouse          (deprecated) alias for flip2burn-mouse
+  flipmouse-arcade   (deprecated) alias for flip2burn-mouse
   gamepad <sub>      Landscape virtual gamepad (Magisk): build | install | status | rollback
   forkgram <sub>     Patched Forkgram APK: patch | release (BACK deletes in text fields)
   fluffychat <sub>   Matrix client (bridged WA/Signal/GV): release | patch
   bridges <sub>      Unified messaging runbooks (doc)
   astro-loop <sub>   Astro Loop game: patch (display) | install (F-Droid stock)
+  shattered-pd <sub> Shattered Pixel Dungeon: start | patch | release
   setup <tier>       Deployment: full (rooted set in verified order) | clean
   installer <sub>    Single-shot Magisk installer: pack [--flavor clean|base|full|slim|image-post]
   pack-all           Build per-component Magisk zips + APKs + SHA256SUMS bundle
@@ -44,6 +45,7 @@ Commands:
   ci                 Run the device-free gates (same script CI runs)
   release            Publish release (GitLab; assets link into the mirror) + sync site
   site <sub>         flip2burn.online wizard hosting: deploy
+  aws <sub>          Account hygiene: ebs-cleanup (orphan volumes after bridge ASG)
   source <sub>       Fetch external APK sources: fetch
 
 Environment:
@@ -204,19 +206,20 @@ case "$cmd" in
     esac
     ;;
   flipmouse)
+    echo "flip2: flipmouse is deprecated — use: flip2 flip2burn-mouse $*" >&2
     sub="${1:-help}"
     shift || true
     case "$sub" in
-      build)    exec "$FLIP2_ROOT/pipeline/flipmouse/build.sh" "$@" ;;
-      install)  exec "$FLIP2_ROOT/pipeline/flipmouse/install.sh" ;;
-      status)   exec "$FLIP2_ROOT/pipeline/flipmouse/status.sh" ;;
-      rollback) exec "$FLIP2_ROOT/pipeline/flipmouse/rollback.sh" ;;
       build-system)
-        exec "$FLIP2_ROOT/pipeline/flipmouse/build-system.sh" "$@" ;;
+        echo "flip2: build-system was legacy FlipMouse in system image — use installer tiers" >&2
+        exit 1
+        ;;
+      build)    exec "$FLIP2_ROOT/pipeline/flip2burn-mouse/build.sh" "$@" ;;
+      install)  exec "$FLIP2_ROOT/pipeline/flip2burn-mouse/install.sh" ;;
+      status)   exec "$FLIP2_ROOT/pipeline/flip2burn-mouse/status.sh" ;;
+      rollback) exec "$FLIP2_ROOT/pipeline/flip2burn-mouse/rollback.sh" ;;
       help|-h|--help)
-        echo "Usage: flip2 flipmouse {build|install|status|rollback|build-system}"
-        echo "  Deprecated portrait mouse — Base/Slim wizard. No new features."
-        echo "  Arcade stack: flip2 flip2burn-mouse"
+        echo "Usage: flip2 flipmouse {build|install|status|rollback} — forwards to flip2burn-mouse"
         ;;
       *) echo "Unknown flipmouse subcommand: $sub" >&2; exit 1 ;;
     esac
@@ -302,6 +305,12 @@ case "$cmd" in
       pack)
         exec "$FLIP2_ROOT/pipeline/bridge-kit/pack.sh" "$@"
         ;;
+      rotate-creds)
+        exec "$FLIP2_ROOT/pipeline/bridge-kit/scripts/rotate-bridge-creds.sh" "$@"
+        ;;
+      push-ssm)
+        exec "$FLIP2_ROOT/pipeline/bridge-kit/scripts/push-env-ssm.sh" "$@"
+        ;;
       on-device)
         osub="${1:-help}"
         shift || true
@@ -315,9 +324,11 @@ case "$cmd" in
         esac
         ;;
       help|-h|--help|*)
-        echo "Usage: flip2 bridges {doc|pack|on-device}"
+        echo "Usage: flip2 bridges {doc|pack|rotate-creds|push-ssm|on-device}"
         echo "  doc — runbook paths"
         echo "  pack [OUT_DIR] — tarball Synapse + mautrix kit for VPS"
+        echo "  rotate-creds [OUT] — write pipeline/bridge-kit/.env (FLIP2_BRIDGE_ROTATE_FORCE=1 to overwrite)"
+        echo "  push-ssm [ENV] — upload .env secrets to SSM /flip2/bridge/*"
         echo "  on-device {status|open-signin} — phone tier-1 helpers"
         ;;
     esac
@@ -351,6 +362,30 @@ case "$cmd" in
         echo "  See pipeline/astro-loop/README.md."
         ;;
       *) echo "Unknown astro-loop subcommand: $sub" >&2; exit 1 ;;
+    esac
+    ;;
+  shattered-pd)
+    sub="${1:-help}"
+    shift || true
+    case "$sub" in
+      start)     exec "$FLIP2_ROOT/pipeline/shattered-pd/start-phone.sh" "$@" ;;
+      set-scale) exec "$FLIP2_ROOT/pipeline/shattered-pd/set-scale-phone.sh" "$@" ;;
+      demo)      exec "$FLIP2_ROOT/pipeline/shattered-pd/demo-controls-phone.sh" "$@" ;;
+      patch)     exec "$FLIP2_ROOT/pipeline/shattered-pd/patch-shattered-pd.sh" "$@" ;;
+      release)   exec "$FLIP2_ROOT/pipeline/shattered-pd/release.sh" "$@" ;;
+      help|-h|--help)
+        echo "Usage: flip2 shattered-pd {start|set-scale|patch|release}"
+        echo "  set-scale [N]   Apply interface scale (default 2); force-stop, zoom=0, cold start."
+        echo "  start [--scale N] [--skip-controls] [--skip-apk]"
+        echo "      Native keypad bypass + light APK + scale pref + controls sheet + launch."
+        echo "  patch [--light|--full] [--no-install] [--uninstall] [--work DIR] [--apk PATH]"
+        echo "      --light (default): portrait zoom + Interface Scale/UI mode visible."
+        echo "      --full: full display patch (large UI safe on 321×428)."
+        echo "  release"
+        echo "      Copy signed build to deploy/incoming/shattered-pixel-dungeon.apk"
+        echo "  See pipeline/shattered-pd/README.md."
+        ;;
+      *) echo "Unknown shattered-pd subcommand: $sub" >&2; exit 1 ;;
     esac
     ;;
   bouncy)
@@ -474,6 +509,21 @@ case "$cmd" in
       *) echo "Unknown image subcommand: $sub" >&2; exit 1 ;;
     esac
     ;;
+  catalog)
+    sub="${1:-help}"
+    shift || true
+    case "$sub" in
+      verify)
+        exec bash "$FLIP2_ROOT/pipeline/wizard/verify-catalog-pins.sh" "$@"
+        ;;
+      help|-h|--help)
+        echo "Usage: flip2 catalog verify [--id ID] [--fix-hint]"
+        echo "  Compare catalog.json sha256/size to live download URLs."
+        echo "  After drift: update wizard/catalog.json, flip2 wizard pins, source-fetch."
+        ;;
+      *) echo "Unknown catalog subcommand: $sub" >&2; exit 1 ;;
+    esac
+    ;;
   wizard)
     sub="${1:-help}"
     shift || true
@@ -539,6 +589,18 @@ case "$cmd" in
         echo "  Sync wizard/ to https://flip2burn.online/ (also runs at end of flip2 release)."
         ;;
       *) echo "Unknown site subcommand: $sub" >&2; exit 1 ;;
+    esac
+    ;;
+  aws)
+    sub="${1:-help}"
+    shift || true
+    case "$sub" in
+      ebs-cleanup) exec "$FLIP2_ROOT/pipeline/deploy/aws-ebs-cleanup.sh" "$@" ;;
+      help|-h|--help)
+        echo "Usage: flip2 aws ebs-cleanup [--dry-run] [--delete] [--size 80]"
+        echo "  List/delete unattached EBS volumes (bridge ASG leak guard)."
+        ;;
+      *) echo "Unknown aws subcommand: $sub" >&2; exit 1 ;;
     esac
     ;;
   source)

@@ -54,46 +54,6 @@ want() {
   return 1
 }
 
-# --- mouse daemon (FlipMouse base vs flip2burnMouse arcade) -------------------
-check_mouse_legacy() {
-  leg=$1
-  if [ ! -d "/data/adb/modules/$leg" ]; then
-    echo "PASS: $leg not installed (expected)"
-    PASS=$((PASS + 1))
-  elif [ -f "/data/adb/modules/$leg/disable" ]; then
-    echo "PASS: $leg disabled"
-    PASS=$((PASS + 1))
-  else
-    echo "FAIL: $leg still enabled — install.sh should clear the other stack"
-    FAILS=$((FAILS + 1))
-  fi
-}
-if want flipmouse; then
-  FM_WANT=/data/adb/modules/FlipMouse
-  if pgrep -f "$FM_WANT/mouse" >/dev/null 2>&1; then
-    echo "PASS: FlipMouse daemon running"
-    PASS=$((PASS + 1))
-  else
-    echo "FAIL: FlipMouse daemon running (reboot, or run install.sh again)"
-    FAILS=$((FAILS + 1))
-  fi
-  check_mouse_legacy flip2burnMouse
-  check_mouse_legacy FlipMouseArcade
-elif want flip2burn_mouse; then
-  FM_WANT=/data/adb/modules/flip2burnMouse
-  if pgrep -f "$FM_WANT/mouse" >/dev/null 2>&1; then
-    echo "PASS: flip2burnMouse daemon running"
-    PASS=$((PASS + 1))
-  else
-    echo "FAIL: flip2burnMouse daemon running (reboot, or run install.sh again)"
-    FAILS=$((FAILS + 1))
-  fi
-  check_mouse_legacy FlipMouse
-  check_mouse_legacy FlipMouseArcade
-else
-  echo "NOTE: skip mouse module"
-fi
-
 # --- Null Keyboard is the default IME ---------------------------------------
 if want ime; then
   IME=$(settings get secure default_input_method 2>/dev/null)
@@ -142,6 +102,11 @@ if want forkgram; then
   check "Forkgram installed" pm path org.forkgram.classic
 else
   echo "NOTE: skip forkgram"
+fi
+if want fluffychat; then
+  check "FluffyChat installed" pm path chat.fluffy.fluffychat
+else
+  echo "NOTE: skip fluffychat"
 fi
 if want materialfiles; then
   check "Material Files installed" pm path me.zhanghai.android.files
@@ -276,6 +241,35 @@ fi
 else
   echo "NOTE: skip wallpaper"
 fi
+
+# --- flip2burnMouse ---
+check_mouse_legacy() {
+  leg=$1
+  if [ ! -d "/data/adb/modules/$leg" ]; then
+    echo "PASS: $leg not installed (expected)"
+    PASS=$((PASS + 1))
+  elif [ -f "/data/adb/modules/$leg/disable" ]; then
+    echo "PASS: $leg disabled"
+    PASS=$((PASS + 1))
+  else
+    echo "FAIL: $leg still enabled — install.sh should clear legacy stacks"
+    FAILS=$((FAILS + 1))
+  fi
+}
+if want flip2burn_mouse; then
+  FM_WANT=/data/adb/modules/flip2burnMouse
+  if pgrep -f "$FM_WANT/mouse" >/dev/null 2>&1; then
+    echo "PASS: flip2burnMouse daemon running"
+    PASS=$((PASS + 1))
+  else
+    echo "FAIL: flip2burnMouse daemon running (reboot, or run install.sh again)"
+    FAILS=$((FAILS + 1))
+  fi
+  check_mouse_legacy FlipMouse
+  check_mouse_legacy FlipMouseArcade
+else
+  echo "NOTE: skip mouse module"
+fi
 # END GENERATED
 
 # Headwind is managed-only and stays outside the generator on purpose.
@@ -344,6 +338,7 @@ else
   echo "NOTE: skip browser"
 fi
 
+# BEGIN GENERATED STANDARDS
 # --- Sherpa-ONNX models (tokens.txt per lang) ---------------------------------
 if want sherpa-en; then
   check "sherpa en model" test -s "/data/data/$NULL_PKG/files/sherpa/en/tokens.txt"
@@ -356,15 +351,15 @@ else
   echo "NOTE: skip sherpa-uk"
 fi
 
-# --- stt_lang=uk --------------------------------------------------------------
+# --- stt_lang=en (device-standards.json) -------------------------------------
 if want ime; then
   LANG_NOW=$(grep stt_lang "/data/data/$NULL_PKG/shared_prefs/flip2_null_ime.xml" 2>/dev/null \
     | sed 's/.*>\([^<]*\)<.*/\1/')
-  if [ "$LANG_NOW" = "uk" ]; then
-    echo "PASS: stt_lang=uk"
+  if [ "$LANG_NOW" = "en" ]; then
+    echo "PASS: stt_lang=en"
     PASS=$((PASS + 1))
   else
-    echo "FAIL: stt_lang='$LANG_NOW' (expected uk)"
+    echo "FAIL: stt_lang='$LANG_NOW' (expected en)"
     FAILS=$((FAILS + 1))
   fi
 else
@@ -372,10 +367,6 @@ else
 fi
 
 # --- IME-related settings ------------------------------------------------------
-# accessibility_soft_keyboard_mode is deliberately NOT a check: TCL's
-# system_server force-reverts it to 0 within seconds (dumpsys shows the value
-# owned by pkg:android), and pipeline/ime/ime.sh treats it as best-effort too.
-# Null Keyboard draws no soft keyboard, so the revert is cosmetic.
 if want ime; then
   for entry in \
     'show_ime_with_hard_keyboard secure 1' \
@@ -397,6 +388,31 @@ if want ime; then
 else
   echo "NOTE: skip ime settings"
 fi
+
+if want navoverlay; then
+  if cmd overlay list 2>/dev/null | grep -q "\[x\] com.tim.flip2.navoverlay"; then
+    echo "PASS: nav overlay enabled"
+    PASS=$((PASS + 1))
+  else
+    echo "FAIL: nav overlay not enabled (com.tim.flip2.navoverlay)"
+    FAILS=$((FAILS + 1))
+  fi
+else
+  echo "NOTE: skip nav overlay"
+fi
+
+if want flip2burn_mouse; then
+  SPEED=$(cat /data/local/flip2/flipmouse-speed 2>/dev/null | tr -d '[:space:]')
+  if [ "$SPEED" = "19" ]; then
+    echo "PASS: flipmouse-speed=19"
+    PASS=$((PASS + 1))
+  else
+    echo "NOTE: flipmouse-speed is '$SPEED' (standard is 19)"
+  fi
+else
+  echo "NOTE: skip flipmouse-speed"
+fi
+# END GENERATED STANDARDS
 
 # The wallpaper check is generated (pipeline/wizard/render.sh, gen_verify): it
 # compares the live file against the default's md5, baked in at render time

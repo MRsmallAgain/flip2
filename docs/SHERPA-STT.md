@@ -9,7 +9,7 @@ Both languages use **offline** batch decode on `*` release (no zipformer streami
 | `en` | NeMo multilingual int8 | `nemo_transducer` | English-oriented use of the multilingual pack; still Cyrillic-capable |
 | `uk` | Moonshine base UK quantized | `moonshine` | Ukrainian-only tokenizer — avoids NeMo ru/uk confusion |
 
-Default `stt_lang` is **`uk`** (wizard install also seeds `uk` in prefs).
+Default `stt_lang` is **`en`** ([`pipeline/wizard/device-standards.json`](../pipeline/wizard/device-standards.json); wizard install seeds the same). `#` while listening switches EN ↔ UK.
 
 ## Models (pinned)
 

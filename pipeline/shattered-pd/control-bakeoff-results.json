@@ -1,0 +1,121 @@
+{
+  "workload": {
+    "move_card": 70,
+    "move_diag": 10,
+    "wait": 12,
+    "menu_nav": 24,
+    "confirm": 20,
+    "open_inv": 6,
+    "close_inv": 6,
+    "examine": 4,
+    "back_sub": 8
+  },
+  "weights": {
+    "ease": 0.45,
+    "travel": 0.35,
+    "clicks": 0.2
+  },
+  "ranked": [
+    {
+      "id": "S1",
+      "name": "D-pad purist",
+      "notes": "D-pad move; wait 0; OK confirm; * inv # examine",
+      "bindings_note": "SPD Settings \u2192 Bindings: Inventory\u2192* (Star), Examine\u2192# (Pound).",
+      "clicks": 160,
+      "travel": 238.0,
+      "ease": 95,
+      "score": 97.75
+    },
+    {
+      "id": "S4",
+      "name": "SPD keyboard mirror",
+      "notes": "Same layout as S1; desktop labels",
+      "bindings_note": "SPD Settings \u2192 Bindings: Inventory\u2192* (Star), Examine\u2192# (Pound).",
+      "clicks": 160,
+      "travel": 238.0,
+      "ease": 95,
+      "score": 97.75
+    },
+    {
+      "id": "S6",
+      "name": "Five-hub",
+      "notes": "Wait 5; confirm OK; inv 0",
+      "bindings_note": "Wait on 5; bind Inventory to 0.",
+      "clicks": 160,
+      "travel": 238.0,
+      "ease": 92,
+      "score": 96.4
+    },
+    {
+      "id": "S3",
+      "name": "Dual-cluster",
+      "notes": "D-pad move; 5 confirm; 0 wait; * inv",
+      "bindings_note": "Bind Inventory\u2192*. Confirm with numpad 5; menus still OK-friendly.",
+      "clicks": 160,
+      "travel": 250.0,
+      "ease": 92,
+      "score": 94.17
+    },
+    {
+      "id": "S7",
+      "name": "Diagonal fighter",
+      "notes": "Diags heavy; inv 9",
+      "bindings_note": "Bind Inventory to 9; high travel.",
+      "clicks": 160,
+      "travel": 250.0,
+      "ease": 89,
+      "score": 92.82
+    },
+    {
+      "id": "S8",
+      "name": "Menu-first",
+      "notes": "Double-tap 2 inventory",
+      "bindings_note": "Not recommended (double-tap unreliable).",
+      "clicks": 162,
+      "travel": 242.0,
+      "ease": 86,
+      "score": 92.0
+    },
+    {
+      "id": "S5",
+      "name": "OK-centric",
+      "notes": "OK everywhere; pause-menu inventory",
+      "bindings_note": "Inventory via in-game pause/hero menu.",
+      "clicks": 174,
+      "travel": 278.0,
+      "ease": 94,
+      "score": 83.19
+    },
+    {
+      "id": "S9",
+      "name": "Minimal travel hub",
+      "notes": "Numpad-only move; menu inv",
+      "bindings_note": "All movement on numpad; inventory via menu.",
+      "clicks": 180,
+      "travel": 324.0,
+      "ease": 92,
+      "score": 70.87
+    },
+    {
+      "id": "S2",
+      "name": "Numpad purist",
+      "notes": "Numpad 2/4/6/8; inventory via hero menu",
+      "bindings_note": "Open inventory from hero panel (extra taps).",
+      "clicks": 202,
+      "travel": 324.0,
+      "ease": 95,
+      "score": 61.74
+    },
+    {
+      "id": "S10",
+      "name": "Native bypass baseline",
+      "notes": "Mixed dpad+numpad habits",
+      "bindings_note": "Baseline comparison only.",
+      "clicks": 163,
+      "travel": 426.0,
+      "ease": 87,
+      "score": 57.72
+    }
+  ],
+  "winner_id": "S1"
+}

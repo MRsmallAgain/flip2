@@ -9,7 +9,6 @@
 var COMPONENT_META = {
   navoverlay: { label: 'Nav overlay', kind: 'module', moduleId: 'flip2_nav_overlay' },
   keypad: { label: 'Keypad backspace', kind: 'module', moduleId: 'flip2_keypad_backspace' },
-  flipmouse: { label: 'FlipMouse (deprecated)', kind: 'module', moduleId: 'FlipMouse' },
   flip2burn_mouse: { label: 'flip2burnMouse', kind: 'module', moduleId: 'flip2burnMouse' },
   tagdrawer: { label: 'Tag Drawer', kind: 'module', moduleId: 'flip2_pixel_tag_drawer' },
   launcher_overlay: { label: 'Launcher overlay', kind: 'module', moduleId: 'flip2_launcher_overlay' },
@@ -48,7 +47,6 @@ var COMPONENT_META = {
 var CATALOG_FOR = {
   navoverlay: ['installer-full'],
   keypad: ['installer-full'],
-  flipmouse: ['installer-full'],
   flip2burn_mouse: ['installer-full'],
   launcher_overlay: ['installer-full'],
   launcher4: ['installer-full'],
@@ -142,12 +140,20 @@ var PROFILES = {
     for (var i = 0; i < this._listeners.length; i++) this._listeners[i](this.selectedId);
   },
 
+  componentDefaultInclude: function (componentId) {
+    var defs = this.data && this.data.componentDefaults;
+    if (defs && Object.prototype.hasOwnProperty.call(defs, componentId)) {
+      return defs[componentId] !== false;
+    }
+    return true;
+  },
+
   initComponentInclude: function (id) {
     var comps = this.profileComponentIds(id || this.selectedId);
     var i;
     for (i = 0; i < comps.length; i++) {
       if (!Object.prototype.hasOwnProperty.call(this.componentInclude, comps[i])) {
-        this.componentInclude[comps[i]] = true;
+        this.componentInclude[comps[i]] = this.componentDefaultInclude(comps[i]);
       }
     }
   },
@@ -171,6 +177,7 @@ var PROFILES = {
     this.selectedId = id;
     if (id !== 'arcade') this.arcadeAccepted = false;
     this.initComponentInclude(id);
+    if (id === 'messaging') this.setComponentInclude('fluffychat', true);
     for (var i = 0; i < this._listeners.length; i++) this._listeners[i](id);
     return id;
   },

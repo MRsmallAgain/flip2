@@ -98,6 +98,23 @@ if [[ -n "$NATIVE_BYPASS" ]]; then
   printf "mkdir -p /data/local/flip2\n"
   printf "GP=/data/local/flip2/gamepad.conf\n"
   printf '[ ! -f "$GP" ] && printf '\''landscape_auto=1\nenabled=0\n'\'' > "$GP"\n'
+  printf '# Bypass wins over portrait virtual gamepad for the same package (e.g. SPD).\n'
+  printf 'BYP_PKGS=%s\n' "$NATIVE_BYPASS"
+  printf 'PGP=$(sed -n '\''s/^portrait_gamepad_packages=//p'\'' "$GP" | head -n 1)\n'
+  printf 'if [ -n "$PGP" ]; then\n'
+  printf '  NEW=\n'
+  printf '  OLDIFS=$IFS\n'
+  printf '  IFS=,\n'
+  printf '  for p in $PGP; do\n'
+  printf '    case ",$BYP_PKGS," in\n'
+  printf '      *",$p,") ;;\n'
+  printf '      *) NEW=${NEW:+$NEW,}$p ;;\n'
+  printf '    esac\n'
+  printf '  done\n'
+  printf '  IFS=$OLDIFS\n'
+  printf '  sed -i '\''/^portrait_gamepad_packages=/d'\'' "$GP" 2>/dev/null || true\n'
+  printf '  if [ -n "$NEW" ]; then echo "portrait_gamepad_packages=$NEW" >> "$GP"; fi\n'
+  printf 'fi\n'
   printf 'sed -i '\''/^native_keypad_bypass_packages=/d'\'' "$GP" 2>/dev/null || true\n'
   printf 'echo '\''native_keypad_bypass_packages=%s'\'' >> "$GP"\n' "$NATIVE_BYPASS"
   printf 'chmod 0664 "$GP" 2>/dev/null || true\n'
@@ -138,5 +155,39 @@ if [[ -n "$SDL_PTR" ]]; then
   printf '  if [ -n "$NEW" ]; then echo "native_keypad_bypass_packages=$NEW" >> "$GP"; fi\n'
   printf 'fi\n'
   printf 'echo '\''portrait_sdl_pointer_packages=%s'\'' >> "$GP"\n' "$SDL_PTR"
+  printf 'chmod 0664 "$GP" 2>/dev/null || true\n'
+fi
+
+echo ""
+echo "# --- gamepad.conf (image_policy.portrait_sdl_pointer_numpad_passthrough) ---"
+SDL_NUMPAD="$(jq -r '
+  [.components[]
+   | select((.tiers | index("image")) or (.tiers | index("full")))
+   | select(.image_policy.portrait_sdl_pointer_numpad_passthrough == true)
+   | .package
+   | select(. != null and . != "")] | unique | join(",")' "$MANIFEST")"
+if [[ -n "$SDL_NUMPAD" ]]; then
+  printf "mkdir -p /data/local/flip2\n"
+  printf "GP=/data/local/flip2/gamepad.conf\n"
+  printf '[ ! -f "$GP" ] && printf '\''landscape_auto=1\nenabled=0\n'\'' > "$GP"\n'
+  printf 'sed -i '\''/^portrait_sdl_pointer_numpad_passthrough_packages=/d'\'' "$GP" 2>/dev/null || true\n'
+  printf 'echo '\''portrait_sdl_pointer_numpad_passthrough_packages=%s'\'' >> "$GP"\n' "$SDL_NUMPAD"
+  printf 'chmod 0664 "$GP" 2>/dev/null || true\n'
+fi
+
+echo ""
+echo "# --- gamepad.conf (image_policy.ime_stt) ---"
+IME_STT="$(jq -r '
+  [.components[]
+   | select((.tiers | index("image")) or (.tiers | index("full")))
+   | select(.image_policy.ime_stt == true)
+   | .package
+   | select(. != null and . != "")] | unique | join(",")' "$MANIFEST")"
+if [[ -n "$IME_STT" ]]; then
+  printf "mkdir -p /data/local/flip2\n"
+  printf "GP=/data/local/flip2/gamepad.conf\n"
+  printf '[ ! -f "$GP" ] && printf '\''landscape_auto=1\nenabled=0\n'\'' > "$GP"\n'
+  printf 'sed -i '\''/^ime_stt_packages=/d'\'' "$GP" 2>/dev/null || true\n'
+  printf 'echo '\''ime_stt_packages=%s'\'' >> "$GP"\n' "$IME_STT"
   printf 'chmod 0664 "$GP" 2>/dev/null || true\n'
 fi

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Tier C: one-shot full rooted setup. Runs the existing per-component installs
-# in the verified order (navoverlay -> keypad -> flipmouse -> tagdrawer ->
+# in the verified order (navoverlay -> keypad -> flip2burn-mouse -> tagdrawer ->
 # launcher4 -> ime -> home-keys -> forkgram release), tolerating individual
 # failures, and prints a status summary at the end.
 #
@@ -21,7 +21,7 @@ Run the full rooted flip2 install over adb, in the verified order:
 
   1. navoverlay      Magisk module (reboot required)
   2. keypad          Magisk module, backspace remap (reboot required)
-  3. flipmouse       FlipMouse (deprecated portrait mouse), daemon started immediately
+  3. flip2burn-mouse flip2burnMouse (unified gamepad + cursor + IME), daemon started immediately
   4. tagdrawer       Magisk module, /system/app PixelTagDrawer (reboot required)
   5. launcher4       user APK + default HOME
   6. ime             Null Keyboard APK + IME settings + STT models
@@ -70,8 +70,8 @@ step_keypad() {
   REBOOT_NEEDED+=("keypad (backspace remap)")
 }
 
-step_flipmouse() {
-  "$FLIP2_BIN/flip2" flipmouse install
+step_flip2burn_mouse() {
+  "$FLIP2_BIN/flip2" flip2burn-mouse install
 }
 
 step_tagdrawer() {
@@ -112,7 +112,7 @@ step_wallpaper() {
 
 step navoverlay  step_navoverlay
 step keypad      step_keypad
-step flipmouse       step_flipmouse
+step flip2burn-mouse step_flip2burn_mouse
 step tagdrawer   step_tagdrawer
 step launcher4   step_launcher4
 step ime         step_ime
@@ -133,7 +133,7 @@ if [ "${#FAIL[@]}" -gt 0 ]; then
   echo "the failing component directly, e.g. 'flip2 ime hide-bar'."
 fi
 echo "Reboot required for: ${REBOOT_NEEDED[*]}"
-echo "After reboot verify: flip2 flipmouse status && flip2 ime status"
+echo "After reboot verify: flip2 flip2burn-mouse status && flip2 ime status"
 echo "========================================"
 
 [ "${#FAIL[@]}" -eq 0 ]

@@ -1,7 +1,7 @@
 {
   "$comment": "Flip2 setup wizard download catalog. Every hash below was computed from the real upstream file (sha256sum), not guessed; sizes are exact byte counts. The browser verifies each download with WebCrypto SHA-256 against these pins before anything is pushed to the phone. Nothing in this catalog is stored in the repo or attached to releases — these are pointers to upstream artifacts.",
-  "version": "1.4.0-alpha.38-flip2",
-  "pinned": "2026-11-21",
+  "version": "1.4.0-alpha.39-experimental-bridge",
+  "pinned": "2026-11-28",
   "files": [
     {
       "id": "neutron",
@@ -17,7 +17,7 @@
     {
       "id": "installer-full",
       "file": "flip2-installer-full-magisk.zip",
-      "purpose": "Flip2 Magisk installer (full): prefetched APKs, Sherpa STT tarballs, modules (FlipMouse + flip2burnMouse in payload for Arcade Apply), home keys, 321x428, wallpaper. Self-removes after first boot. Release v1.4.0-alpha.26-flip2.",
+      "purpose": "Flip2 Magisk installer (full): prefetched APKs, Sherpa STT tarballs, flip2burnMouse module, home keys, 321x428, wallpaper, gamepad.conf (ime_stt). Self-removes after first boot.",
       "url": "https://flip2burn.online/packages/flip2-installer-full-magisk.zip",
       "size": 201427758,
       "sha256": "079a447e10d9b0c90c1c1f86e8c5681141f34227fb88ae97e0e1842999fd585c",
@@ -50,13 +50,13 @@
     {
       "id": "fluffychat",
       "file": "fluffychat.apk",
-      "purpose": "FluffyChat Matrix client for bridged WhatsApp, Signal, Google Voice (v1). Telegram stays on Forkgram. Stock F-Droid 2.11.5 until patched mirror ships.",
-      "url": "https://f-droid.org/repo/chat.fluffy.fluffychat_3578.apk",
-      "size": 199696276,
-      "sha256": "d26c0c0f7245dbeb8ccb22cb330a62732c44f712f26e64ee026fe9dd13e8c062",
+      "purpose": "FluffyChat Matrix client for bridged WhatsApp, Signal, Google Voice (v1). Telegram stays on Forkgram. Stock F-Droid until patched mirror ships.",
+      "url": "https://f-droid.org/repo/chat.fluffy.fluffychat_3580.apk",
+      "size": 198432575,
+      "sha256": "d784396550127c1acaf7813aacc2b96f15cd7af5fbb4d7edc2f709da5e669b3d",
       "license": "AGPL-3.0",
       "author": "FluffyChat / krille-chan",
-      "upstream": "f-droid.org chat.fluffy.fluffychat versionCode 3578"
+      "upstream": "f-droid.org chat.fluffy.fluffychat versionCode 3580"
     },
     {
       "id": "sherpa-en",

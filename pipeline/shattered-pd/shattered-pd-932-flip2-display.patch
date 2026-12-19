@@ -1,0 +1,72 @@
+--- smali/com/shatteredpixel/shatteredpixeldungeon/scenes/PixelScene.smali
++++ smali/com/shatteredpixel/shatteredpixeldungeon/scenes/PixelScene.smali
+@@ -13,17 +13,17 @@
+ 
+ 
+ # static fields
+-.field public static final MIN_HEIGHT_FULL:F = 200.0f
++.field public static final MIN_HEIGHT_FULL:F = 107.0f
+ 
+ .field public static final MIN_HEIGHT_L:F = 160.0f
+ 
+-.field public static final MIN_HEIGHT_P:F = 225.0f
++.field public static final MIN_HEIGHT_P:F = 107.0f
+ 
+-.field public static final MIN_WIDTH_FULL:F = 360.0f
++.field public static final MIN_WIDTH_FULL:F = 80.0f
+ 
+ .field public static final MIN_WIDTH_L:F = 240.0f
+ 
+-.field public static final MIN_WIDTH_P:F = 135.0f
++.field public static final MIN_WIDTH_P:F = 80.0f
+ 
+ .field public static defaultZoom:I
+ 
+@@ -515,11 +515,11 @@
+ 
+     .line 32
+     .line 33
+-    const/high16 v0, 0x43b40000    # 360.0f
++    const/high16 v0, 0x42a00000    # 80.0f flip2 full-ui min width
+ 
+     .line 34
+     .line 35
+-    const/high16 v1, 0x43480000    # 200.0f
++    const/high16 v1, 0x42d60000    # 107.0f flip2 full-ui min height
+ 
+     .line 36
+     .line 37
+@@ -559,11 +559,11 @@
+ 
+     .line 53
+     :cond_2
+-    const/high16 v0, 0x43070000    # 135.0f
++    const/high16 v0, 0x42a00000    # 80.0f flip2 portrait min width
+ 
+     .line 54
+     .line 55
+-    const/high16 v1, 0x43610000    # 225.0f
++    const/high16 v1, 0x42d60000    # 107.0f flip2 portrait min height
+ 
+     .line 56
+     .line 57
+--- smali/com/shatteredpixel/shatteredpixeldungeon/SPDSettings.smali
++++ smali/com/shatteredpixel/shatteredpixeldungeon/SPDSettings.smali
+@@ -609,7 +609,7 @@
+     int-to-float v2, v2
+ 
+     .line 22
+-    const/high16 v3, 0x43b40000    # 360.0f
++    const/high16 v3, 0x42a00000    # 80.0f flip2 full-ui gate width
+ 
+     .line 23
+     .line 24
+@@ -623,7 +623,7 @@
+     int-to-float v3, v3
+ 
+     .line 28
+-    const/high16 v4, 0x43480000    # 200.0f
++    const/high16 v4, 0x42d60000    # 107.0f flip2 full-ui gate height
+ 
+     .line 29
+     .line 30

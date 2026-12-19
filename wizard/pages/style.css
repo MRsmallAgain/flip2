@@ -223,6 +223,62 @@ section.step[hidden] {
   font-size: 1.15rem;
 }
 
+#step-prepare-bundle.step-prepare-bundle {
+  display: block;
+  scroll-margin-top: 168px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: 14px 18px;
+  margin-top: 14px;
+  box-shadow: var(--shadow-md);
+}
+
+#step-prepare-bundle.step-prepare-bundle.on {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft), var(--shadow-md);
+}
+
+#step-prepare-bundle.hidden {
+  display: none !important;
+}
+
+#step-prepare-bundle .prepare-substep {
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  padding: 0;
+  margin: 0;
+  scroll-margin-top: 120px;
+}
+
+#step-prepare-bundle .prepare-substep.on {
+  box-shadow: none;
+  border-color: transparent;
+}
+
+#step-prepare-bundle .step-collapse-panel--prepare-sub {
+  border-top: 1px solid var(--line);
+  padding-top: 8px;
+  margin-top: 4px;
+}
+
+#step-prepare-bundle .step-collapse-panel--prepare-sub:first-of-type {
+  border-top: none;
+  padding-top: 0;
+  margin-top: 0;
+}
+
+#step-prepare-bundle .step-collapse-panel--prepare-sub .step-collapse-summary {
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+section.step.hidden {
+  display: none !important;
+}
+
 .dl-file-list a[aria-disabled="true"] {
   opacity: 0.45;
   pointer-events: none;
@@ -1154,6 +1210,42 @@ table.safety-paths td:first-child {
   margin-top: 6px;
 }
 
+.bridges-account-block {
+  margin: 14px 0;
+  padding: 12px 0;
+  border-top: 1px solid var(--border, #ddd);
+}
+
+.bridges-creds {
+  margin-top: 10px;
+  padding: 10px;
+  background: var(--surface-muted, #f6f6f6);
+  border-radius: 6px;
+}
+
+.bridges-creds code {
+  word-break: break-all;
+}
+
+.bridges-wa-qr-block {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--border, #ddd);
+}
+
+.bridges-wa-qr-display {
+  margin-top: 12px;
+  text-align: center;
+}
+
+.bridges-wa-qr-display img {
+  max-width: 100%;
+  height: auto;
+  border: 1px solid var(--border, #ddd);
+  border-radius: 8px;
+  background: #fff;
+}
+
 .dl-files-panel summary.dl-files-summary {
   display: flex;
   align-items: center;
@@ -1456,6 +1548,30 @@ button.profile-card.on {
   padding: 10px 0;
   border-bottom: 1px solid var(--line);
   flex-wrap: wrap;
+}
+
+.app-row-compact {
+  padding: 8px 0;
+}
+
+.app-row-compact .app-main {
+  flex: 1 1 12rem;
+  min-width: 0;
+}
+
+.app-row-compact .app-main strong {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.app-row-compact .app-include span {
+  display: none;
+}
+
+@media (min-width: 640px) {
+  .app-row-compact .app-include span {
+    display: inline;
+  }
 }
 
 .app-main {
@@ -1803,10 +1919,109 @@ button.big-btn.secondary {
   display: none !important;
 }
 
-#profile-list .profile-card {
-  min-height: var(--touch-min);
-  padding: 16px 18px;
-  margin: var(--gap-lg) 0;
+.profile-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(11.5rem, 1fr));
+  gap: 10px;
+  margin: 12px 0;
+}
+
+.profile-card-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.profile-card--compact {
+  margin: 0;
+  padding: 10px 12px;
+  min-height: 0;
+}
+
+.profile-card-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.profile-card--compact strong {
+  font-size: 15px;
+}
+
+.profile-tagline {
+  display: block;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--ink-muted);
+  margin-top: 4px;
+  line-height: 1.35;
+}
+
+.profile-meta {
+  font-size: 12px;
+  margin: 0 0 0 4px;
+}
+
+.profile-meta summary {
+  cursor: pointer;
+  color: var(--accent);
+  font-weight: 500;
+  list-style: none;
+}
+
+.profile-meta summary::-webkit-details-marker {
+  display: none;
+}
+
+.profile-meta .profile-summary,
+.profile-meta .profile-warn {
+  margin: 8px 0 0;
+  font-size: 13px;
+}
+
+.apps-advanced-panel {
+  margin-top: 16px;
+  border-top: 1px solid var(--line);
+  padding-top: 8px;
+}
+
+.apps-subpanel {
+  margin: 8px 0 8px 12px;
+  font-size: 14px;
+}
+
+.apps-subpanel summary {
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--ink-muted);
+}
+
+.profile-flags--collapse {
+  margin: 12px 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  padding: 0 12px 8px;
+}
+
+.profile-flags--collapse summary {
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 14px;
+  padding: 10px 0;
+}
+
+.profile-flags-inner {
+  padding-bottom: 4px;
+}
+
+.tier-jumps-compact {
+  margin-top: 16px;
+}
+
+.tier-jumps-compact .tier-jumps {
+  margin: 8px 0 0;
 }
 
 .action-row .big-btn {

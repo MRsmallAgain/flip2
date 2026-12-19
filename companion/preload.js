@@ -26,6 +26,8 @@ contextBridge.exposeInMainWorld('FLIP2_NATIVE', {
   factoryReadBackup: function (dest) { return ipcRenderer.invoke('factory-read-backup', dest); },
   wizardHostAdbReady: function () { return ipcRenderer.invoke('wizard-host-adb-ready'); },
   wizardHostShell: function (payload) { return ipcRenderer.invoke('wizard-host-shell', payload); },
+  wizardHostSetDeviceClipboard: function (payload) { return ipcRenderer.invoke('wizard-host-set-device-clipboard', payload); },
+  wizardHostDevicePasteKey: function () { return ipcRenderer.invoke('wizard-host-device-paste-key'); },
   wizardHostPrepare: function () { return ipcRenderer.invoke('wizard-host-prepare'); },
   wizardHostPushOne: function (payload) { return ipcRenderer.invoke('wizard-host-push-one', payload); },
   wizardHostRunInstall: function (payload) { return ipcRenderer.invoke('wizard-host-run-install', payload); },
@@ -58,4 +60,26 @@ contextBridge.exposeInMainWorld('FLIP2_NATIVE', {
   devicePushFile: function (payload) { return ipcRenderer.invoke('device-push-file', payload); },
   deviceScreencap: function () { return ipcRenderer.invoke('device-screencap'); },
   deviceKey: function (payload) { return ipcRenderer.invoke('device-key', payload); },
+  bridgeMatrixHasLocalSecret: function () { return ipcRenderer.invoke('bridge-matrix-has-local-secret'); },
+  bridgeMatrixRegisterUser: function (payload) { return ipcRenderer.invoke('bridge-matrix-register-user', payload); },
+  bridgeMatrixLoadCreds: function () { return ipcRenderer.invoke('bridge-matrix-load-creds'); },
+  bridgeMatrixPushCredsPhone: function (payload) { return ipcRenderer.invoke('bridge-matrix-push-creds-phone', payload); },
+  bridgeMatrixExportLoginBackup: function (payload) { return ipcRenderer.invoke('bridge-matrix-export-login-backup', payload); },
+  bridgeMatrixImportLoginBackup: function () { return ipcRenderer.invoke('bridge-matrix-import-login-backup'); },
+  bridgeMatrixImportLoginBackupFromJson: function (payload) {
+    return ipcRenderer.invoke('bridge-matrix-import-login-backup-from-json', payload);
+  },
+  bridgeFluffychatPushClientBackup: function () {
+    return ipcRenderer.invoke('bridge-fluffychat-push-client-backup');
+  },
+  bridgeFluffychatPushClientBackupFromPath: function (payload) {
+    return ipcRenderer.invoke('bridge-fluffychat-push-client-backup-from-path', payload);
+  },
+  bridgeFluffychatExportSessionDump: function (payload) {
+    return ipcRenderer.invoke('bridge-fluffychat-export-session-dump', payload);
+  },
+  bridgeFluffychatPushSessionDumpPhone: function (payload) {
+    return ipcRenderer.invoke('bridge-fluffychat-push-session-dump-phone', payload);
+  },
+  bridgeWhatsappQrProjector: function (payload) { return ipcRenderer.invoke('bridge-whatsapp-qr-projector', payload); },
 });

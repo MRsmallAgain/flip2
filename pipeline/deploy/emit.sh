@@ -46,6 +46,12 @@ mkdir -p "$DATA"
 : > "$DATA/modules.txt"
 : > "$DATA/apks.txt"
 
+DEVICE_STANDARDS_JSON="$ROOT/pipeline/wizard/device-standards.json"
+if [[ -f "$DEVICE_STANDARDS_JSON" ]]; then
+  : > "$DATA/gamepad.conf"
+  jq -r '.gamepadConf | to_entries[] | "\(.key)=\(.value)"' "$DEVICE_STANDARDS_JSON" >> "$DATA/gamepad.conf"
+fi
+
 ROWS="$(jq -r --arg flavor "$EMIT_FLAVOR" '
   .components[]
   | select([.tiers[]] | index($flavor))
@@ -94,10 +100,7 @@ while IFS='|' read -r _order name artifact zip apk pkg mid _erepo _etag _easset 
       fi
       ;;
     magisk-module)
-      # flip2burn_mouse is wizard Arcade only — payload zip for Apply, not auto-flash.
-      if [[ "$name" == "flip2burn_mouse" ]]; then
-        :
-      elif [[ -n "$zip" && -n "$mid" ]]; then
+      if [[ -n "$zip" && -n "$mid" ]]; then
         base="$(basename "$zip")"
         printf '%s %s\n' "$mid" "$base" >> "$DATA/modules.txt"
       fi
@@ -156,6 +159,21 @@ NATIVE_BYPASS="$(jq -r --arg flavor "$EMIT_FLAVOR" '
    | .package
    | select(. != null and . != "")] | unique | join(",")' "$MANIFEST")"
 if [[ -n "$NATIVE_BYPASS" ]]; then
+  if [[ -f "$DATA/gamepad.conf" ]]; then
+    PGP_LINE="$(grep '^portrait_gamepad_packages=' "$DATA/gamepad.conf" 2>/dev/null | head -1 | sed 's/^portrait_gamepad_packages=//' || true)"
+    if [[ -n "$PGP_LINE" ]]; then
+      NEW_PGP=""
+      IFS=',' read -ra P_ARR <<< "$PGP_LINE"
+      IFS=',' read -ra B_ARR <<< "$NATIVE_BYPASS"
+      for p in "${P_ARR[@]}"; do
+        skip=0
+        for b in "${B_ARR[@]}"; do [[ "$p" == "$b" ]] && skip=1; done
+        [[ $skip -eq 0 ]] && NEW_PGP="${NEW_PGP:+$NEW_PGP,}$p"
+      done
+      sed -i '/^portrait_gamepad_packages=/d' "$DATA/gamepad.conf" 2>/dev/null || true
+      [[ -n "$NEW_PGP" ]] && echo "portrait_gamepad_packages=$NEW_PGP" >> "$DATA/gamepad.conf"
+    fi
+  fi
   echo "native_keypad_bypass_packages=$NATIVE_BYPASS" >> "$DATA/gamepad.conf"
 fi
 
@@ -167,4 +185,24 @@ SDL_PTR="$(jq -r --arg flavor "$EMIT_FLAVOR" '
    | select(. != null and . != "")] | unique | join(",")' "$MANIFEST")"
 if [[ -n "$SDL_PTR" ]]; then
   echo "portrait_sdl_pointer_packages=$SDL_PTR" >> "$DATA/gamepad.conf"
+fi
+
+SDL_NUMPAD="$(jq -r --arg flavor "$EMIT_FLAVOR" '
+  [.components[]
+   | select([.tiers[]] | index($flavor))
+   | select(.image_policy.portrait_sdl_pointer_numpad_passthrough == true)
+   | .package
+   | select(. != null and . != "")] | unique | join(",")' "$MANIFEST")"
+if [[ -n "$SDL_NUMPAD" ]]; then
+  echo "portrait_sdl_pointer_numpad_passthrough_packages=$SDL_NUMPAD" >> "$DATA/gamepad.conf"
+fi
+
+IME_STT="$(jq -r --arg flavor "$EMIT_FLAVOR" '
+  [.components[]
+   | select([.tiers[]] | index($flavor))
+   | select(.image_policy.ime_stt == true)
+   | .package
+   | select(. != null and . != "")] | unique | join(",")' "$MANIFEST")"
+if [[ -n "$IME_STT" ]]; then
+  echo "ime_stt_packages=$IME_STT" >> "$DATA/gamepad.conf"
 fi
