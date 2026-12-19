@@ -1,6 +1,6 @@
 {
-  "version": "1.4.0-alpha.39-experimental-bridge",
-  "pinned": "2026-11-28",
+  "version": "1.4.0-alpha.40-flip2",
+  "pinned": "2026-12-19",
   "catalog": "wizard/catalog.json",
   "files": [
     {
@@ -13,15 +13,15 @@
     {
       "id": "installer-full",
       "file": "flip2-installer-full-magisk.zip",
-      "sha256": "079a447e10d9b0c90c1c1f86e8c5681141f34227fb88ae97e0e1842999fd585c",
-      "size": 201427758,
+      "sha256": "f2963a77aeb674a268e641173f4c42ce04a05636ef29d9e4af7bb249a2129b6b",
+      "size": 288044423,
       "url": "https://flip2burn.online/packages/flip2-installer-full-magisk.zip"
     },
     {
       "id": "installer-slim",
       "file": "flip2-installer-slim-magisk.zip",
-      "sha256": "428b8f37b44eb13980ffeec3e23a8598556ce88a4f35544212e3029bb985d8e8",
-      "size": 201427758,
+      "sha256": "f2f8323c75ea6418fe40199551307fb288bc682d12bf0b2d93e86702da5fae5a",
+      "size": 181508802,
       "url": "https://flip2burn.online/packages/flip2-installer-slim-magisk.zip"
     },
     {
@@ -132,16 +132,16 @@
     {
       "id": "installer-base",
       "file": "flip2-installer-base-magisk.zip",
-      "sha256": "d24edf6b2c4c73bedec099f1679c47ff8ef2a0311aa534ed850c9feefdd2408a",
-      "size": 148442120,
+      "sha256": "68bcda0c831dea5dd2fa747ba6f48a479d55fe4b7ebbde67d9412dfb160e60b7",
+      "size": 235746793,
       "url": "https://flip2burn.online/packages/flip2-installer-base-magisk.zip"
     },
     {
       "id": "companion-linux",
-      "file": "flip2-companion-1.4.0-alpha.38-linux-x86_64.AppImage",
-      "sha256": "b92a185c9ca4af60c176d9d6daaa4249b95e09294cdfe055ba6743f27a1cb23e",
-      "size": 115267916,
-      "url": "https://flip2burn.online/packages/flip2-companion-1.4.0-alpha.38-linux-x86_64.AppImage"
+      "file": "flip2-companion-1.4.0-alpha.40-linux-x86_64.AppImage",
+      "sha256": "3af2621a576ea0905c4399b4f26ef2020dd4355fa93007777242e891c3388951",
+      "size": 115288417,
+      "url": "https://flip2burn.online/packages/flip2-companion-1.4.0-alpha.40-linux-x86_64.AppImage"
     },
     {
       "id": "companion-win",
