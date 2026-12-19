@@ -177,15 +177,35 @@ if [[ -n "$NATIVE_BYPASS" ]]; then
   echo "native_keypad_bypass_packages=$NATIVE_BYPASS" >> "$DATA/gamepad.conf"
 fi
 
+# Append manifest packages to an existing gamepad.conf list key (dedupe, one line).
+emit_merge_gamepad_csv() {
+  local key="$1" add_csv="$2"
+  [[ -n "$add_csv" ]] || return 0
+  [[ -f "$DATA/gamepad.conf" ]] || touch "$DATA/gamepad.conf"
+  local existing=""
+  existing="$(grep "^${key}=" "$DATA/gamepad.conf" 2>/dev/null | head -1 | sed "s/^${key}=//" || true)"
+  sed -i "/^${key}=/d" "$DATA/gamepad.conf" 2>/dev/null || true
+  local merged="$existing" p
+  IFS=',' read -ra ADD <<< "$add_csv"
+  for p in "${ADD[@]}"; do
+    [[ -z "$p" ]] && continue
+    if [[ -z "$merged" ]]; then
+      merged="$p"
+      continue
+    fi
+    [[ ",$merged," == *",$p,"* ]] && continue
+    merged="${merged},$p"
+  done
+  [[ -n "$merged" ]] && echo "${key}=${merged}" >> "$DATA/gamepad.conf"
+}
+
 SDL_PTR="$(jq -r --arg flavor "$EMIT_FLAVOR" '
   [.components[]
    | select([.tiers[]] | index($flavor))
    | select(.image_policy.portrait_sdl_pointer == true)
    | .package
    | select(. != null and . != "")] | unique | join(",")' "$MANIFEST")"
-if [[ -n "$SDL_PTR" ]]; then
-  echo "portrait_sdl_pointer_packages=$SDL_PTR" >> "$DATA/gamepad.conf"
-fi
+emit_merge_gamepad_csv portrait_sdl_pointer_packages "$SDL_PTR"
 
 SDL_NUMPAD="$(jq -r --arg flavor "$EMIT_FLAVOR" '
   [.components[]
@@ -193,9 +213,7 @@ SDL_NUMPAD="$(jq -r --arg flavor "$EMIT_FLAVOR" '
    | select(.image_policy.portrait_sdl_pointer_numpad_passthrough == true)
    | .package
    | select(. != null and . != "")] | unique | join(",")' "$MANIFEST")"
-if [[ -n "$SDL_NUMPAD" ]]; then
-  echo "portrait_sdl_pointer_numpad_passthrough_packages=$SDL_NUMPAD" >> "$DATA/gamepad.conf"
-fi
+emit_merge_gamepad_csv portrait_sdl_pointer_numpad_passthrough_packages "$SDL_NUMPAD"
 
 IME_STT="$(jq -r --arg flavor "$EMIT_FLAVOR" '
   [.components[]

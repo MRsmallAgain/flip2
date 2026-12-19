@@ -2,6 +2,7 @@
 # One-shot Flip2 SPD: portrait cursor (auto mouse) + light APK + scale/zoom + launch.
 set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+ROOT="$(cd "$HERE/../.." && pwd)"
 PKG=com.shatteredpixel.shatteredpixeldungeon
 GP=/data/local/flip2/gamepad.conf
 SPD_SCALE="${SPD_SCALE:-0}"
@@ -43,31 +44,21 @@ done
 adb get-state >/dev/null 2>&1 || die "adb: no authorized device"
 log "Device: $(adb get-serialno 2>/dev/null || true)"
 
-log "gamepad.conf: portrait cursor for SPD (portrait_sdl_pointer)"
+log "gamepad.conf: merge portrait cursor + hybrid numpad for SPD (preserve ScummVM)"
+MERGE_SH="$ROOT/pipeline/lib/gamepad-conf-merge.sh"
+[[ -f "$MERGE_SH" ]] || die "missing $MERGE_SH"
+adb push "$MERGE_SH" /data/local/tmp/flip2-gamepad-merge.sh >/dev/null
 cat > /tmp/flip2-spd-gamepad.sh <<SCRIPT
 #!/system/bin/sh
+set -e
 GP='$GP'
 PKG='$PKG'
-strip_pkg() {
-  KEY="\$1"
-  grep -q "^\${KEY}=" "\$GP" 2>/dev/null || return 0
-  VAL=\$(sed -n "s/^\${KEY}=//p" "\$GP" | head -1)
-  NEW=
-  OLDIFS=\$IFS
-  IFS=,
-  for p in \$VAL; do
-    [ "\$p" = "\$PKG" ] || NEW=\${NEW:+\$NEW,}\$p
-  done
-  IFS=\$OLDIFS
-  sed -i "/^\${KEY}=/d" "\$GP"
-  [ -n "\$NEW" ] && echo "\${KEY}=\$NEW" >> "\$GP"
-}
-strip_pkg portrait_gamepad_packages
-strip_pkg native_keypad_bypass_packages
-strip_pkg portrait_sdl_pointer_packages
-strip_pkg portrait_sdl_pointer_numpad_passthrough_packages
-echo "portrait_sdl_pointer_packages=\$PKG" >> "\$GP"
-echo "portrait_sdl_pointer_numpad_passthrough_packages=\$PKG" >> "\$GP"
+. /data/local/tmp/flip2-gamepad-merge.sh
+strip_pkg portrait_gamepad_packages "\$PKG"
+strip_pkg native_keypad_bypass_packages "\$PKG"
+merge_pkg portrait_sdl_pointer_packages "\$PKG"
+merge_pkg portrait_sdl_pointer_numpad_passthrough_packages "\$PKG"
+ensure_flip2_gamepad_owner
 SCRIPT
 adb push /tmp/flip2-spd-gamepad.sh /data/local/tmp/flip2-spd-gamepad.sh >/dev/null
 adb shell "su -c 'sh /data/local/tmp/flip2-spd-gamepad.sh'" || die "gamepad.conf failed"

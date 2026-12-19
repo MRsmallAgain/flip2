@@ -36,6 +36,7 @@ Commands:
   bridges <sub>      Unified messaging runbooks (doc)
   astro-loop <sub>   Astro Loop game: patch (display) | install (F-Droid stock)
   shattered-pd <sub> Shattered Pixel Dungeon: start | patch | release
+  scummvm <sub>       ScummVM SDL pointer: start (gamepad.conf + mouse reload)
   setup <tier>       Deployment: full (rooted set in verified order) | clean
   installer <sub>    Single-shot Magisk installer: pack [--flavor clean|base|full|slim|image-post]
   pack-all           Build per-component Magisk zips + APKs + SHA256SUMS bundle
@@ -386,6 +387,21 @@ case "$cmd" in
         echo "  See pipeline/shattered-pd/README.md."
         ;;
       *) echo "Unknown shattered-pd subcommand: $sub" >&2; exit 1 ;;
+    esac
+    ;;
+  scummvm)
+    sub="${1:-help}"
+    shift || true
+    case "$sub" in
+      start) exec "$FLIP2_ROOT/pipeline/scummvm/start-phone.sh" "$@" ;;
+      help|-h|--help)
+        echo "Usage: flip2 scummvm {start}"
+        echo "  start [--push-ini] [--skip-launch]"
+        echo "      Merge org.scummvm.scummvm into portrait_sdl_pointer_packages"
+        echo "      (restores cursor if SPD start overwrote gamepad.conf)."
+        echo "  See pipeline/scummvm/README.md"
+        ;;
+      *) echo "Unknown scummvm subcommand: $sub" >&2; exit 1 ;;
     esac
     ;;
   bouncy)

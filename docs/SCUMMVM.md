@@ -40,7 +40,13 @@ Volumes in the saved template: global music/sfx/speech **192**; `[sky]` game-spe
 
 ## Input
 
-See [FLIPMOUSE-ARCADE.md](FLIPMOUSE-ARCADE.md) § ScummVM — D-pad moves cursor, OK left click, right soft right click (Use in BASS).
+**One-shot on device** (restores cursor if `flip2 shattered-pd start` dropped ScummVM from `gamepad.conf`):
+
+```bash
+flip2 scummvm start
+```
+
+See [pipeline/scummvm/README.md](../pipeline/scummvm/README.md) for controls. [FLIPMOUSE-ARCADE.md](FLIPMOUSE-ARCADE.md) § ScummVM — D-pad moves cursor, OK / numpad 5 left click, numpad 0 right click.
 
 Saved template sets `[sky] onscreen_control=false` (physical right soft + SDL pointer sufficient). Global launcher `onscreen_control=false`; enable per-game if you want verb overlays.
 

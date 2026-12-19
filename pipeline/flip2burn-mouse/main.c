@@ -138,7 +138,7 @@
 /* Portrait SDL pointer (not homescreen). Repeat REL = max(1, speed/DEN). */
 #define SDL_PTR_REPEAT_DELAY_MS 80
 #define SDL_PTR_REPEAT_INTERVAL_MS 32
-#define SDL_PTR_MOVE_DEN 3
+	#define SDL_PTR_MOVE_DEN 4 /* in-game SDL cursor; was /6 then +50% (step ∝ 1/DEN) */
 #define SDL_PTR_CLICK_DEBOUNCE_MS 280
 /* Homescreen / Launcher4: press then release after this hold (not back-to-back). */
 #define HOMESCREEN_CLICK_HOLD_MS 60
@@ -160,6 +160,8 @@
 #define STAR_CODE 522
 #define POUND_CODE 523
 #define DEL_CODE 138
+/* matrix-keypad.kl: SPEAKER (59) = power key; CALL (231) — pass as Android HOME while grabbed. */
+#define KEY_SPEAKER_CODE 59
 
 /* Event action return codes */
 typedef enum
@@ -531,6 +533,55 @@ static void devices_set_grab(int on)
   }
 }
 
+/* Append comma-separated packages into buf (dedupe, cap maxlen). */
+static void cfg_csv_merge(char *buf, size_t maxlen, const char *add)
+{
+  if (!buf || maxlen == 0 || !add || !add[0])
+    return;
+  const char *p = add;
+  while (*p)
+  {
+    while (*p == ',')
+      p++;
+    if (!*p)
+      break;
+    const char *start = p;
+    while (*p && *p != ',')
+      p++;
+    size_t len = (size_t)(p - start);
+    if (len == 0)
+      continue;
+    int found = 0;
+    if (buf[0])
+    {
+      const char *scan = buf;
+      while (*scan)
+      {
+        const char *s0 = scan;
+        while (*scan && *scan != ',')
+          scan++;
+        size_t slen = (size_t)(scan - s0);
+        if (slen == len && strncmp(s0, start, len) == 0)
+        {
+          found = 1;
+          break;
+        }
+        if (*scan == ',')
+          scan++;
+      }
+    }
+    if (!found)
+    {
+      size_t blen = strlen(buf);
+      if (blen + len + 2 > maxlen)
+        break;
+      if (blen > 0)
+        strcat(buf, ",");
+      strncat(buf, start, len);
+    }
+  }
+}
+
 static void cfg_load_gamepad(void)
 {
   FILE *f = fopen(GAMEPAD_CONFIG, "r");
@@ -562,56 +613,44 @@ static void cfg_load_gamepad(void)
     else if (strncmp(line, "block_cursor_toggle_packages=", 29) == 0)
     {
       char *val = line + 29;
-      size_t n = strcspn(val, "\r\n");
-      if (n >= sizeof app_state.cfg_block_cursor_pkgs)
-        n = sizeof app_state.cfg_block_cursor_pkgs - 1;
-      memcpy(app_state.cfg_block_cursor_pkgs, val, n);
-      app_state.cfg_block_cursor_pkgs[n] = '\0';
+      val[strcspn(val, "\r\n")] = '\0';
+      cfg_csv_merge(app_state.cfg_block_cursor_pkgs,
+                    sizeof app_state.cfg_block_cursor_pkgs, val);
     }
     else if (strncmp(line, "portrait_gamepad_packages=", 26) == 0)
     {
       char *val = line + 26;
-      size_t n = strcspn(val, "\r\n");
-      if (n >= sizeof app_state.cfg_portrait_gamepad_pkgs)
-        n = sizeof app_state.cfg_portrait_gamepad_pkgs - 1;
-      memcpy(app_state.cfg_portrait_gamepad_pkgs, val, n);
-      app_state.cfg_portrait_gamepad_pkgs[n] = '\0';
+      val[strcspn(val, "\r\n")] = '\0';
+      cfg_csv_merge(app_state.cfg_portrait_gamepad_pkgs,
+                    sizeof app_state.cfg_portrait_gamepad_pkgs, val);
     }
     else if (strncmp(line, "native_keypad_bypass_packages=", 30) == 0)
     {
       char *val = line + 30;
-      size_t n = strcspn(val, "\r\n");
-      if (n >= sizeof app_state.cfg_native_bypass_pkgs)
-        n = sizeof app_state.cfg_native_bypass_pkgs - 1;
-      memcpy(app_state.cfg_native_bypass_pkgs, val, n);
-      app_state.cfg_native_bypass_pkgs[n] = '\0';
+      val[strcspn(val, "\r\n")] = '\0';
+      cfg_csv_merge(app_state.cfg_native_bypass_pkgs,
+                    sizeof app_state.cfg_native_bypass_pkgs, val);
     }
     else if (strncmp(line, "portrait_sdl_pointer_packages=", 30) == 0)
     {
       char *val = line + 30;
-      size_t n = strcspn(val, "\r\n");
-      if (n >= sizeof app_state.cfg_portrait_sdl_pointer_pkgs)
-        n = sizeof app_state.cfg_portrait_sdl_pointer_pkgs - 1;
-      memcpy(app_state.cfg_portrait_sdl_pointer_pkgs, val, n);
-      app_state.cfg_portrait_sdl_pointer_pkgs[n] = '\0';
+      val[strcspn(val, "\r\n")] = '\0';
+      cfg_csv_merge(app_state.cfg_portrait_sdl_pointer_pkgs,
+                    sizeof app_state.cfg_portrait_sdl_pointer_pkgs, val);
     }
     else if (strncmp(line, "portrait_sdl_pointer_numpad_passthrough_packages=", 49) == 0)
     {
       char *val = line + 49;
-      size_t n = strcspn(val, "\r\n");
-      if (n >= sizeof app_state.cfg_portrait_sdl_numpad_passthrough_pkgs)
-        n = sizeof app_state.cfg_portrait_sdl_numpad_passthrough_pkgs - 1;
-      memcpy(app_state.cfg_portrait_sdl_numpad_passthrough_pkgs, val, n);
-      app_state.cfg_portrait_sdl_numpad_passthrough_pkgs[n] = '\0';
+      val[strcspn(val, "\r\n")] = '\0';
+      cfg_csv_merge(app_state.cfg_portrait_sdl_numpad_passthrough_pkgs,
+                    sizeof app_state.cfg_portrait_sdl_numpad_passthrough_pkgs, val);
     }
     else if (strncmp(line, "ime_stt_packages=", 17) == 0)
     {
       char *val = line + 17;
-      size_t n = strcspn(val, "\r\n");
-      if (n >= sizeof app_state.cfg_ime_stt_pkgs)
-        n = sizeof app_state.cfg_ime_stt_pkgs - 1;
-      memcpy(app_state.cfg_ime_stt_pkgs, val, n);
-      app_state.cfg_ime_stt_pkgs[n] = '\0';
+      val[strcspn(val, "\r\n")] = '\0';
+      cfg_csv_merge(app_state.cfg_ime_stt_pkgs, sizeof app_state.cfg_ime_stt_pkgs,
+                    val);
     }
   }
   fclose(f);
@@ -1310,6 +1349,55 @@ static void pass_through_matrix(int code, int value)
     libevdev_uinput_write_event(d->uidev, EV_SYN, SYN_REPORT, 0);
     break;
   }
+}
+
+static void pass_through_uinput(device_t *src, int code, int value)
+{
+  if (!src || !src->uidev)
+    return;
+  libevdev_uinput_write_event(src->uidev, EV_KEY, code, value);
+  libevdev_uinput_write_event(src->uidev, EV_SYN, SYN_REPORT, 0);
+}
+
+/* Power on Flip2 is mtk-kpd KEY_POWER (not matrix SPEAKER). While grabbed, synthesize HOME. */
+static int home_bridge_key(int code)
+{
+  return code == KEY_SPEAKER_CODE || code == KEY_SEND || code == KEY_POWER ||
+         code == KEY_HOMEPAGE;
+}
+
+static void android_inject_home_keyevent(void)
+{
+  (void)system("input keyevent 3 2>/dev/null");
+}
+
+static int handle_home_bridge_key(device_t *src, int code, int value)
+{
+  if (!home_bridge_key(code))
+    return 0;
+  if (value == 1)
+  {
+    if (code == KEY_POWER && src && src->uidev)
+    {
+      pass_through_uinput(src, KEY_HOME, 1);
+      pass_through_uinput(src, KEY_HOMEPAGE, 1);
+    }
+    pass_through_matrix(KEY_HOME, 1);
+    pass_through_matrix(KEY_HOMEPAGE, 1);
+    android_inject_home_keyevent();
+    log_message("home bridge: %s code %d -> HOME", src ? src->name : "?", code);
+  }
+  else
+  {
+    if (code == KEY_POWER && src && src->uidev)
+    {
+      pass_through_uinput(src, KEY_HOME, 0);
+      pass_through_uinput(src, KEY_HOMEPAGE, 0);
+    }
+    pass_through_matrix(KEY_HOME, 0);
+    pass_through_matrix(KEY_HOMEPAGE, 0);
+  }
+  return MUTE_EVENT;
 }
 
 static void gp_stick_apply(void)
@@ -2198,6 +2286,12 @@ static int handle_input_event(device_t *dev, struct input_event *ev)
 
   if (ev->type != EV_KEY)
     return PASS_THRU_EVENT;
+
+  {
+    int hb = handle_home_bridge_key(dev, ev->code, ev->value);
+    if (hb)
+      return hb;
+  }
 
   if (app_state.mode == MODE_GAMEPAD)
   {
