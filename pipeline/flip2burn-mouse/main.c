@@ -27,6 +27,8 @@
  *   - portrait_sdl_pointer_packages: while that app is foreground in portrait,
  *     auto mouse mode with the SDL step profile. Does not set mouse_manual,
  *     so leaving the app returns the launcher to the D-pad.
+ *   - portrait_sdl_pointer_numpad_passthrough_packages: in SDL pointer mode,
+ *     D-pad moves the cursor; numpad feeds the virtual gamepad (SPD movement).
  */
 
 // #define DEBUG 1
@@ -238,6 +240,7 @@ typedef struct
   char cfg_portrait_gamepad_pkgs[512];
   char cfg_native_bypass_pkgs[512];
   char cfg_portrait_sdl_pointer_pkgs[512];
+  char cfg_portrait_sdl_numpad_passthrough_pkgs[512];
   /** Chat/IME apps: * and # reach null-keyboard (PTT + STT lang cycle), not gamepad RT. */
   char cfg_ime_stt_pkgs[512];
   int keypad_detached;
@@ -245,6 +248,7 @@ typedef struct
   int mouse_manual; /* left-soft toggle only; portrait SDL auto-mouse does not set */
   long long last_landscape_poll;
   int sdl_ptr_smoothing_active; /* set each sync_apply_mode; no dumpsys per repeat */
+  int sdl_ptr_numpad_passthrough_active; /* D-pad cursor; numpad → virtual gamepad (SPD) */
   int speed_landscape_cached; /* last landscape_now() used for mouse.speed */
   int star_ime_handoff; /* * held: keypads ungrabbed so IME gets native delivery */
   device_t *star_handoff_dev;
@@ -537,6 +541,7 @@ static void cfg_load_gamepad(void)
   app_state.cfg_portrait_gamepad_pkgs[0] = '\0';
   app_state.cfg_native_bypass_pkgs[0] = '\0';
   app_state.cfg_portrait_sdl_pointer_pkgs[0] = '\0';
+  app_state.cfg_portrait_sdl_numpad_passthrough_pkgs[0] = '\0';
   app_state.cfg_ime_stt_pkgs[0] = '\0';
   if (!f)
     return;
@@ -589,6 +594,15 @@ static void cfg_load_gamepad(void)
         n = sizeof app_state.cfg_portrait_sdl_pointer_pkgs - 1;
       memcpy(app_state.cfg_portrait_sdl_pointer_pkgs, val, n);
       app_state.cfg_portrait_sdl_pointer_pkgs[n] = '\0';
+    }
+    else if (strncmp(line, "portrait_sdl_pointer_numpad_passthrough_packages=", 49) == 0)
+    {
+      char *val = line + 49;
+      size_t n = strcspn(val, "\r\n");
+      if (n >= sizeof app_state.cfg_portrait_sdl_numpad_passthrough_pkgs)
+        n = sizeof app_state.cfg_portrait_sdl_numpad_passthrough_pkgs - 1;
+      memcpy(app_state.cfg_portrait_sdl_numpad_passthrough_pkgs, val, n);
+      app_state.cfg_portrait_sdl_numpad_passthrough_pkgs[n] = '\0';
     }
     else if (strncmp(line, "ime_stt_packages=", 17) == 0)
     {
@@ -684,6 +698,7 @@ static int fg_cached_blocklist;
 static int fg_cached_portrait_gp;
 static int fg_cached_native_bypass;
 static int fg_cached_portrait_sdl_ptr;
+static int fg_cached_sdl_numpad_passthrough;
 static int fg_cached_launcher4;
 static int fg_cached_ime_stt;
 
@@ -747,6 +762,9 @@ fg_cache_from_focus:
    * portrait-only gating left landscape on auto gamepad (OK = Select, not click). */
   fg_cached_portrait_sdl_ptr =
       focus_line_has_pkg_in_list(focus, app_state.cfg_portrait_sdl_pointer_pkgs);
+  fg_cached_sdl_numpad_passthrough =
+      focus_line_has_pkg_in_list(focus,
+                                 app_state.cfg_portrait_sdl_numpad_passthrough_pkgs);
   fg_cached_launcher4 = strstr(focus, LAUNCHER4_PKG) != NULL;
   fg_cached_ime_stt =
       focus_line_has_pkg_in_list(focus, app_state.cfg_ime_stt_pkgs);
@@ -794,6 +812,17 @@ static int ime_stt_star_pound_passthrough(int code)
 static int mouse_sdl_ptr_smoothing(void)
 {
   return app_state.sdl_ptr_smoothing_active;
+}
+
+static int sdl_ptr_numpad_passthrough_active(void)
+{
+  return app_state.sdl_ptr_numpad_passthrough_active;
+}
+
+static int keypad_is_numpad_movement(int keycode)
+{
+  /* Linux KEY_1..KEY_9 are 2..10; KEY_0 is 11 — never use KEY_0..KEY_9 as a range. */
+  return (keycode >= KEY_1 && keycode <= KEY_9) || keycode == KEY_0;
 }
 
 /* Direction held on that cursor. The poll must not run dumpsys under it. */
@@ -1476,6 +1505,39 @@ static void gp_numpad(int k, int v)
   gp_dirs_apply();
 }
 
+/* SPD portrait SDL pointer: numpad → virtual gamepad (not matrix arrow inject). */
+static void spd_sdl_numpad_gamepad_key(int code, int value)
+{
+  int v = value == 0 ? 0 : 1;
+
+  if (value == 2 && (code == KEY_1 || code == KEY_2 || code == KEY_3 || code == KEY_4 ||
+                     code == KEY_6 || code == KEY_7 || code == KEY_8 || code == KEY_9))
+    return;
+
+  switch (code)
+  {
+  case KEY_1: case KEY_2: case KEY_3: case KEY_4:
+  case KEY_6: case KEY_7: case KEY_8: case KEY_9:
+    gp_numpad(code, v);
+    return;
+  case KEY_5:
+    gp_emit_key(BTN_SOUTH, v);
+    return;
+  case KEY_0:
+    gp_emit_key(BTN_EAST, v);
+    return;
+  case STAR_CODE:
+    gp_emit_key(BTN_NORTH, v);
+    return;
+  case POUND_CODE:
+    gp_emit_key(BTN_TR2, v);
+    gp_trig(TRIG_BIT_POUND, 0, v);
+    return;
+  default:
+    return;
+  }
+}
+
 static int gamepad_handle_key(int code, int value)
 {
   switch (code) {
@@ -1553,11 +1615,18 @@ static void sync_apply_mode(void)
   if (!landscape_now())
     app_state.landscape_cursor_override = 0;
   input_mode_t want = mode_wanted();
+  int was_spd_numpad = app_state.sdl_ptr_numpad_passthrough_active;
   app_state.sdl_ptr_smoothing_active =
       (want == MODE_MOUSE && fg_cached_portrait_sdl_ptr);
+  app_state.sdl_ptr_numpad_passthrough_active =
+      app_state.sdl_ptr_smoothing_active && fg_cached_sdl_numpad_passthrough;
+  if (was_spd_numpad && !app_state.sdl_ptr_numpad_passthrough_active)
+    gp_clear_held_directions();
   if (want == MODE_GAMEPAD)
     app_state.gamepad.portrait_layout =
         !landscape_now() && foreground_in_portrait_gamepad_list();
+  else if (app_state.sdl_ptr_numpad_passthrough_active && !landscape_now())
+    app_state.gamepad.portrait_layout = 1;
   else
     app_state.gamepad.portrait_layout = 0;
   int need_grab = is_grabbed_mode(want) ? 1 : 0;
@@ -1570,6 +1639,8 @@ static void sync_apply_mode(void)
     app_state.mouse_manual = 0;
 
   if (want != app_state.mode) {
+    if (app_state.sdl_ptr_numpad_passthrough_active)
+      gp_clear_held_directions();
     app_state.mode = want;
     app_state.gamepad.landscape_cursor = (want == MODE_LANDSCAPE_CURSOR);
     /* Keys held across a mode change never get a release we see, so drop the
@@ -1672,6 +1743,11 @@ static void fire_repeat(void)
 
   if (!app_state.mouse.enabled || !code)
     return;
+  if (sdl_ptr_numpad_passthrough_active() && keypad_is_numpad_movement(code))
+  {
+    repeat_stop();
+    return;
+  }
   if (code == KEY_UP || code == KEY_DOWN || code == KEY_LEFT || code == KEY_RIGHT ||
       keypad_is_numpad_cursor(code))
   {
@@ -1710,15 +1786,25 @@ static int mouse_handle_event(device_t *dev, struct input_event *ev)
 {
   int keycode = ev->code;
 
+  if (sdl_ptr_numpad_passthrough_active())
+  {
+    if (keypad_is_numpad_movement(keycode) || keycode == KEY_5 ||
+        keycode == STAR_CODE || keycode == POUND_CODE)
+    {
+      spd_sdl_numpad_gamepad_key(keycode, ev->value);
+      return MUTE_EVENT;
+    }
+  }
+
   /* Process according to keycode */
   switch (keycode)
-  {
+{
   case KEY_VOLUMEUP:
   case KEY_VOLUMEDOWN:
     return PASS_THRU_EVENT;
 
   case KEY_5:
-    if (mouse_sdl_ptr_smoothing())
+    if (mouse_sdl_ptr_smoothing() && !sdl_ptr_numpad_passthrough_active())
     {
       if (ev->value == 1)
         mouse_sdl_emit_click();
@@ -1727,13 +1813,14 @@ static int mouse_handle_event(device_t *dev, struct input_event *ev)
     break;
 
   case KEY_0:
-    if (mouse_sdl_ptr_smoothing())
+    if (mouse_sdl_ptr_smoothing() && !sdl_ptr_numpad_passthrough_active())
     {
       if (ev->value == 1)
         mouse_sdl_emit_right_click();
       return MUTE_EVENT;
     }
     break;
+
 
   case KEY_ENTER:
     if (mouse_sdl_ptr_smoothing())
@@ -2203,7 +2290,7 @@ static int handle_input_event(device_t *dev, struct input_event *ev)
     if (app_state.star_ime_handoff && ev->code != STAR_CODE)
       return MUTE_EVENT;
 
-    if (ev->code == STAR_CODE)
+    if (ev->code == STAR_CODE && !sdl_ptr_numpad_passthrough_active())
     {
       if (ev->value == 1)
       {

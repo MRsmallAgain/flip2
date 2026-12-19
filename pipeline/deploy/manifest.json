@@ -358,11 +358,13 @@
       ],
       "install_order": 873,
       "image_policy": {
-        "portrait_gamepad": true
+        "portrait_sdl_pointer": true,
+        "portrait_sdl_pointer_numpad_passthrough": true
       },
-      "notes": "Portrait gamepad via FlipMouseArcade; prefetch APK to deploy/sources to pin sha256.",
+      "notes": "Hybrid portrait cursor: D-pad → pointer; numpad → virtual gamepad (ControllerHandler). Light patch + scale 0 + zoom. Bind Wait/Inv/Examine on controller: 0=B, *=Y, #=RT.",
+      "build": "flip2 shattered-pd patch --no-install && flip2 shattered-pd release",
       "external": {
-        "url": "https://f-droid.org/repo/com.shatteredpixel.shatteredpixeldungeon_1770.apk",
+        "url": "https://f-droid.org/repo/com.shatteredpixel.shatteredpixeldungeon_932.apk",
         "asset": "com.shatteredpixel.shatteredpixeldungeon.apk"
       }
     },

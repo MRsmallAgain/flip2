@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flip2 — Shattered PD controls (S1)</title>
+<style>
+  :root { --move:#3d9a5c; --confirm:#3a7bd5; --wait:#d4a72c; --ui:#9b59b6; --back:#7f8c8d; --other:#4a5568; --phone:#1a1a2e; --screen:#0f3460; }
+  body { font-family: system-ui, sans-serif; background:#12121a; color:#e8e8f0; margin:0; padding:1rem; }
+  h1 { font-size:1.25rem; }
+  .meta { color:#aaa; font-size:0.9rem; }
+  .wrap { display:flex; flex-wrap:wrap; gap:1.5rem; }
+  .phone { width:321px; max-width:100%; background:var(--phone); border-radius:12px; padding:12px; }
+  .screen { height:200px; background:var(--screen); border-radius:6px; margin-bottom:10px; display:flex; align-items:center; justify-content:center; font-size:0.75rem; color:#8899aa; text-align:center; }
+  svg { width:100%; }
+  .legend span { display:inline-block; width:12px; height:12px; border-radius:2px; margin-right:4px; }
+  select { margin:0.5rem 0; padding:0.35rem; background:#222; color:#eee; }
+  table { border-collapse:collapse; font-size:0.85rem; }
+  th, td { border:1px solid #333; padding:0.35rem 0.6rem; }
+</style>
+</head>
+<body>
+<h1>Shattered Pixel Dungeon — Flip2 keypad</h1>
+<p class="meta" id="schemeDesc">Bake-off winner: <strong>S1 — D-pad purist</strong> (score 97.75). Native keypad bypass.</p>
+<label>Overlay scheme: <select id="scheme"></select></label>
+<div class="wrap">
+  <div class="phone">
+    <div class="screen">SPD · 321×428 logical<br>D-pad + numpad (portrait)</div>
+    <svg id="keypad" viewBox="0 0 320 280" xmlns="http://www.w3.org/2000/svg">
+      <rect width="320" height="280" rx="8" fill="#16213e"/>
+      <rect class="key" data-key="DPAD_UP" x="40" y="30" width="36" height="28" rx="4" fill="#4a5568"/><text class="lbl" data-key="DPAD_UP" x="58.0" y="47.0" text-anchor="middle" fill="#fff" font-size="10">↑</text>
+      <rect class="key" data-key="DPAD_LEFT" x="8" y="62" width="36" height="28" rx="4" fill="#4a5568"/><text class="lbl" data-key="DPAD_LEFT" x="26.0" y="79.0" text-anchor="middle" fill="#fff" font-size="10">←</text>
+      <rect class="key" data-key="DPAD_RIGHT" x="72" y="62" width="36" height="28" rx="4" fill="#4a5568"/><text class="lbl" data-key="DPAD_RIGHT" x="90.0" y="79.0" text-anchor="middle" fill="#fff" font-size="10">→</text>
+      <rect class="key" data-key="DPAD_DOWN" x="40" y="94" width="36" height="28" rx="4" fill="#4a5568"/><text class="lbl" data-key="DPAD_DOWN" x="58.0" y="111.0" text-anchor="middle" fill="#fff" font-size="10">↓</text>
+      <rect class="key" data-key="1" x="130" y="24" width="32" height="26" rx="4" fill="#4a5568"/><text class="lbl" data-key="1" x="146.0" y="40.0" text-anchor="middle" fill="#fff" font-size="10">1</text>
+      <rect class="key" data-key="2" x="168" y="24" width="32" height="26" rx="4" fill="#4a5568"/><text class="lbl" data-key="2" x="184.0" y="40.0" text-anchor="middle" fill="#fff" font-size="10">2</text>
+      <rect class="key" data-key="3" x="206" y="24" width="32" height="26" rx="4" fill="#4a5568"/><text class="lbl" data-key="3" x="222.0" y="40.0" text-anchor="middle" fill="#fff" font-size="10">3</text>
+      <rect class="key" data-key="4" x="130" y="56" width="32" height="26" rx="4" fill="#4a5568"/><text class="lbl" data-key="4" x="146.0" y="72.0" text-anchor="middle" fill="#fff" font-size="10">4</text>
+      <rect class="key" data-key="5" x="168" y="56" width="32" height="26" rx="4" fill="#4a5568"/><text class="lbl" data-key="5" x="184.0" y="72.0" text-anchor="middle" fill="#fff" font-size="10">5</text>
+      <rect class="key" data-key="6" x="206" y="56" width="32" height="26" rx="4" fill="#4a5568"/><text class="lbl" data-key="6" x="222.0" y="72.0" text-anchor="middle" fill="#fff" font-size="10">6</text>
+      <rect class="key" data-key="7" x="130" y="88" width="32" height="26" rx="4" fill="#4a5568"/><text class="lbl" data-key="7" x="146.0" y="104.0" text-anchor="middle" fill="#fff" font-size="10">7</text>
+      <rect class="key" data-key="8" x="168" y="88" width="32" height="26" rx="4" fill="#4a5568"/><text class="lbl" data-key="8" x="184.0" y="104.0" text-anchor="middle" fill="#fff" font-size="10">8</text>
+      <rect class="key" data-key="9" x="206" y="88" width="32" height="26" rx="4" fill="#4a5568"/><text class="lbl" data-key="9" x="222.0" y="104.0" text-anchor="middle" fill="#fff" font-size="10">9</text>
+      <rect class="key" data-key="0" x="168" y="120" width="32" height="26" rx="4" fill="#4a5568"/><text class="lbl" data-key="0" x="184.0" y="136.0" text-anchor="middle" fill="#fff" font-size="10">0</text>
+      <rect class="key" data-key="STAR" x="130" y="120" width="32" height="26" rx="4" fill="#4a5568"/><text class="lbl" data-key="STAR" x="146.0" y="136.0" text-anchor="middle" fill="#fff" font-size="9">*</text>
+      <rect class="key" data-key="POUND" x="206" y="120" width="32" height="26" rx="4" fill="#4a5568"/><text class="lbl" data-key="POUND" x="222.0" y="136.0" text-anchor="middle" fill="#fff" font-size="9">#</text>
+      <rect class="key" data-key="BACK" x="8" y="150" width="48" height="28" rx="4" fill="#4a5568"/><text class="lbl" data-key="BACK" x="32.0" y="167.0" text-anchor="middle" fill="#fff" font-size="9">Bk</text>
+      <rect class="key" data-key="OK" x="72" y="150" width="48" height="28" rx="4" fill="#4a5568"/><text class="lbl" data-key="OK" x="96.0" y="167.0" text-anchor="middle" fill="#fff" font-size="10">OK</text>
+    </svg>
+  </div>
+  <div>
+    <p class="legend"><span style="background:var(--move)"></span>Move <span style="background:var(--confirm)"></span>Confirm <span style="background:var(--wait)"></span>Wait <span style="background:var(--ui)"></span>Inv/Ex <span style="background:var(--back)"></span>Back</p>
+    <h2>Top schemes</h2><table><tr><th>ID</th><th>Score</th><th>Clicks</th><th>Travel</th></tr><tr><td>S1</td><td>97.75</td><td>160</td><td>238.0</td></tr><tr><td>S4</td><td>97.75</td><td>160</td><td>238.0</td></tr><tr><td>S6</td><td>96.4</td><td>160</td><td>238.0</td></tr><tr><td>S3</td><td>94.17</td><td>160</td><td>250.0</td></tr><tr><td>S7</td><td>92.82</td><td>160</td><td>250.0</td></tr></table>
+    <p><a href="control-bakeoff-results.md" style="color:#7af">Full results</a></p>
+  </div>
+</div>
+<script>
+const schemes = {"S1": "D-pad purist", "S4": "SPD keyboard mirror", "S6": "Five-hub", "S3": "Dual-cluster", "S7": "Diagonal fighter", "S8": "Menu-first", "S5": "OK-centric", "S9": "Minimal travel hub", "S2": "Numpad purist", "S10": "Native bypass baseline"};
+const schemeVisuals = {"S1": {"DPAD_UP": "\u2191", "DPAD_DOWN": "\u2193", "DPAD_LEFT": "\u2190", "DPAD_RIGHT": "\u2192", "0": "Wait", "1": "Diag", "2": "", "3": "Diag", "4": "", "5": "", "6": "", "7": "Diag", "8": "", "9": "Diag", "STAR": "Inv", "POUND": "Ex", "OK": "OK", "BACK": "Back"}, "S2": {"1": "Diag", "2": "\u2191", "3": "Diag", "4": "\u2190", "5": "", "6": "\u2192", "7": "Ex", "8": "\u2193", "9": "Diag", "0": "Wait", "OK": "OK", "BACK": "Back", "DPAD_UP": "", "DPAD_DOWN": "", "DPAD_LEFT": "", "DPAD_RIGHT": "", "STAR": "", "POUND": ""}, "S3": {"DPAD_UP": "\u2191", "DPAD_DOWN": "\u2193", "DPAD_LEFT": "\u2190", "DPAD_RIGHT": "\u2192", "0": "Wait", "1": "Diag", "2": "", "3": "Diag", "4": "", "5": "OK", "6": "Ex", "7": "Diag", "8": "", "9": "Diag", "STAR": "Inv", "OK": "Menu", "BACK": "Back", "POUND": ""}, "S4": {"DPAD_UP": "\u2191", "DPAD_DOWN": "\u2193", "DPAD_LEFT": "\u2190", "DPAD_RIGHT": "\u2192", "0": "Wait", "1": "Diag", "2": "", "3": "Diag", "4": "", "5": "", "6": "", "7": "Diag", "8": "", "9": "Diag", "STAR": "Inv", "POUND": "Ex", "OK": "OK", "BACK": "Back"}, "S5": {"DPAD_UP": "\u2191", "DPAD_DOWN": "\u2193", "DPAD_LEFT": "\u2190", "DPAD_RIGHT": "\u2192", "0": "Wait", "1": "Diag", "2": "", "3": "Diag", "4": "", "5": "", "6": "", "7": "Diag", "8": "", "9": "Diag", "OK": "OK", "BACK": "Back", "STAR": "", "POUND": ""}, "S6": {"DPAD_UP": "\u2191", "DPAD_DOWN": "\u2193", "DPAD_LEFT": "\u2190", "DPAD_RIGHT": "\u2192", "1": "Diag", "2": "", "3": "Diag", "4": "", "5": "Wait", "6": "", "7": "", "8": "", "9": "", "0": "Inv", "OK": "OK", "POUND": "Ex", "BACK": "Back", "STAR": ""}, "S7": {"DPAD_UP": "\u2191", "DPAD_DOWN": "\u2193", "DPAD_LEFT": "\u2190", "DPAD_RIGHT": "\u2192", "0": "Wait", "1": "Diag", "2": "", "3": "Diag", "4": "", "5": "", "6": "", "7": "Ex", "8": "", "9": "Inv", "OK": "OK", "BACK": "Back", "STAR": "", "POUND": ""}, "S8": {"DPAD_UP": "\u2191", "DPAD_DOWN": "\u2193", "DPAD_LEFT": "\u2190", "DPAD_RIGHT": "\u2192", "0": "Wait", "1": "Diag", "2": "Inv\u00d72", "3": "Diag", "4": "", "5": "", "6": "", "7": "Diag", "8": "", "9": "Diag", "OK": "OK", "BACK": "Back", "STAR": "", "POUND": ""}, "S9": {"DPAD_UP": "Menu", "DPAD_DOWN": "Menu", "DPAD_LEFT": "Menu", "DPAD_RIGHT": "Menu", "1": "Diag", "2": "\u2191", "3": "Diag", "4": "\u2190", "5": "Menu", "6": "\u2192", "7": "Diag", "8": "\u2193", "9": "Diag", "0": "Wait", "OK": "OK", "BACK": "Back", "STAR": "", "POUND": ""}, "S10": {"DPAD_UP": "\u2191", "DPAD_DOWN": "\u2193", "DPAD_LEFT": "\u2190", "DPAD_RIGHT": "\u2192", "1": "Diag", "2": "\u2191", "3": "Diag", "4": "\u2190", "5": "OK", "6": "Ex", "7": "Diag", "8": "\u2193", "9": "Diag", "0": "Wait", "OK": "OK", "STAR": "Inv", "POUND": "Ex", "BACK": "Back"}};
+const keyDigit = {"DPAD_UP": "\u2191", "DPAD_DOWN": "\u2193", "DPAD_LEFT": "\u2190", "DPAD_RIGHT": "\u2192", "BACK": "Bk", "OK": "OK", "STAR": "*", "POUND": "#"};
+const COLORS = { move:"#3d9a5c", confirm:"#3a7bd5", wait:"#d4a72c", ui:"#9b59b6", back:"#7f8c8d", other:"#4a5568" };
+function roleFromTag(tag) {
+  if (!tag) return "other";
+  const t = String(tag).toLowerCase();
+  if (t === "bk" || t === "back") return "back";
+  if (/^[↑↓←→]/.test(tag) || t === "diag") return "move";
+  if (t === "wait") return "wait";
+  if (t === "ok" || t === "menu") return "confirm";
+  if (t.startsWith("inv") || t === "ex") return "ui";
+  return "other";
+}
+function digitFor(k) {
+  if (keyDigit[k] !== undefined) return keyDigit[k];
+  return k.length === 1 ? k : "";
+}
+function applyScheme(id) {
+  const map = schemeVisuals[id] || schemeVisuals["S1"];
+  document.querySelectorAll("rect.key").forEach(rect => {
+    const k = rect.getAttribute("data-key");
+    const tag = map[k] || "";
+    rect.setAttribute("fill", COLORS[roleFromTag(tag)]);
+  });
+  document.querySelectorAll("text.lbl").forEach(el => {
+    const k = el.getAttribute("data-key");
+    const tag = map[k] || "";
+    const d = digitFor(k);
+    el.textContent = tag || d;
+    el.setAttribute("font-size", tag && tag.length > 3 ? "8" : "10");
+  });
+}
+const sel = document.getElementById("scheme");
+const desc = document.getElementById("schemeDesc");
+Object.entries(schemes).forEach(([id, name]) => {
+  const o = document.createElement("option");
+  o.value = id;
+  o.textContent = id + " — " + name;
+  if (id === "S1") o.selected = true;
+  sel.appendChild(o);
+});
+function onSchemeChange() {
+  applyScheme(sel.value);
+  desc.innerHTML = "Showing: <strong>" + sel.value + " — " + (schemes[sel.value] || "") + "</strong>. Colors = role; text = action or key.";
+}
+sel.addEventListener("change", onSchemeChange);
+onSchemeChange();
+</script>
+</body>
+</html>

@@ -91,11 +91,31 @@ async function registerMatrixUserSharedSecret(fetchFn, opts) {
   }
 
   if (!res2.ok) {
-    const err = body2.error || body2.errcode || ('HTTP ' + res2.status);
-    if (/already/i.test(String(err))) {
-      return { ok: false, error: 'Username taken — pick another localpart.' };
+    const errcode = String(body2.errcode || '');
+    const errMsg = String(body2.error || body2.errcode || ('HTTP ' + res2.status));
+    const combined = errcode + ' ' + errMsg;
+    const taken =
+      res2.status === 409 ||
+      errcode === 'M_USER_IN_USE' ||
+      /user.*in use|already.*taken|already.*exists|invalid.*username.*taken|username.*taken|User ID already taken/i.test(combined);
+    if (taken) {
+      return {
+        ok: false,
+        error:
+          'Username "' +
+          username +
+          '" is already registered — the bridge cannot register it again or reset its password here. Pick a new localpart, or use a password you saved earlier (VPS break-glass only for admin reset).',
+        usernameTaken: true,
+        httpStatus: res2.status,
+        errcode: errcode || undefined,
+      };
     }
-    return { ok: false, error: String(err) };
+    return {
+      ok: false,
+      error: errMsg + (errcode && errcode !== errMsg ? ' (' + errcode + ')' : ''),
+      httpStatus: res2.status,
+      errcode: errcode || undefined,
+    };
   }
 
   const serverName = hsHostFromUrl(hs);

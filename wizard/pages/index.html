@@ -152,6 +152,7 @@
     </label>
     <div class="action-row action-row--compact">
       <button type="button" id="bridges-copy-hs" class="ghost small">Copy URL</button>
+      <button type="button" id="bridges-paste-hs-on-phone" class="small ghost">Paste homeserver on phone</button>
       <button type="button" id="bridges-open-signin" class="small">Open sign-in on phone</button>
     </div>
     <div class="bridges-account-block" id="bridges-account-block">
@@ -168,12 +169,26 @@
       <label class="inline"><input type="checkbox" id="bridges-secret-manual"> Paste registration secret manually</label>
       <div class="action-row action-row--compact">
         <button type="button" id="bridges-create-account">Create Matrix account</button>
+        <button type="button" id="bridges-recall-creds" class="ghost small">Show last saved on this PC</button>
+        <button type="button" id="bridges-export-backup" class="ghost small">Export Flip2 login (.json)…</button>
+        <button type="button" id="bridges-import-backup" class="ghost small">Restore Flip2 login on PC…</button>
+        <button type="button" id="bridges-push-fluffy-backup" class="small">Push FluffyChat session backup to phone…</button>
+        <button type="button" id="bridges-export-fluffy-session" class="small ghost">Save FluffyChat session for phone…</button>
+        <button type="button" id="bridges-push-fluffy-session" class="small">Push FluffyChat login bundle to phone</button>
       </div>
+      <p class="note">Flip2 <strong>.json</strong> restores wizard/Companion login only. <strong>Save / Push FluffyChat login bundle</strong> logs in on the PC and builds a Hydrate file (no typing on the Flip). <strong>Push … session backup</strong> is for a dump exported from FluffyChat on another device. On the Flip: sign-in → <em>Hydrate</em> → Download → file.</p>
       <div id="bridges-creds" class="bridges-creds hidden">
-        <p><strong id="bridges-creds-mxid"></strong></p>
+        <p><strong id="bridges-creds-mxid"></strong>
+          <button type="button" id="bridges-paste-user-on-phone" class="small ghost">Paste username on phone</button>
+          <button type="button" id="bridges-paste-mxid-on-phone" class="small ghost">Paste full MXID</button></p>
+        <p class="note">Username paste sends <em>localpart only</em> (e.g. alice) for FluffyChat — not @alice:server.</p>
         <p class="note">Password (shown once): <code id="bridges-creds-pass"></code>
-          <button type="button" id="bridges-copy-pass" class="small ghost">Copy</button></p>
+          <button type="button" id="bridges-copy-pass" class="small ghost">Copy</button>
+          <button type="button" id="bridges-paste-pass-on-phone" class="small ghost">Paste password on phone</button></p>
+        <p class="note">Focus the field in FluffyChat first, then use Paste on phone — or long-press in the field and Paste.</p>
         <button type="button" id="bridges-copy-creds" class="small ghost">Copy all for FluffyChat</button>
+        <button type="button" id="bridges-push-creds-phone" class="small">Save login file on phone (if paste fails)</button>
+        <button type="button" id="bridges-signin-assisted" class="small">Open sign-in + paste homeserver</button>
       </div>
       <div class="bridges-wa-qr-block" id="bridges-wa-qr-block">
         <p class="note">Pair WhatsApp: Matrix password from creds above or type here. Scan QR with smartphone WhatsApp (Linked devices).</p>

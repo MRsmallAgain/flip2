@@ -35,6 +35,7 @@ Commands:
   fluffychat <sub>   Matrix client (bridged WA/Signal/GV): release | patch
   bridges <sub>      Unified messaging runbooks (doc)
   astro-loop <sub>   Astro Loop game: patch (display) | install (F-Droid stock)
+  shattered-pd <sub> Shattered Pixel Dungeon: start | patch | release
   setup <tier>       Deployment: full (rooted set in verified order) | clean
   installer <sub>    Single-shot Magisk installer: pack [--flavor clean|base|full|slim|image-post]
   pack-all           Build per-component Magisk zips + APKs + SHA256SUMS bundle
@@ -44,6 +45,7 @@ Commands:
   ci                 Run the device-free gates (same script CI runs)
   release            Publish release (GitLab; assets link into the mirror) + sync site
   site <sub>         flip2burn.online wizard hosting: deploy
+  aws <sub>          Account hygiene: ebs-cleanup (orphan volumes after bridge ASG)
   source <sub>       Fetch external APK sources: fetch
 
 Environment:
@@ -362,6 +364,30 @@ case "$cmd" in
       *) echo "Unknown astro-loop subcommand: $sub" >&2; exit 1 ;;
     esac
     ;;
+  shattered-pd)
+    sub="${1:-help}"
+    shift || true
+    case "$sub" in
+      start)     exec "$FLIP2_ROOT/pipeline/shattered-pd/start-phone.sh" "$@" ;;
+      set-scale) exec "$FLIP2_ROOT/pipeline/shattered-pd/set-scale-phone.sh" "$@" ;;
+      demo)      exec "$FLIP2_ROOT/pipeline/shattered-pd/demo-controls-phone.sh" "$@" ;;
+      patch)     exec "$FLIP2_ROOT/pipeline/shattered-pd/patch-shattered-pd.sh" "$@" ;;
+      release)   exec "$FLIP2_ROOT/pipeline/shattered-pd/release.sh" "$@" ;;
+      help|-h|--help)
+        echo "Usage: flip2 shattered-pd {start|set-scale|patch|release}"
+        echo "  set-scale [N]   Apply interface scale (default 2); force-stop, zoom=0, cold start."
+        echo "  start [--scale N] [--skip-controls] [--skip-apk]"
+        echo "      Native keypad bypass + light APK + scale pref + controls sheet + launch."
+        echo "  patch [--light|--full] [--no-install] [--uninstall] [--work DIR] [--apk PATH]"
+        echo "      --light (default): portrait zoom + Interface Scale/UI mode visible."
+        echo "      --full: full display patch (large UI safe on 321×428)."
+        echo "  release"
+        echo "      Copy signed build to deploy/incoming/shattered-pixel-dungeon.apk"
+        echo "  See pipeline/shattered-pd/README.md."
+        ;;
+      *) echo "Unknown shattered-pd subcommand: $sub" >&2; exit 1 ;;
+    esac
+    ;;
   bouncy)
     sub="${1:-help}"
     shift || true
@@ -563,6 +589,18 @@ case "$cmd" in
         echo "  Sync wizard/ to https://flip2burn.online/ (also runs at end of flip2 release)."
         ;;
       *) echo "Unknown site subcommand: $sub" >&2; exit 1 ;;
+    esac
+    ;;
+  aws)
+    sub="${1:-help}"
+    shift || true
+    case "$sub" in
+      ebs-cleanup) exec "$FLIP2_ROOT/pipeline/deploy/aws-ebs-cleanup.sh" "$@" ;;
+      help|-h|--help)
+        echo "Usage: flip2 aws ebs-cleanup [--dry-run] [--delete] [--size 80]"
+        echo "  List/delete unattached EBS volumes (bridge ASG leak guard)."
+        ;;
+      *) echo "Unknown aws subcommand: $sub" >&2; exit 1 ;;
     esac
     ;;
   source)

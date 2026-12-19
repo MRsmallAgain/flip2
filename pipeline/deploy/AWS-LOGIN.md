@@ -36,3 +36,16 @@ Do **not** open bare `https://us-east-1.signin.aws.amazon.com/oauth` — use the
 login_session = arn:aws:iam::006756247993:user/tim
 region = us-east-1
 ```
+
+## EBS orphan cleanup (bridge stacks)
+
+`flip2burn-bridge` uses root EBS with **DeleteOnTermination: false**. Each ASG replacement can leave **80 GB gp3** volumes in `available` state — that dominated a real account bill (hundreds of orphans).
+
+After bridge experiments or stack deletes:
+
+```bash
+flip2 aws ebs-cleanup              # list orphans (default size 80 GiB)
+flip2 aws ebs-cleanup --delete    # delete them (no prompt — check dry-run first)
+```
+
+Same script: `pipeline/deploy/aws-ebs-cleanup.sh`. Prints owned snapshots and marks AMI-backed ones; does not delete snapshots.

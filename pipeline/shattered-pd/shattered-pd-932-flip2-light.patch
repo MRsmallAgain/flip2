@@ -1,0 +1,305 @@
+--- smali/com/watabou/input/KeyEvent.smali
++++ smali/com/watabou/input/KeyEvent.smali
+@@ -319,18 +319,9 @@
+     .line 47
+     .line 48
+     .line 49
+-    sget-boolean v6, Lcom/watabou/input/KeyBindings;->bindingKey:Z
+-
+-    .line 50
+-    .line 51
+-    if-eqz v6, :cond_1
+-
+-    .line 52
+-    .line 53
++    # flip2: always dispatch click keys to Button listeners (OK/Enter)
+     sget-object v6, Lcom/watabou/input/KeyEvent;->keySignal:Lcom/watabou/utils/Signal;
+ 
+-    .line 54
+-    .line 55
+     invoke-virtual {v6, v5}, Lcom/watabou/utils/Signal;->dispatch(Ljava/lang/Object;)V
+ 
+     .line 56
+@@ -379,18 +370,9 @@
+     .line 75
+     .line 76
+     .line 77
+-    sget-boolean v6, Lcom/watabou/input/KeyBindings;->bindingKey:Z
+-
+-    .line 78
+-    .line 79
+-    if-eqz v6, :cond_1
+-
+-    .line 80
+-    .line 81
++    # flip2: always dispatch click keys to Button listeners (OK/Enter)
+     sget-object v6, Lcom/watabou/input/KeyEvent;->keySignal:Lcom/watabou/utils/Signal;
+ 
+-    .line 82
+-    .line 83
+     invoke-virtual {v6, v5}, Lcom/watabou/utils/Signal;->dispatch(Ljava/lang/Object;)V
+ 
+     .line 84
+@@ -432,18 +414,9 @@
+     .line 101
+     .line 102
+     .line 103
+-    sget-boolean v6, Lcom/watabou/input/KeyBindings;->bindingKey:Z
+-
+-    .line 104
+-    .line 105
+-    if-eqz v6, :cond_1
+-
+-    .line 106
+-    .line 107
++    # flip2: always dispatch click keys to Button listeners (OK/Enter)
+     sget-object v6, Lcom/watabou/input/KeyEvent;->keySignal:Lcom/watabou/utils/Signal;
+ 
+-    .line 108
+-    .line 109
+     invoke-virtual {v6, v5}, Lcom/watabou/utils/Signal;->dispatch(Ljava/lang/Object;)V
+ 
+     .line 110
+--- smali/com/shatteredpixel/shatteredpixeldungeon/SPDAction.smali
++++ smali/com/shatteredpixel/shatteredpixeldungeon/SPDAction.smali
+@@ -1509,6 +1509,27 @@
+     .line 736
+     invoke-static {v1, v2}, Lcom/watabou/input/KeyBindings;->addHardBinding(ILcom/watabou/input/GameAction;)V
+ 
++    const/16 v0, 0x17    # flip2 dpad center -> LEFT_CLICK
++
++    invoke-static {v0, v2}, Lcom/watabou/input/KeyBindings;->addHardBinding(ILcom/watabou/input/GameAction;)V
++
++    sget-object v0, Lcom/shatteredpixel/shatteredpixeldungeon/SPDAction;->WAIT:Lcom/watabou/input/GameAction;
++
++    const/16 v1, 0x7    # KEYCODE_0 -> wait
++
++    invoke-static {v1, v0}, Lcom/watabou/input/KeyBindings;->addHardBinding(ILcom/watabou/input/GameAction;)V
++
++    const/16 v0, 0x11    # KEYCODE_STAR -> inventory
++
++    invoke-static {v0, v13}, Lcom/watabou/input/KeyBindings;->addHardBinding(ILcom/watabou/input/GameAction;)V
++
++    sget-object v0, Lcom/shatteredpixel/shatteredpixeldungeon/SPDAction;->EXAMINE:Lcom/watabou/input/GameAction;
++
++    const/16 v1, 0x3e    # KEYCODE_SPACE (mouse injects # as KEY_SPACE, not POUND)
++
++    invoke-static {v1, v0}, Lcom/watabou/input/KeyBindings;->addHardBinding(ILcom/watabou/input/GameAction;)V
++
++
+     .line 737
+     .line 738
+     .line 739
+--- smali/com/shatteredpixel/shatteredpixeldungeon/android/AndroidLauncher.smali
++++ smali/com/shatteredpixel/shatteredpixeldungeon/android/AndroidLauncher.smali
+@@ -47,6 +47,100 @@
+     return-void
+ .end method
+ 
++
++.method private flip2InjectOkKey(ILandroid/view/KeyEvent;)Z
++    .locals 2
++
++    const/16 v0, 0x17
++
++    if-ne p1, v0, :flip2_check_enter
++
++    goto :cond_try
++
++    :flip2_check_enter
++    const/16 v0, 0x42
++
++    if-eq p1, v0, :flip2_check_0
++
++    goto :cond_try
++
++    :flip2_check_0
++    const/16 v0, 0x7
++
++    if-eq p1, v0, :flip2_check_star
++
++    goto :cond_try
++
++    :flip2_check_star
++    const/16 v0, 0x11
++
++    if-eq p1, v0, :flip2_check_pound
++
++    goto :cond_try
++
++    :flip2_check_pound
++    const/16 v0, 0x12
++
++    if-ne p1, v0, :cond_no
++
++    :cond_try
++    new-instance v0, Lcom/watabou/input/KeyEvent;
++
++    invoke-virtual {p2}, Landroid/view/KeyEvent;->getAction()I
++
++    move-result v1
++
++    if-nez v1, :cond_up
++
++    const/4 v1, 0x1
++
++    goto :cond_mk
++
++    :cond_up
++
++    const/4 v1, 0x0
++
++    :cond_mk
++    invoke-direct {v0, p1, v1}, Lcom/watabou/input/KeyEvent;-><init>(IZ)V
++
++    invoke-static {v0}, Lcom/watabou/input/KeyEvent;->addKeyEvent(Lcom/watabou/input/KeyEvent;)V
++
++    const/4 p1, 0x1
++
++    return p1
++
++    :cond_no
++    const/4 p1, 0x0
++
++    return p1
++.end method
++
++
++.method public dispatchKeyEvent(Landroid/view/KeyEvent;)Z
++    .locals 2
++
++    invoke-virtual {p1}, Landroid/view/KeyEvent;->getKeyCode()I
++
++    move-result v0
++
++    invoke-direct {p0, v0, p1}, Lcom/shatteredpixel/shatteredpixeldungeon/android/AndroidLauncher;->flip2InjectOkKey(ILandroid/view/KeyEvent;)Z
++
++    move-result v1
++
++    if-eqz v1, :cond_super
++
++    const/4 v0, 0x1
++
++    return v0
++
++    :cond_super
++    invoke-super {p0, p1}, Lp;->dispatchKeyEvent(Landroid/view/KeyEvent;)Z
++
++    move-result v0
++
++    return v0
++.end method
++
+ .method public onCreate(Landroid/os/Bundle;)V
+     .locals 4
+ 
+--- smali/com/shatteredpixel/shatteredpixeldungeon/scenes/TitleScene.smali
++++ smali/com/shatteredpixel/shatteredpixeldungeon/scenes/TitleScene.smali
+@@ -2447,6 +2447,12 @@
+     .line 1119
+     .line 1120
+     :cond_a
++    const/high16 v0, 0x3f800000    # 1.0f flip2 title uiAlpha
++
++    invoke-static {v1, v0}, Lcom/shatteredpixel/shatteredpixeldungeon/scenes/TitleScene;->d(Lcom/shatteredpixel/shatteredpixeldungeon/scenes/TitleScene;F)V
++
++    invoke-virtual {v1}, Lcom/shatteredpixel/shatteredpixeldungeon/scenes/TitleScene;->updateFade()V
++
+     invoke-virtual {v1}, Lcom/shatteredpixel/shatteredpixeldungeon/scenes/PixelScene;->fadeIn()V
+ 
+     .line 1121
+--- smali/com/shatteredpixel/shatteredpixeldungeon/scenes/PixelScene.smali
++++ smali/com/shatteredpixel/shatteredpixeldungeon/scenes/PixelScene.smali
+@@ -17,13 +17,13 @@
+ 
+ .field public static final MIN_HEIGHT_L:F = 160.0f
+ 
+-.field public static final MIN_HEIGHT_P:F = 225.0f
++.field public static final MIN_HEIGHT_P:F = 107.0f
+ 
+ .field public static final MIN_WIDTH_FULL:F = 360.0f
+ 
+ .field public static final MIN_WIDTH_L:F = 240.0f
+ 
+-.field public static final MIN_WIDTH_P:F = 135.0f
++.field public static final MIN_WIDTH_P:F = 80.0f
+ 
+ .field public static defaultZoom:I
+ 
+@@ -559,11 +559,11 @@
+ 
+     .line 53
+     :cond_2
+-    const/high16 v0, 0x43070000    # 135.0f
++    const/high16 v0, 0x42a00000    # 80.0f flip2 portrait min width
+ 
+     .line 54
+     .line 55
+-    const/high16 v1, 0x43610000    # 225.0f
++    const/high16 v1, 0x42d60000    # 107.0f flip2 portrait min height
+ 
+     .line 56
+     .line 57
+--- smali/com/shatteredpixel/shatteredpixeldungeon/scenes/TitleScene$2.smali
++++ smali/com/shatteredpixel/shatteredpixeldungeon/scenes/TitleScene$2.smali
+@@ -37,6 +37,14 @@
+ 
+ 
+ # virtual methods
++.method public keyAction()Lcom/watabou/input/GameAction;
++    .locals 1
++
++    sget-object v0, Lcom/shatteredpixel/shatteredpixeldungeon/SPDAction;->LEFT_CLICK:Lcom/watabou/input/GameAction;
++
++    return-object v0
++.end method
++
+ .method public onClick()V
+     .locals 1
+ 
+--- smali/com/shatteredpixel/shatteredpixeldungeon/scenes/WelcomeScene$3.smali
++++ smali/com/shatteredpixel/shatteredpixeldungeon/scenes/WelcomeScene$3.smali
+@@ -43,6 +43,14 @@
+ 
+ 
+ # virtual methods
++.method public keyAction()Lcom/watabou/input/GameAction;
++    .locals 1
++
++    sget-object v0, Lcom/shatteredpixel/shatteredpixeldungeon/SPDAction;->LEFT_CLICK:Lcom/watabou/input/GameAction;
++
++    return-object v0
++.end method
++
+ .method public onClick()V
+     .locals 3
+ 
+--- smali/com/shatteredpixel/shatteredpixeldungeon/windows/WndSettings$UITab.smali
++++ smali/com/shatteredpixel/shatteredpixeldungeon/windows/WndSettings$UITab.smali
+@@ -149,7 +149,7 @@
+     int-to-float v0, v0
+ 
+     .line 46
+-    const/high16 v2, 0x43b40000    # 360.0f
++    const/high16 v2, 0x42a00000    # 80.0f flip2 ui gate
+ 
+     .line 47
+     .line 48
+@@ -163,7 +163,7 @@
+     int-to-float v2, v2
+ 
+     .line 52
+-    const/high16 v3, 0x43480000    # 200.0f
++    const/high16 v3, 0x42d60000    # 107.0f flip2 ui gate
+ 
+     .line 53
+     .line 54
+@@ -851,7 +851,7 @@
+ 
+     .line 49
+     .line 50
+-    const/high16 v3, 0x43480000    # 200.0f
++    const/high16 v3, 0x42d60000    # 107.0f flip2 ui gate
+ 
+     .line 51
+     .line 52

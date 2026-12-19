@@ -90,7 +90,22 @@ for id in installer-full installer-slim installer-base; do
   [[ -f "$zip" ]] || continue
   got="$(sha256sum "$zip" | awk '{print $1}')"
   [[ "$got" == "$exp" ]] || bad "catalog $id sha256 mismatch (repack? run flip2 installer pack + update catalog + flip2 wizard pins)"
-done
+	done
+
+# --- 7. catalog.json version matches manifest.json -------------------------
+section "catalog version vs manifest"
+CAT_VER="$(jq -r '.version // empty' "$ROOT/wizard/catalog.json")"
+MAN_VER="$(jq -r '.version // empty' "$ROOT/pipeline/deploy/manifest.json")"
+[[ -n "$CAT_VER" && -n "$MAN_VER" ]] || bad "catalog or manifest version missing"
+[[ "$CAT_VER" == "$MAN_VER" ]] || bad "version mismatch: catalog=$CAT_VER manifest=$MAN_VER"
+
+# --- 8. bridge defaults present (experimental branch) ----------------------
+section "bridge wizard defaults"
+[[ -f "$ROOT/wizard/pages/js/bridge-defaults.js" ]] || bad "missing wizard/pages/js/bridge-defaults.js"
+grep -q 'bridge.flip2burn.online' "$ROOT/wizard/pages/js/bridge-defaults.js" \
+  || bad "bridge-defaults.js missing bridge.flip2burn.online"
+[[ -f "$ROOT/pipeline/wizard/verify-catalog-pins.sh" ]] || bad "missing pipeline/wizard/verify-catalog-pins.sh"
+bash -n "$ROOT/pipeline/wizard/verify-catalog-pins.sh" || bad "verify-catalog-pins.sh syntax error"
 
 # --- verdict ---------------------------------------------------------------
 echo
