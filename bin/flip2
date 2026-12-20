@@ -37,6 +37,7 @@ Commands:
   astro-loop <sub>   Astro Loop game: patch (display) | install (F-Droid stock)
   shattered-pd <sub> Shattered Pixel Dungeon: start | patch | release
   scummvm <sub>       ScummVM SDL pointer: start (gamepad.conf + mouse reload)
+  xeonjia <sub>      Xeonjia portrait SDL pointer: start (cursor + OK tap)
   setup <tier>       Deployment: full (rooted set in verified order) | clean
   installer <sub>    Single-shot Magisk installer: pack [--flavor clean|base|full|slim|image-post]
   pack-all           Build per-component Magisk zips + APKs + SHA256SUMS bundle
@@ -402,6 +403,20 @@ case "$cmd" in
         echo "  See pipeline/scummvm/README.md"
         ;;
       *) echo "Unknown scummvm subcommand: $sub" >&2; exit 1 ;;
+    esac
+    ;;
+  xeonjia)
+    sub="${1:-help}"
+    shift || true
+    case "$sub" in
+      start) exec "$FLIP2_ROOT/pipeline/xeonjia/start-phone.sh" "$@" ;;
+      help|-h|--help)
+        echo "Usage: flip2 xeonjia {start}"
+        echo "  start [--apk PATH] [--skip-launch]"
+        echo "      SDL pointer + dpad_passthrough: D-pad cursor; numpad 2/4/6/8 move; OK tap."
+        echo "  See pipeline/xeonjia/README.md"
+        ;;
+      *) echo "Unknown xeonjia subcommand: $sub" >&2; exit 1 ;;
     esac
     ;;
   bouncy)

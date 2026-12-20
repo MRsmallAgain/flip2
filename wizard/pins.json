@@ -1,6 +1,6 @@
 {
-  "version": "1.4.0-alpha.41-flip2",
-  "pinned": "2026-12-19",
+  "version": "1.4.0-alpha.42-flip2",
+  "pinned": "2026-12-21",
   "catalog": "wizard/catalog.json",
   "files": [
     {
@@ -13,15 +13,15 @@
     {
       "id": "installer-full",
       "file": "flip2-installer-full-magisk.zip",
-      "sha256": "ae925dd0af3d91ac7893ac15f5a85f8c2c4d94352dadb500d2a7b6ad5597d45a",
-      "size": 288044861,
+      "sha256": "b774a1603466c8174b26936488db3e3ce815dcb1d28398cdf93712f016e5f163",
+      "size": 288045089,
       "url": "https://flip2burn.online/packages/flip2-installer-full-magisk.zip"
     },
     {
       "id": "installer-slim",
       "file": "flip2-installer-slim-magisk.zip",
-      "sha256": "651bc80615e41e712ca015becd43256387bb623821800c9ef05a087f5146d767",
-      "size": 181509240,
+      "sha256": "1f0462cd94a0676e11067ea2441b1baa17933e288d55ec01e9c49bfc201a24a1",
+      "size": 181509468,
       "url": "https://flip2burn.online/packages/flip2-installer-slim-magisk.zip"
     },
     {
@@ -132,16 +132,16 @@
     {
       "id": "installer-base",
       "file": "flip2-installer-base-magisk.zip",
-      "sha256": "df9fc8cd1d96b4bfeaf2ccb51f6ee359c1f0649ab3a527d5347ab88370b7f3de",
-      "size": 235747232,
+      "sha256": "b0497d475291428eec1649cea811d8e2d687430dee8ee5143ae163a74663af62",
+      "size": 235747460,
       "url": "https://flip2burn.online/packages/flip2-installer-base-magisk.zip"
     },
     {
       "id": "companion-linux",
-      "file": "flip2-companion-1.4.0-alpha.41-linux-x86_64.AppImage",
-      "sha256": "c32933093802835e2ca604dc3118a781a6ef1ae6c7e1b74dd11462ddb5018762",
-      "size": 115288420,
-      "url": "https://flip2burn.online/packages/flip2-companion-1.4.0-alpha.41-linux-x86_64.AppImage"
+      "file": "flip2-companion-1.4.0-alpha.42-linux-x86_64.AppImage",
+      "sha256": "d758326664dbbdfcd0f3fdadd47bbc5ec5010587afba333b82ac3505580e11f2",
+      "size": 115288422,
+      "url": "https://flip2burn.online/packages/flip2-companion-1.4.0-alpha.42-linux-x86_64.AppImage"
     },
     {
       "id": "companion-win",

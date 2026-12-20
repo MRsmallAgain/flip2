@@ -29,6 +29,8 @@
  *     so leaving the app returns the launcher to the D-pad.
  *   - portrait_sdl_pointer_numpad_passthrough_packages: in SDL pointer mode,
  *     D-pad moves the cursor; numpad feeds the virtual gamepad (SPD movement).
+ *   - portrait_sdl_pointer_dpad_passthrough_packages: in SDL pointer mode,
+ *     D-pad moves cursor; numpad 2/4/6/8 pass arrow keys (Xeonjia ice); OK tap.
  */
 
 // #define DEBUG 1
@@ -138,7 +140,7 @@
 /* Portrait SDL pointer (not homescreen). Repeat REL = max(1, speed/DEN). */
 #define SDL_PTR_REPEAT_DELAY_MS 80
 #define SDL_PTR_REPEAT_INTERVAL_MS 32
-	#define SDL_PTR_MOVE_DEN 4 /* in-game SDL cursor; was /6 then +50% (step ∝ 1/DEN) */
+	#define SDL_PTR_MOVE_DEN 3 /* in-game SDL cursor; was 4 → +33% step (∝ 1/DEN) */
 #define SDL_PTR_CLICK_DEBOUNCE_MS 280
 /* Homescreen / Launcher4: press then release after this hold (not back-to-back). */
 #define HOMESCREEN_CLICK_HOLD_MS 60
@@ -243,6 +245,7 @@ typedef struct
   char cfg_native_bypass_pkgs[512];
   char cfg_portrait_sdl_pointer_pkgs[512];
   char cfg_portrait_sdl_numpad_passthrough_pkgs[512];
+  char cfg_portrait_sdl_dpad_passthrough_pkgs[512];
   /** Chat/IME apps: * and # reach null-keyboard (PTT + STT lang cycle), not gamepad RT. */
   char cfg_ime_stt_pkgs[512];
   int keypad_detached;
@@ -251,6 +254,7 @@ typedef struct
   long long last_landscape_poll;
   int sdl_ptr_smoothing_active; /* set each sync_apply_mode; no dumpsys per repeat */
   int sdl_ptr_numpad_passthrough_active; /* D-pad cursor; numpad → virtual gamepad (SPD) */
+  int sdl_ptr_dpad_passthrough_active; /* D-pad cursor; numpad 2/4/6/8 → arrows (Xeonjia) */
   int speed_landscape_cached; /* last landscape_now() used for mouse.speed */
   int star_ime_handoff; /* * held: keypads ungrabbed so IME gets native delivery */
   device_t *star_handoff_dev;
@@ -593,6 +597,7 @@ static void cfg_load_gamepad(void)
   app_state.cfg_native_bypass_pkgs[0] = '\0';
   app_state.cfg_portrait_sdl_pointer_pkgs[0] = '\0';
   app_state.cfg_portrait_sdl_numpad_passthrough_pkgs[0] = '\0';
+  app_state.cfg_portrait_sdl_dpad_passthrough_pkgs[0] = '\0';
   app_state.cfg_ime_stt_pkgs[0] = '\0';
   if (!f)
     return;
@@ -644,6 +649,13 @@ static void cfg_load_gamepad(void)
       val[strcspn(val, "\r\n")] = '\0';
       cfg_csv_merge(app_state.cfg_portrait_sdl_numpad_passthrough_pkgs,
                     sizeof app_state.cfg_portrait_sdl_numpad_passthrough_pkgs, val);
+    }
+    else if (strncmp(line, "portrait_sdl_pointer_dpad_passthrough_packages=", 47) == 0)
+    {
+      char *val = line + 47;
+      val[strcspn(val, "\r\n")] = '\0';
+      cfg_csv_merge(app_state.cfg_portrait_sdl_dpad_passthrough_pkgs,
+                    sizeof app_state.cfg_portrait_sdl_dpad_passthrough_pkgs, val);
     }
     else if (strncmp(line, "ime_stt_packages=", 17) == 0)
     {
@@ -738,6 +750,7 @@ static int fg_cached_portrait_gp;
 static int fg_cached_native_bypass;
 static int fg_cached_portrait_sdl_ptr;
 static int fg_cached_sdl_numpad_passthrough;
+static int fg_cached_sdl_dpad_passthrough;
 static int fg_cached_launcher4;
 static int fg_cached_ime_stt;
 
@@ -804,6 +817,9 @@ fg_cache_from_focus:
   fg_cached_sdl_numpad_passthrough =
       focus_line_has_pkg_in_list(focus,
                                  app_state.cfg_portrait_sdl_numpad_passthrough_pkgs);
+  fg_cached_sdl_dpad_passthrough =
+      focus_line_has_pkg_in_list(focus,
+                                 app_state.cfg_portrait_sdl_dpad_passthrough_pkgs);
   fg_cached_launcher4 = strstr(focus, LAUNCHER4_PKG) != NULL;
   fg_cached_ime_stt =
       focus_line_has_pkg_in_list(focus, app_state.cfg_ime_stt_pkgs);
@@ -856,6 +872,30 @@ static int mouse_sdl_ptr_smoothing(void)
 static int sdl_ptr_numpad_passthrough_active(void)
 {
   return app_state.sdl_ptr_numpad_passthrough_active;
+}
+
+static int sdl_ptr_dpad_passthrough_active(void)
+{
+  return app_state.sdl_ptr_dpad_passthrough_active;
+}
+
+static int keypad_is_dpad_arrow(int keycode)
+{
+  return keycode == KEY_UP || keycode == KEY_DOWN || keycode == KEY_LEFT ||
+         keycode == KEY_RIGHT;
+}
+
+/* Xeonjia hybrid: numpad phone cross → Linux arrow keys (cardinals only). */
+static int keypad_numpad_to_arrow_key(int keycode)
+{
+  switch (keycode)
+  {
+  case KEY_2: return KEY_UP;
+  case KEY_8: return KEY_DOWN;
+  case KEY_4: return KEY_LEFT;
+  case KEY_6: return KEY_RIGHT;
+  default: return 0;
+  }
 }
 
 static int keypad_is_numpad_movement(int keycode)
@@ -1708,6 +1748,9 @@ static void sync_apply_mode(void)
       (want == MODE_MOUSE && fg_cached_portrait_sdl_ptr);
   app_state.sdl_ptr_numpad_passthrough_active =
       app_state.sdl_ptr_smoothing_active && fg_cached_sdl_numpad_passthrough;
+  app_state.sdl_ptr_dpad_passthrough_active =
+      app_state.sdl_ptr_smoothing_active && fg_cached_sdl_dpad_passthrough &&
+      !app_state.sdl_ptr_numpad_passthrough_active;
   if (was_spd_numpad && !app_state.sdl_ptr_numpad_passthrough_active)
     gp_clear_held_directions();
   if (want == MODE_GAMEPAD)
@@ -1836,8 +1879,13 @@ static void fire_repeat(void)
     repeat_stop();
     return;
   }
+  if (sdl_ptr_dpad_passthrough_active() && keypad_numpad_to_arrow_key(code))
+  {
+    repeat_stop();
+    return;
+  }
   if (code == KEY_UP || code == KEY_DOWN || code == KEY_LEFT || code == KEY_RIGHT ||
-      keypad_is_numpad_cursor(code))
+      (!sdl_ptr_dpad_passthrough_active() && keypad_is_numpad_cursor(code)))
   {
     int step = app_state.mouse.speed;
     if (mouse_sdl_ptr_smoothing())
@@ -1884,6 +1932,16 @@ static int mouse_handle_event(device_t *dev, struct input_event *ev)
     }
   }
 
+  if (sdl_ptr_dpad_passthrough_active())
+  {
+    int arrow = keypad_numpad_to_arrow_key(keycode);
+    if (arrow)
+    {
+      pass_through_uinput(dev, arrow, ev->value);
+      return MUTE_EVENT;
+    }
+  }
+
   /* Process according to keycode */
   switch (keycode)
 {
@@ -1892,6 +1950,11 @@ static int mouse_handle_event(device_t *dev, struct input_event *ev)
     return PASS_THRU_EVENT;
 
   case KEY_5:
+    if (sdl_ptr_dpad_passthrough_active())
+    {
+      gp_emit_key(BTN_SOUTH, ev->value == 0 ? 0 : 1);
+      return MUTE_EVENT;
+    }
     if (mouse_sdl_ptr_smoothing() && !sdl_ptr_numpad_passthrough_active())
     {
       if (ev->value == 1)
@@ -1983,7 +2046,8 @@ static int mouse_handle_event(device_t *dev, struct input_event *ev)
     }
     {
       if (keycode == KEY_UP || keycode == KEY_DOWN || keycode == KEY_LEFT ||
-          keycode == KEY_RIGHT || keypad_is_numpad_cursor(keycode))
+          keycode == KEY_RIGHT ||
+          (!sdl_ptr_dpad_passthrough_active() && keypad_is_numpad_cursor(keycode)))
       {
         int step;
         if (mouse_sdl_ptr_smoothing())

@@ -613,6 +613,6 @@
     "bundle": "Tier D — per-component zips + APKs + SHA256SUMS",
     "base": "Tier B base — wizard Base/Slim/Managed: flip2burnMouse + modules + Sherpa like full"
   },
-  "version": "1.4.0-alpha.41-flip2",
-  "versionCode": 20261220
+  "version": "1.4.0-alpha.42-flip2",
+  "versionCode": 20261221
 }
