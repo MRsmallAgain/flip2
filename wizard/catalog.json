@@ -19,8 +19,8 @@
       "file": "flip2-installer-full-magisk.zip",
       "purpose": "Flip2 Magisk installer (full): prefetched APKs, Sherpa STT tarballs, flip2burnMouse module, home keys, 321x428, wallpaper, gamepad.conf (ime_stt). Self-removes after first boot.",
       "url": "https://flip2burn.online/packages/flip2-installer-full-magisk.zip",
-      "size": 288045089,
-      "sha256": "b774a1603466c8174b26936488db3e3ce815dcb1d28398cdf93712f016e5f163",
+      "size": 290742822,
+      "sha256": "9211f9acb72ed0c40a3dadf2091be5a958ae28131c962401f26b3afe860b81bb",
       "license": "See flip2 repo",
       "author": "MRsmallAgain (flip2 project)",
       "upstream": "gitlab.com/mrsmallagain-group/flip2 release 1.4.0-alpha.42-flip2"
@@ -82,14 +82,14 @@
     },
     {
       "id": "tagdrawer",
-      "file": "com.iwadjp.pixeltagdrawer_7.apk",
+      "file": "com.iwadjp.pixeltagdrawer_8.apk",
       "purpose": "Pixel Tag Drawer v7 (0.1.6) \u2014 photo tag browser wired to the Home-key Up shortcut.",
-      "url": "https://f-droid.org/repo/com.iwadjp.pixeltagdrawer_7.apk",
-      "size": 8433539,
-      "sha256": "8215454c5b7c8b1465cbc82f304f1cc448fb0c93b63ffc7d15f16b31ce7f6435",
+      "url": "https://f-droid.org/repo/com.iwadjp.pixeltagdrawer_8.apk",
+      "size": 8437635,
+      "sha256": "ccac27cc952ead2866063e482abbda7ef18dbb830bf029577e5744994a222fb9",
       "license": "MIT",
       "author": "iwadjp (F-Droid)",
-      "upstream": "f-droid.org com.iwadjp.pixeltagdrawer version 7"
+      "upstream": "f-droid.org com.iwadjp.pixeltagdrawer version 8"
     },
     {
       "id": "astro-loop",
@@ -107,7 +107,7 @@
       "file": "com.dozingcatsoftware.bouncy_43.apk",
       "purpose": "Bouncy Ball v43 (1.16.0) \u2014 Flip2 patch: D-pad + SOFT_LEFT/SOFT_RIGHT flippers, optional unlimited-mode score reset per ball.",
       "size": 3251116,
-      "sha256": "76e4c67eb23af7d8a6c934dca5cfcffae6d6c3164290500111be12b4f0916814",
+      "sha256": "8757b39268def34226169e5222e54dfc0fbf199d0966fb7b92817e5901462a99",
       "license": "GPL-3.0",
       "author": "dozingcatsoftware (F-Droid base; Flip2 controls patch)",
       "upstream": "f-droid.org com.dozingcatsoftware.bouncy version 43 + pipeline/bouncy",
@@ -115,14 +115,14 @@
     },
     {
       "id": "intertune",
-      "file": "dev.skye.intertune_96.apk",
+      "file": "dev.skye.intertune_106.apk",
       "purpose": "Intertune v96 (0.12.1) \u2014 music player wired to the Home-key Left shortcut.",
-      "url": "https://f-droid.org/repo/dev.skye.intertune_96.apk",
-      "size": 14504398,
-      "sha256": "64779316cc70046276c03964358dc7a7471dca9c7f2b24e1c4a79966745638fe",
+      "url": "https://f-droid.org/repo/dev.skye.intertune_106.apk",
+      "size": 18136430,
+      "sha256": "b7f3f0c67a5bdb4822bf6a5ea76da0ea5451ea4b26a8f4332d6cc6372e4737e3",
       "license": "GPL-3.0",
       "author": "skye (F-Droid)",
-      "upstream": "f-droid.org dev.skye.intertune version 96"
+      "upstream": "f-droid.org dev.skye.intertune version 106"
     },
     {
       "id": "appshelf",
@@ -137,19 +137,19 @@
     },
     {
       "id": "fdroid-basic",
-      "file": "org.fdroid.basic_2000052.apk",
+      "file": "org.fdroid.basic_2000053.apk",
       "purpose": "F-Droid Basic v2.0.2 \u2014 minimal F-Droid client for installing and updating FOSS apps on device.",
-      "url": "https://f-droid.org/repo/org.fdroid.basic_2000052.apk",
-      "size": 8753583,
-      "sha256": "bbc4a34a7f65b200f9e40c4c74af4745de5cdbff45752ac0172916deb9f3c97d",
+      "url": "https://f-droid.org/repo/org.fdroid.basic_2000053.apk",
+      "size": 8954287,
+      "sha256": "59c65a93d5ac09256e7cbfbe268676367ad7c5d65acc9255ac1c53f7bdb0ce2d",
       "license": "GPL-3.0",
       "author": "F-Droid",
-      "upstream": "f-droid.org org.fdroid.basic version 2000052"
+      "upstream": "f-droid.org org.fdroid.basic version 2000053"
     },
     {
       "id": "newpipe",
       "file": "org.schabi.newpipe_1015.apk",
-      "purpose": "NewPipe v0.27.7 \u2014 lightweight YouTube/media client (no Google Play Services).",
+      "purpose": "NewPipe v0.27.7 \u2014 lightweight YouTube/media client (no Google Play Services). Flip2 D-pad patch pending rebase for 0.29.x.",
       "url": "https://f-droid.org/repo/org.schabi.newpipe_1015.apk",
       "size": 11507122,
       "sha256": "1d66d19eedbab969b1be2e44e0ea35f5f8921cbe83b5c5ac810767ca1a84b7e8",
@@ -210,8 +210,8 @@
       "file": "flip2-installer-base-magisk.zip",
       "purpose": "Flip2 Magisk installer (base): wizard Base profile + Sherpa. Release v1.4.0-alpha.26-flip2.",
       "url": "https://flip2burn.online/packages/flip2-installer-base-magisk.zip",
-      "size": 235747460,
-      "sha256": "b0497d475291428eec1649cea811d8e2d687430dee8ee5143ae163a74663af62",
+      "size": 238445193,
+      "sha256": "0dc312b842942c9412e96db929fe011020ebb7c07722b7c2983a95bb08422322",
       "license": "See flip2 repo",
       "author": "MRsmallAgain (flip2 project)",
       "upstream": "gitlab.com/mrsmallagain-group/flip2 release 1.4.0-alpha.42-flip2"

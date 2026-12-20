@@ -13,8 +13,8 @@
     {
       "id": "installer-full",
       "file": "flip2-installer-full-magisk.zip",
-      "sha256": "b774a1603466c8174b26936488db3e3ce815dcb1d28398cdf93712f016e5f163",
-      "size": 288045089,
+      "sha256": "9211f9acb72ed0c40a3dadf2091be5a958ae28131c962401f26b3afe860b81bb",
+      "size": 290742822,
       "url": "https://flip2burn.online/packages/flip2-installer-full-magisk.zip"
     },
     {
@@ -54,10 +54,10 @@
     },
     {
       "id": "tagdrawer",
-      "file": "com.iwadjp.pixeltagdrawer_7.apk",
-      "sha256": "8215454c5b7c8b1465cbc82f304f1cc448fb0c93b63ffc7d15f16b31ce7f6435",
-      "size": 8433539,
-      "url": "https://f-droid.org/repo/com.iwadjp.pixeltagdrawer_7.apk"
+      "file": "com.iwadjp.pixeltagdrawer_8.apk",
+      "sha256": "ccac27cc952ead2866063e482abbda7ef18dbb830bf029577e5744994a222fb9",
+      "size": 8437635,
+      "url": "https://f-droid.org/repo/com.iwadjp.pixeltagdrawer_8.apk"
     },
     {
       "id": "astro-loop",
@@ -69,16 +69,16 @@
     {
       "id": "bouncy",
       "file": "com.dozingcatsoftware.bouncy_43.apk",
-      "sha256": "76e4c67eb23af7d8a6c934dca5cfcffae6d6c3164290500111be12b4f0916814",
+      "sha256": "8757b39268def34226169e5222e54dfc0fbf199d0966fb7b92817e5901462a99",
       "size": 3251116,
       "url": "https://flip2burn.online/packages/com.dozingcatsoftware.bouncy_43.apk"
     },
     {
       "id": "intertune",
-      "file": "dev.skye.intertune_96.apk",
-      "sha256": "64779316cc70046276c03964358dc7a7471dca9c7f2b24e1c4a79966745638fe",
-      "size": 14504398,
-      "url": "https://f-droid.org/repo/dev.skye.intertune_96.apk"
+      "file": "dev.skye.intertune_106.apk",
+      "sha256": "b7f3f0c67a5bdb4822bf6a5ea76da0ea5451ea4b26a8f4332d6cc6372e4737e3",
+      "size": 18136430,
+      "url": "https://f-droid.org/repo/dev.skye.intertune_106.apk"
     },
     {
       "id": "appshelf",
@@ -89,10 +89,10 @@
     },
     {
       "id": "fdroid-basic",
-      "file": "org.fdroid.basic_2000052.apk",
-      "sha256": "bbc4a34a7f65b200f9e40c4c74af4745de5cdbff45752ac0172916deb9f3c97d",
-      "size": 8753583,
-      "url": "https://f-droid.org/repo/org.fdroid.basic_2000052.apk"
+      "file": "org.fdroid.basic_2000053.apk",
+      "sha256": "59c65a93d5ac09256e7cbfbe268676367ad7c5d65acc9255ac1c53f7bdb0ce2d",
+      "size": 8954287,
+      "url": "https://f-droid.org/repo/org.fdroid.basic_2000053.apk"
     },
     {
       "id": "newpipe",
@@ -132,8 +132,8 @@
     {
       "id": "installer-base",
       "file": "flip2-installer-base-magisk.zip",
-      "sha256": "b0497d475291428eec1649cea811d8e2d687430dee8ee5143ae163a74663af62",
-      "size": 235747460,
+      "sha256": "0dc312b842942c9412e96db929fe011020ebb7c07722b7c2983a95bb08422322",
+      "size": 238445193,
       "url": "https://flip2burn.online/packages/flip2-installer-base-magisk.zip"
     },
     {
