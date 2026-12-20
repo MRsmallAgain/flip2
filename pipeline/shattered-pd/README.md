@@ -93,7 +93,9 @@ After changing `gamepad.conf`, flip2burnMouse reloads on poll (~1.5 s), or run `
 
 ### Recommended layout (bake-off **S1 — D-pad purist**, bypass mode)
 
-Ten bypass schemes were simulated (~160 actions). Score = 0.45·ease + 0.35·(lower travel) + 0.20·(lower clicks). Full write-up: [control-bakeoff-results.md](control-bakeoff-results.md). **Phone graphic:** [flip2-spd-controls.html](flip2-spd-controls.html) — default overlay **HYBRID** (shipped); dropdown includes S1–S10 for bypass comparison.
+Ten bypass schemes were simulated (~160 actions). Score = 0.45·ease + 0.35·(lower travel) + 0.20·(lower clicks). **Bake-off complete** — full write-up: [control-bakeoff-results.md](control-bakeoff-results.md). **Phone graphic:** [flip2-spd-controls.html](flip2-spd-controls.html) (local) · [flip2burn.online/docs/spd-controls.html](https://flip2burn.online/docs/spd-controls.html) — default overlay **HYBRID** (shipped); dropdown includes S1–S10.
+
+**Wizard / Arcade Apply** sets **Interface scale = 0** (smallest) and **zoom = 2** via `install.sh` (`apply_spd_prefs`). Same as `flip2 shattered-pd start` default.
 
 | Role | Key | SPD Settings → Bindings |
 |------|-----|---------------------------|

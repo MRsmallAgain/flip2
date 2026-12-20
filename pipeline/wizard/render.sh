@@ -280,6 +280,80 @@ FM
     printf 'fi\n'
   done
 
+  cat <<'POSTAPK'
+
+# --- ScummVM + Shattered PD post-install (manifest notes) -----------------------
+apply_spd_prefs() {
+  _pkg=com.shatteredpixel.shatteredpixeldungeon
+  am force-stop "$_pkg" 2>/dev/null || true
+  _prefs="/data/data/$_pkg/shared_prefs/settings.xml.xml"
+  mkdir -p "$(dirname "$_prefs")"
+  cat > "$STAGE/spd-settings.xml" <<'SPDXML'
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map>
+    <int name="scale" value="0" />
+    <int name="zoom" value="2" />
+    <int name="version" value="932" />
+    <boolean name="intro" value="false" />
+</map>
+SPDXML
+  _uid="$(stat -c '%u:%g' "/data/data/$_pkg" 2>/dev/null || true)"
+  cp "$STAGE/spd-settings.xml" "$_prefs" || fail "spd prefs"
+  [ -n "$_uid" ] && chown "$_uid" "$_prefs" 2>/dev/null || true
+  chmod 660 "$_prefs" 2>/dev/null || true
+  rm -f "$STAGE/spd-settings.xml"
+  ok "SPD scale=0 zoom=2 (smallest interface)"
+}
+
+apply_scummvm_post() {
+  _pkg=org.scummvm.scummvm
+  _f=/data/data/$_pkg/files/scummvm.ini
+  mkdir -p "$(dirname "$_f")"
+  if [ ! -f "$_f" ]; then
+    if [ -f "$IN/scummvm.ini" ]; then
+      cp "$IN/scummvm.ini" "$_f" || fail "scummvm.ini copy"
+    else
+      cat > "$_f" <<'INIHDR'
+[scummvm]
+music_driver=adlib
+mute=false
+lastselectedgame=sky
+versioninfo=2026.3.0
+onscreen_control=false
+INIHDR
+    fi
+    _uid="$(stat -c '%u:%g' "/data/data/$_pkg" 2>/dev/null || true)"
+    [ -n "$_uid" ] && chown "$_uid" "$_f" 2>/dev/null || true
+    chmod 660 "$_f" 2>/dev/null || true
+    ok "scummvm.ini seeded (BaSS default game)"
+  else
+    echo "NOTE: scummvm.ini already present"
+  fi
+  _g=/data/data/$_pkg/files/games/bass
+  if [ -f "$IN/sky.dsk" ] && [ -f "$IN/sky.dnr" ] && [ -f "$IN/sky.cpt" ]; then
+    mkdir -p "$_g"
+    cp "$IN/sky.dsk" "$IN/sky.dnr" "$IN/sky.cpt" "$_g/" || fail "bass game data"
+    _uid="$(stat -c '%u:%g' "/data/data/$_pkg" 2>/dev/null || true)"
+    [ -n "$_uid" ] && chown -R "$_uid" "$_g" 2>/dev/null || true
+    ok "Beneath a Steel Sky in files/games/bass/"
+  else
+    echo "NOTE: no BaSS in incoming/ (sky.dsk,.dnr,.cpt); run: flip2 scummvm push-bass"
+  fi
+}
+
+if want shattered_pd; then
+  apply_spd_prefs
+else
+  echo "NOTE: skip SPD prefs"
+fi
+if want scummvm; then
+  apply_scummvm_post
+else
+  echo "NOTE: skip scummvm post-install"
+fi
+
+POSTAPK
+
   echo ""
   echo "if want ime; then"
   echo "# --- IME settings (manifest 70): values mirror payload data/settings.txt ---"
