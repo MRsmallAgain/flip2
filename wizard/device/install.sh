@@ -311,7 +311,7 @@ apply_spd_prefs() {
   cat > "$STAGE/spd-settings.xml" <<'SPDXML'
 <?xml version='1.0' encoding='utf-8' standalone='yes' ?>
 <map>
-    <int name="scale" value="2" />
+    <int name="scale" value="0" />
     <int name="zoom" value="2" />
     <int name="version" value="932" />
     <boolean name="intro" value="false" />
@@ -322,7 +322,7 @@ SPDXML
   [ -n "$_uid" ] && chown "$_uid" "$_prefs" 2>/dev/null || true
   chmod 660 "$_prefs" 2>/dev/null || true
   rm -f "$STAGE/spd-settings.xml"
-  ok "SPD scale=2 zoom=2 (2x interface)"
+  ok "SPD scale=0 zoom=2 (in-game 2x interface)"
 }
 
 apply_scummvm_post() {

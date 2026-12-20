@@ -91,7 +91,7 @@
       "label": "Arcade",
       "enabled": true,
       "experimental": true,
-      "summary": "Base + flip2burnMouse landscape stack + games: Bouncy, Astro Loop, ScummVM (BaSS-ready), Shattered PD (2x interface scale on Apply).",
+      "summary": "Base + flip2burnMouse landscape stack + games: Bouncy, Astro Loop, ScummVM (BaSS-ready), Shattered PD (in-game 2x scale on Apply).",
       "warning": "Experimental — landscape gamepad stack is rough around the edges.",
       "components": [
         "navoverlay",

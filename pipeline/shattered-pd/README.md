@@ -36,14 +36,14 @@ Lowers **portrait** and **full/large UI** minimum viewport sizes to **80×107**,
 
 ## In-game settings (Flip2)
 
-- **Interface → Scale**: visible on **light** and **full** builds; `flip2 shattered-pd start` defaults to **2x** (pref `scale=2`).
+- **Interface → Scale**: visible on **light** and **full** builds; Flip2 defaults to pref **`scale=0`**, which SPD labels **2x** in Settings (do not use `scale=2` — that is a higher/middle step on the slider).
 - **Interface → UI mode**: visible on **light**; **large** is safest on **full** patch only.
 - **Camera zoom**: default offset **`zoom=2`** in prefs (the framing many users get with cursor mode + **#** / soft-left scroll). Tune with `--zoom N`.
 
 ## Commands
 
 ```bash
-# Recommended one-shot: portrait cursor + light APK + 2x interface scale + zoom + launch
+# Recommended one-shot: portrait cursor + light APK + scale pref 0 (in-game 2x) + zoom + launch
 flip2 shattered-pd start
 
 # Conf/prefs only (already have light APK)

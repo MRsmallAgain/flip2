@@ -2,12 +2,12 @@
 # Push SPD interface scale + camera zoom offset; cold start so prefs apply.
 set -euo pipefail
 PKG=com.shatteredpixel.shatteredpixeldungeon
-SCALE="${1:-2}"
+SCALE="${1:-0}"
 ZOOM="${2:-2}"
 log() { echo "==> $*"; }
 die() { echo "error: $*" >&2; exit 1; }
 
-[[ "$SCALE" =~ ^[0-9]+$ ]] && [ "$SCALE" -ge 0 ] || die "usage: set-scale-phone.sh [scale 0-4] [zoom]  (default scale=2 = 2x interface, zoom=2)"
+[[ "$SCALE" =~ ^[0-9]+$ ]] && [ "$SCALE" -ge 0 ] || die "usage: set-scale-phone.sh [scale 0-4] [zoom]  (default scale=0 in-game 2x, zoom=2)"
 [[ "$ZOOM" =~ ^-?[0-9]+$ ]] || die "usage: zoom must be integer offset"
 
 adb get-state >/dev/null 2>&1 || die "adb: no device"
