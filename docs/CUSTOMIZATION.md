@@ -14,6 +14,7 @@ What you can change today, how, and which launcher path it applies to.
 | Item | Config | Stock + RRO | Launcher4 |
 |------|--------|-------------|-----------|
 | App per slot | `launcher-overlay/slots.json` | `flip2 apply`, `flip2 slot`, `flip2 swap` | `flip2 launcher4 build` (merge + inject) |
+| Games folder entry | `@games` / `@string/games_key` | launcher4 only (`GamesNewActivity`) | same (baked); list in `games_list` |
 | Tools folder entry | `@tools` / `@string/tools_key` | same | same (baked) |
 | Slot 5 safety | `lib/slot5-policy.sh` | Enforced on stock overlay sync/swap | Baked list + no slot-5 overwrite in smali |
 | **Intertune (not on grid)** | `home-keys.json` **`left`** | N/A — do not put `dev.skye.intertune` in menu if you want left-key launch | Slot 5 uses **`com.android.music`** (stock-safe); Intertune via **`flip2 home-keys`** |

@@ -5,7 +5,7 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 SLOTS="$ROOT/slots.json"
 
 if [[ $# -lt 2 ]]; then
-  echo "Usage: $0 <1-9> <package-or-@tools>"
+  echo "Usage: $0 <1-9> <package-or-@tools-or-@games>"
   echo "Example: $0 7 org.chromium.chrome"
   exit 1
 fi

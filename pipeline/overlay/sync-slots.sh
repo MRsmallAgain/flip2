@@ -29,6 +29,8 @@ for i in range(1, 10):
     if v in ("@tools", "tools", "@string/tools_key"):
         # Literal "Tools" matches tools_key + mAllAppIconMap (not unresolved @string in array)
         items.append("Tools")
+    elif v in ("@games", "games", "@string/games_key"):
+        items.append("Games")
     else:
         items.append(v)
 
@@ -63,17 +65,28 @@ if slot5 and slot5 not in ("@tools", "tools", "@string/tools_key"):
         s = s.replace("</resources>", "    " + line + "\n</resources>\n")
     strings_path.write_text(s, encoding="utf-8")
 
-tools_block = ""
+extra_arrays_block = ""
 if arrays_path.is_file():
     text = arrays_path.read_text(encoding="utf-8")
-    for name in ("tools_list", "tools_hasmusic_list"):
+    for name in ("games_list", "games_titles", "tools_list", "tools_hasmusic_list"):
         m = re.search(
             rf'<string-array name="{name}">(.*?)</string-array>',
             text,
             re.DOTALL,
         )
         if m:
-            tools_block += f'    <string-array name="{name}">{m.group(1)}    </string-array>\n\n'
+            extra_arrays_block += f'    <string-array name="{name}">{m.group(1)}    </string-array>\n\n'
+
+if 'name="games_titles"' not in extra_arrays_block and 'name="games_list"' in extra_arrays_block:
+    extra_arrays_block += """    <string-array name="games_titles">
+        <item>Vector Pinball</item>
+        <item>Astro Loop</item>
+        <item>ScummVM</item>
+        <item>Shattered PD</item>
+        <item>Xeonjia</item>
+    </string-array>
+
+"""
 
 lines = [
     '<?xml version="1.0" encoding="utf-8"?>',
@@ -86,8 +99,8 @@ for it in items:
     lines.append(f"        <item>{esc}</item>")
 lines.append("    </string-array>")
 lines.append("")
-if not tools_block.strip():
-    tools_block = """    <string-array name="tools_list">
+if not extra_arrays_block.strip():
+    extra_arrays_block = """    <string-array name="tools_list">
         <item>com.android.soundrecorder</item>
         <item>com.android.calendar</item>
         <item>com.android.deskclock</item>
@@ -103,7 +116,7 @@ if not tools_block.strip():
     </string-array>
 
 """
-lines.append(tools_block.rstrip())
+lines.append(extra_arrays_block.rstrip())
 lines.append("</resources>")
 lines.append("")
 arrays_path.write_text("\n".join(lines), encoding="utf-8")

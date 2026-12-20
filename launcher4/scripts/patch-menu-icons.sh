@@ -20,7 +20,7 @@ changed = []
 EXTRA = [
     ("com.android.calculator2", "0x7f080091"),
     ("dev.skye.intertune", "0x7f08001d"),
-    ("com.dozingcatsoftware.bouncy", "0x7f08001a"),
+    ("com.dozingcatsoftware.bouncy", "0x7f0800b2"),
 ]
 
 def smali_put(pkg: str, drawable: str) -> str:

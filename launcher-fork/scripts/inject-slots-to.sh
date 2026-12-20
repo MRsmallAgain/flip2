@@ -28,6 +28,8 @@ for i in range(1, 10):
         continue
     if v in ("@tools", "tools", "@string/tools_key"):
         items.append("Tools")
+    elif v in ("@games", "games", "@string/games_key"):
+        items.append("Games")
     else:
         items.append(v)
 

@@ -18,7 +18,7 @@ SLOTS = ROOT / "slots.json"
 WWW = ROOT / "www"
 PORT = int(os.environ.get("FLIP2_EDITOR_PORT", "8765"))
 
-MENU_ARRAYS = ("allapp_list", "tools_list", "tools_hasmusic_list")
+MENU_ARRAYS = ("allapp_list", "games_list", "tools_list", "tools_hasmusic_list")
 
 _HOME = Path.home()
 _BUILD_ENV = {

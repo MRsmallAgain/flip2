@@ -57,7 +57,7 @@ def main() -> None:
     arrays = work_vals / "arrays.xml"
     overlay_arrays = overlay_vals / "arrays.xml"
     if arrays.is_file() and overlay_arrays.is_file():
-        for arr in ("allapp_list", "tools_list", "tools_hasmusic_list"):
+        for arr in ("allapp_list", "games_list", "games_titles", "tools_list", "tools_hasmusic_list"):
             if merge_string_array(arrays, overlay_arrays, arr):
                 print(f"merge-overlay: arrays.xml {arr}")
 
@@ -146,9 +146,8 @@ def main() -> None:
         layout_n = 0
         for src in overlay_layout.glob("*.xml"):
             dst = work_layout / src.name
-            if dst.is_file():
-                dst.write_text(src.read_text(encoding="utf-8"), encoding="utf-8")
-                layout_n += 1
+            dst.write_text(src.read_text(encoding="utf-8"), encoding="utf-8")
+            layout_n += 1
         if layout_n:
             print(f"merge-overlay: layout patched {layout_n} files from overlay")
 

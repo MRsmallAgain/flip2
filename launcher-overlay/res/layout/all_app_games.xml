@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout android:background="#fff1f2f5" android:paddingTop="24.0px" android:layout_width="fill_parent" android:layout_height="fill_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:launcher="http://schemas.android.com/apk/res-auto">
+    <TextView android:textSize="20.0px" android:textColor="#ff000000" android:gravity="center" android:background="#fff1f2f5" android:layout_width="fill_parent" android:layout_height="38.0dip" android:text="@string/games_title" android:fontFamily="sans-serif" android:textDirection="locale" android:elevation="4.0px" />
+    <ListView android:id="@id/tools_apps_list" android:layout_width="fill_parent" android:layout_height="fill_parent" android:layout_marginTop="38.0px" android:layout_marginBottom="0.0px" android:divider="@null" android:dividerHeight="0.0dip" android:scrollbarFadeDuration="0" android:fadeScrollbars="false" />
+    <MenuBar android:layout_gravity="bottom" android:id="@id/menu_bar" android:visibility="invisible" android:layout_width="fill_parent" android:layout_height="wrap_content" />
+</FrameLayout>
