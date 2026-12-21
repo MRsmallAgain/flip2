@@ -1,6 +1,6 @@
 # ScummVM on Flip 2
 
-Optional APK (`org.scummvm.scummvm`, 2026.3.0). Flip2 installs the package and configures **flip2burnMouse** SDL pointer mode; game data and `scummvm.ini` are **manual** (not pushed by wizard).
+Optional APK (`org.scummvm.scummvm`, 2026.3.0). Flip2 installs the package and configures **flip2burnMouse** SDL pointer mode. **Beneath a Steel Sky** is the default bundled game when talkie files are in the wizard push or via `flip2 scummvm push-bass`; other game trees remain manual.
 
 ## Canonical config
 

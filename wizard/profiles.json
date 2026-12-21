@@ -91,7 +91,7 @@
       "label": "Arcade",
       "enabled": true,
       "experimental": true,
-      "summary": "Same as Base but flip2burnMouse: landscape gamepad, rotated landscape cursor, portrait mouse, star IME handoff in one daemon.",
+      "summary": "Base + flip2burnMouse landscape stack + games: Bouncy, Astro Loop, ScummVM (BaSS-ready), Shattered PD (in-game 2x scale on Apply).",
       "warning": "Experimental — landscape gamepad stack is rough around the edges.",
       "components": [
         "navoverlay",
@@ -110,6 +110,9 @@
         "vlc",
         "intertune",
         "bouncy",
+        "astro_loop",
+        "scummvm",
+        "shattered_pd",
         "home_keys",
         "display",
         "wallpaper",

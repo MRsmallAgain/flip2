@@ -13,8 +13,8 @@
     {
       "id": "installer-full",
       "file": "flip2-installer-full-magisk.zip",
-      "sha256": "9211f9acb72ed0c40a3dadf2091be5a958ae28131c962401f26b3afe860b81bb",
-      "size": 290742822,
+      "sha256": "acd7574d21d16ff368be076e0b31fab93b03d79c1eec2e2f9e6dfaa7be5f3417",
+      "size": 449166486,
       "url": "https://flip2burn.online/packages/flip2-installer-full-magisk.zip"
     },
     {
@@ -72,6 +72,20 @@
       "sha256": "8757b39268def34226169e5222e54dfc0fbf199d0966fb7b92817e5901462a99",
       "size": 3251116,
       "url": "https://flip2burn.online/packages/com.dozingcatsoftware.bouncy_43.apk"
+    },
+    {
+      "id": "scummvm",
+      "file": "scummvm.apk",
+      "sha256": "d559ae70ea1383b823eda140f3b7562da355c4747cda77345391e63f5882430f",
+      "size": 128900869,
+      "url": "https://flip2burn.online/packages/scummvm.apk"
+    },
+    {
+      "id": "shattered-pd",
+      "file": "shattered-pixel-dungeon.apk",
+      "sha256": "5837877da027956851a6f447428060172c4da36a3840188245ae166a3cad6e95",
+      "size": 30684870,
+      "url": "https://flip2burn.online/packages/shattered-pixel-dungeon.apk"
     },
     {
       "id": "intertune",

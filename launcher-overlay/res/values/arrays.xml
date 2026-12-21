@@ -2,7 +2,7 @@
 <resources>
     <!-- Menu grid from slots.json (1-9) -->
     <string-array name="allapp_list">
-        <item>com.android.calculator2</item>
+        <item>Games</item>
         <item>com.android.mms</item>
         <item>com.android.contacts</item>
         <item>com.android.gallery3d</item>
@@ -10,8 +10,24 @@
         <item>com.tcl.camera</item>
         <item>org.chromium.chrome</item>
         <item>Tools</item>
-        <item>com.dozingcatsoftware.bouncy</item>
+        <item>com.android.calculator2</item>
     </string-array>
+
+    <string-array name="games_list">
+        <item>com.dozingcatsoftware.bouncy</item>
+        <item>com.astroloop.game</item>
+        <item>org.scummvm.scummvm</item>
+        <item>com.shatteredpixel.shatteredpixeldungeon</item>
+        <item>xyz.deepdaikon.xeonjia</item>
+                                            </string-array>
+
+    <string-array name="games_titles">
+        <item>Vector Pinball</item>
+        <item>Astro Loop</item>
+        <item>ScummVM</item>
+        <item>Shattered PD</item>
+        <item>Xeonjia</item>
+                            </string-array>
 
     <string-array name="tools_list">
         <item>com.android.settings</item>
@@ -27,7 +43,7 @@
         <item>com.tcl.tct.weather</item>
         <item>com.android.dialer</item>
         <item>com.tcl.logger</item>
-                                                                                                                                                                                                                                                        </string-array>
+                                                                                                                                                                                                                                                                                                                                                                                    </string-array>
 
     <string-array name="tools_hasmusic_list">
         <item>com.android.settings</item>
@@ -44,5 +60,5 @@
         <item>com.tcl.tct.weather</item>
         <item>com.android.dialer</item>
         <item>com.tcl.logger</item>
-                                                                                                                                                                                                                                                        </string-array>
+                                                                                                                                                                                                                                                                                                                                                                                    </string-array>
 </resources>

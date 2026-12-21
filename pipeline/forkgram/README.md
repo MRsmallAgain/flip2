@@ -44,6 +44,19 @@ Both the physical BACK key and the on-screen nav-bar BACK deliver
 
 **D-pad verify (device):** chat list DPAD up/down moves focus; OK opens chat; BACK-delete still works in composer (regression).
 
+## Flip2 input (less cursor)
+
+Forkgram is **not** on `portrait_sdl_pointer_packages` — the launcher does **not** auto-enable the virtual mouse when you open Telegram. Day-to-day use is **passive mode**: D-pad and OK reach Forkgram natively; the patched list (`mb1`) and `LaunchActivity` focus flags drive chat list navigation.
+
+| Goal | What to use |
+|------|-------------|
+| Open app, scroll chats, open chat | **D-pad** up/down, **OK** |
+| Type / delete in composer | Type on keypad; **BACK** deletes one character (empty = leave chat) |
+| Voice / STT | **\*** and **#** (null-keyboard PTT; `ime_stt` in manifest) |
+| Tap a message, sticker, or non-focus control | Optional: hold **upper-left soft** ~1s → cursor on; **OK** clicks; hold soft again to exit. In cursor mode, **D-pad / OK / BACK still pass through** to Forkgram (`flip2burnMouse` `ime_stt_packages`) so you are not forced to move the pointer for list focus. |
+
+**Avoid** leaving portrait mouse on for all of Telegram — you do not need it for chat list or composer with the patched APK.
+
 ### D-pad patterns (benchmark, 2026-11-10)
 
 - **Intertune** (`dev.skye.intertune`): Compose `FocusRequester` + root view focus flags — good library UX on keypad; reference only (not patched).

@@ -36,9 +36,14 @@ flip2 scummvm start --skip-launch
 
 # Also push repo template scummvm.ini
 flip2 scummvm start --push-ini
+
+# Beneath a Steel Sky talkie → files/games/bass/ (default in template scummvm.ini)
+flip2 scummvm push-bass
 ```
 
 Reloads `mouse` via `killall mouse` (Magisk respawns) after conf write.
+
+Wizard **Apply** with ScummVM: if `sky.dsk`, `sky.dnr`, and `sky.cpt` are in the push bundle as `incoming/`, install seeds **BaSS** and `scummvm.ini` when missing. Otherwise run **`flip2 scummvm push-bass`** after install.
 
 ## Installer defaults
 

@@ -129,10 +129,13 @@ while IFS='|' read -r _order name artifact zip apk pkg mid erepo etag easset eur
            jq -e --arg n "$name" '.components[] | select(.name==$n) | .tiers | index("image")' "$MANIFEST" >/dev/null 2>&1; then
           skip_prefetch=1
         fi
+        wb="$(wizard_apk_basename "$name" "$MANIFEST")"
+        [[ -n "$wb" ]] || wb="$easset"
+        inc="$ROOT/pipeline/deploy/incoming/$wb"
         if [[ "$skip_prefetch" -eq 0 && -n "$easset" && -f "$prefetch" ]]; then
-          wb="$(wizard_apk_basename "$name" "$MANIFEST")"
-          [[ -n "$wb" ]] || wb="$easset"
           cp "$prefetch" "$OUT/payload/apks/$wb"
+        elif [[ "$skip_prefetch" -eq 0 && -f "$inc" ]]; then
+          cp "$inc" "$OUT/payload/apks/$wb"
         else
           if [[ "$skip_prefetch" -eq 1 ]]; then
             : # system preload — omit external-apks and payload copy

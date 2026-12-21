@@ -73,8 +73,8 @@
 
   <label for="pkg">App (package)</label>
   <select id="pkg"><option value="">Loading…</option></select>
-  <label for="pkgManual">Or type package / @tools</label>
-  <input id="pkgManual" type="text" autocomplete="off" placeholder="com.android.dialer or @tools" />
+  <label for="pkgManual">Or type package / @tools / @games</label>
+  <input id="pkgManual" type="text" autocomplete="off" placeholder="com.android.dialer or @games" />
 
   <div id="log" aria-live="polite"></div>
 
@@ -112,7 +112,10 @@
       $('pkgManual').value = cur.startsWith('@') ? cur : '';
       const pkgSel = $('pkg');
       pkgSel.innerHTML = '<option value="">— pick installed app —</option>';
-      const special = [{ package: '@tools', label: 'Tools folder (@tools)' }];
+      const special = [
+        { package: '@games', label: 'Games folder (@games)' },
+        { package: '@tools', label: 'Tools folder (@tools)' },
+      ];
       [...special, ...(pkgsJ.packages || [])].forEach((p) => {
         const o = document.createElement('option');
         o.value = p.package;

@@ -39,5 +39,7 @@ SPD Settings → Bindings: Inventory→* (Star), Examine→# (Pound).
 
 Runner-up: **S4** (97.75).
 
-Graphic: [flip2-spd-controls.html](flip2-spd-controls.html)
+**Bake-off complete** (2026-12-20). Shipped hybrid default (alpha.40+); S1 for bypass-only.
+
+Graphic: [flip2-spd-controls.html](flip2-spd-controls.html) · hosted: [flip2burn.online/docs/spd-controls.html](https://flip2burn.online/docs/spd-controls.html) (after site deploy)
 

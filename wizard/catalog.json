@@ -19,8 +19,8 @@
       "file": "flip2-installer-full-magisk.zip",
       "purpose": "Flip2 Magisk installer (full): prefetched APKs, Sherpa STT tarballs, flip2burnMouse module, home keys, 321x428, wallpaper, gamepad.conf (ime_stt). Self-removes after first boot.",
       "url": "https://flip2burn.online/packages/flip2-installer-full-magisk.zip",
-      "size": 290742822,
-      "sha256": "9211f9acb72ed0c40a3dadf2091be5a958ae28131c962401f26b3afe860b81bb",
+      "size": 449166486,
+      "sha256": "acd7574d21d16ff368be076e0b31fab93b03d79c1eec2e2f9e6dfaa7be5f3417",
       "license": "See flip2 repo",
       "author": "MRsmallAgain (flip2 project)",
       "upstream": "gitlab.com/mrsmallagain-group/flip2 release 1.4.0-alpha.42-flip2"
@@ -112,6 +112,28 @@
       "author": "dozingcatsoftware (F-Droid base; Flip2 controls patch)",
       "upstream": "f-droid.org com.dozingcatsoftware.bouncy version 43 + pipeline/bouncy",
       "url": "https://flip2burn.online/packages/com.dozingcatsoftware.bouncy_43.apk"
+    },
+    {
+      "id": "scummvm",
+      "file": "scummvm.apk",
+      "purpose": "ScummVM 2026.3.0 armv7 \u2014 point-and-click adventures; portrait SDL pointer via flip2burnMouse. Game data manual (see docs/SCUMMVM.md).",
+      "url": "https://flip2burn.online/packages/scummvm.apk",
+      "size": 128900869,
+      "sha256": "d559ae70ea1383b823eda140f3b7562da355c4747cda77345391e63f5882430f",
+      "license": "GPL-2.0",
+      "author": "ScummVM team",
+      "upstream": "scummvm-flip2/apk scummvm-armeabi-v7a; manifest pin org.scummvm.scummvm_2026030"
+    },
+    {
+      "id": "shattered-pd",
+      "file": "shattered-pixel-dungeon.apk",
+      "purpose": "Shattered Pixel Dungeon \u2014 Flip2 light patch; hybrid portrait cursor + numpad virtual gamepad (flip2burnMouse).",
+      "url": "https://flip2burn.online/packages/shattered-pixel-dungeon.apk",
+      "size": 30684870,
+      "sha256": "5837877da027956851a6f447428060172c4da36a3840188245ae166a3cad6e95",
+      "license": "GPL-3.0",
+      "author": "Shattered Pixel / MRsmallAgain patch",
+      "upstream": "pipeline/shattered-pd light patch; F-Droid base v932"
     },
     {
       "id": "intertune",

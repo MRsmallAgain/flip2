@@ -60,6 +60,17 @@
      invoke-virtual {v6, v5}, Lcom/watabou/utils/Signal;->dispatch(Ljava/lang/Object;)V
  
      .line 110
+--- smali/com/shatteredpixel/shatteredpixeldungeon/SPDSettings.smali
++++ smali/com/shatteredpixel/shatteredpixeldungeon/SPDSettings.smali
+@@ -1182,7 +1182,7 @@
+ 
+     .line 2
+     .line 3
+-    const/4 v1, 0x0
++    const/4 v1, 0x2
+ 
+     .line 4
+     invoke-static {v0, v1}, Lcom/watabou/utils/GameSettings;->getInt(Ljava/lang/String;I)I
 --- smali/com/shatteredpixel/shatteredpixeldungeon/SPDAction.smali
 +++ smali/com/shatteredpixel/shatteredpixeldungeon/SPDAction.smali
 @@ -1509,6 +1509,27 @@
@@ -240,6 +251,44 @@
  
      .line 56
      .line 57
+@@ -671,6 +671,8 @@
+     .line 102
+     sput v0, Lcom/shatteredpixel/shatteredpixeldungeon/scenes/PixelScene;->defaultZoom:I
+ 
++    if-nez v0, :cond_4
++
+     .line 103
+     .line 104
+     int-to-double v5, v0
+@@ -767,6 +769,12 @@
+ 
+     .line 146
+     .line 147
++    invoke-static {}, Lcom/shatteredpixel/shatteredpixeldungeon/SPDSettings;->scale()I
++
++    move-result v0
++
++    if-nez v0, :cond_4
++
+     invoke-static {}, Lcom/shatteredpixel/shatteredpixeldungeon/SPDSettings;->interfaceSize()I
+ 
+     .line 148
+@@ -810,6 +818,15 @@
+     .line 166
+     .line 167
+     :cond_4
++    invoke-static {}, Lcom/shatteredpixel/shatteredpixeldungeon/SPDSettings;->scale()I
++
++    move-result v2
++
++    if-lez v2, :cond_flip2_skip_zoom
++
++    sput v2, Lcom/shatteredpixel/shatteredpixeldungeon/scenes/PixelScene;->defaultZoom:I
++
++    :cond_flip2_skip_zoom
+     const/high16 v0, 0x3f800000    # 1.0f
+ 
+     .line 168
 --- smali/com/shatteredpixel/shatteredpixeldungeon/scenes/TitleScene$2.smali
 +++ smali/com/shatteredpixel/shatteredpixeldungeon/scenes/TitleScene$2.smali
 @@ -37,6 +37,14 @@
@@ -294,7 +343,47 @@
  
      .line 53
      .line 54
-@@ -851,7 +851,7 @@
+@@ -315,8 +315,8 @@
+     .line 125
+     sget v2, Lcom/shatteredpixel/shatteredpixeldungeon/scenes/PixelScene;->maxDefaultZoom:I
+ 
+-    .line 126
+-    .line 127
++    const/4 v0, 0x2    # flip2 scale slider always visible (min index 2)
++
+     if-ge v0, v2, :cond_1
+ 
+     .line 128
+@@ -360,7 +360,7 @@
+     move-result-wide v3
+ 
+     .line 148
+-    double-to-int v3, v3
++    const/4 v3, 0x2    # flip2 min label 2X
+ 
+     .line 149
+     new-instance v4, Ljava/lang/StringBuilder;
+@@ -444,7 +444,7 @@
+     move-result-wide v5
+ 
+     .line 192
+-    double-to-int v5, v5
++    const/4 v5, 0x2    # flip2 slider min index
+ 
+     .line 193
+     sget v6, Lcom/shatteredpixel/shatteredpixeldungeon/scenes/PixelScene;->maxDefaultZoom:I
+@@ -472,7 +472,9 @@
+ 
+     .line 203
+     .line 204
+-    sget v2, Lcom/shatteredpixel/shatteredpixeldungeon/scenes/PixelScene;->defaultZoom:I
++    invoke-static {}, Lcom/shatteredpixel/shatteredpixeldungeon/SPDSettings;->scale()I
++
++    move-result v2
+ 
+     .line 205
+     .line 206
+@@ -851,7 +853,7 @@
  
      .line 49
      .line 50

@@ -2,6 +2,8 @@
 <resources>
     <string name="mediacenter_key">Media center</string>
     <string name="tools_key">Tools</string>
+    <string name="games_key">Games</string>
+    <string name="games_title">Games</string>
     <string name="verizon_key">Verizon Apps</string>
     <string name="all_apps_button_label">Apps</string>
     <string name="all_apps_home_button_label"></string>

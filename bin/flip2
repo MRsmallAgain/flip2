@@ -395,11 +395,14 @@ case "$cmd" in
     shift || true
     case "$sub" in
       start) exec "$FLIP2_ROOT/pipeline/scummvm/start-phone.sh" "$@" ;;
+      push-bass) exec "$FLIP2_ROOT/pipeline/scummvm/push-bass-phone.sh" "$@" ;;
       help|-h|--help)
-        echo "Usage: flip2 scummvm {start}"
+        echo "Usage: flip2 scummvm {start|push-bass}"
         echo "  start [--push-ini] [--skip-launch]"
         echo "      Merge org.scummvm.scummvm into portrait_sdl_pointer_packages"
         echo "      (restores cursor if SPD start overwrote gamepad.conf)."
+        echo "  push-bass"
+        echo "      Copy Beneath a Steel Sky talkie into files/games/bass/"
         echo "  See pipeline/scummvm/README.md"
         ;;
       *) echo "Unknown scummvm subcommand: $sub" >&2; exit 1 ;;

@@ -15,6 +15,8 @@ wizard_apk_basename() {
     intertune) printf '%s\n' intertune.apk ;;
     bouncy) printf '%s\n' bouncy.apk ;;
     astro_loop) printf '%s\n' astro-loop.apk ;;
+    scummvm) printf '%s\n' scummvm.apk ;;
+    shattered_pd) printf '%s\n' shattered-pixel-dungeon.apk ;;
     *)
       if [[ -n "$manifest" && -f "$manifest" ]]; then
         jq -r --arg n "$name" '.components[] | select(.name==$n) | .incoming // empty' "$manifest"
