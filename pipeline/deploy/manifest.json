@@ -287,7 +287,7 @@
       "external": {
         "note": "Flip2-patched v43 from pipeline/bouncy (F-Droid base + debug sign); F-Droid pin: sources/com.dozingcatsoftware.bouncy_43-fdroid.apk",
         "asset": "com.dozingcatsoftware.bouncy_43.apk",
-        "sha256": "76e4c67eb23af7d8a6c934dca5cfcffae6d6c3164290500111be12b4f0916814"
+        "sha256": "8757b39268def34226169e5222e54dfc0fbf199d0966fb7b92817e5901462a99"
       }
     },
     {
