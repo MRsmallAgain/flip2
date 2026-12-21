@@ -206,30 +206,34 @@ fi
 	fi
 
 # --- user APKs, manifest 60-80 plus the wizard's own downloads -------------
-install_apk() {
-  f=$1; pkg=$2
-  [ -f "$IN/$f" ] || fail "APK missing: $IN/$f"
-  S=$STAGE/$f
-  cp "$IN/$f" "$S" && chmod 644 "$S" || fail "could not stage $f"
-  _pm_out=
-  _pm_out=$(pm install -r -d "$S" 2>&1) && _pm_ok=1 || _pm_ok=
-  if [ -z "$_pm_ok" ]; then
-    case "$_pm_out" in
-      *SIGNATURE*|*signatures*|*INSTALL_FAILED_UPDATE_INCOMPATIBLE*)
-        if pm path "$pkg" >/dev/null 2>&1; then
-          pm uninstall "$pkg" >/dev/null 2>&1 || true
-          _pm_out=$(pm install -r -d "$S" 2>&1) && _pm_ok=1 || _pm_ok=
-        fi
-        ;;
-    esac
-  fi
-  if [ -z "$_pm_ok" ]; then
-    rm -f "$S"
-    fail "pm install failed: $pkg ($f) — $(printf '%s' "$_pm_out" | tr '\n' ' ' | head -c 400)"
-  fi
-  rm -f "$S"
-  ok "installed: $pkg"
-}
+	# pm install from $IN directly — no copy to $STAGE (saves /data per APK; incoming/ kept for Retry).
+	install_apk() {
+	  f=$1; pkg=$2
+	  [ -f "$IN/$f" ] || fail "APK missing: $IN/$f"
+	  chmod 644 "$IN/$f" 2>/dev/null || true
+	  _pm_out=
+	  _pm_out=$(pm install -r -d "$IN/$f" 2>&1) && _pm_ok=1 || _pm_ok=
+	  if [ -z "$_pm_ok" ]; then
+	    case "$_pm_out" in
+	      *SIGNATURE*|*signatures*|*INSTALL_FAILED_UPDATE_INCOMPATIBLE*)
+	        if pm path "$pkg" >/dev/null 2>&1; then
+	          pm uninstall "$pkg" >/dev/null 2>&1 || true
+	          _pm_out=$(pm install -r -d "$IN/$f" 2>&1) && _pm_ok=1 || _pm_ok=
+	        fi
+	        ;;
+	    esac
+	  fi
+	  if [ -z "$_pm_ok" ]; then
+	    case "$_pm_out" in
+	      *not*enough*space*|*INSUFFICIENT_STORAGE*)
+	        df -h /data 2>/dev/null | head -5 >&2 || true
+	        fail "pm install failed: $pkg ($f) — not enough internal storage. Free space in Settings → Storage, remove unused apps, or try Slim (no Sherpa bundles); then Retry."
+	        ;;
+	    esac
+	    fail "pm install failed: $pkg ($f) — $(printf '%s' "$_pm_out" | tr '\n' ' ' | head -c 400)"
+	  fi
+	  ok "installed: $pkg"
+	}
 
 if want launcher4; then
   install_apk launcher4.apk          com.tim.flip2.launcher4
