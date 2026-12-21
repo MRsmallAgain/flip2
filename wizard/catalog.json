@@ -19,8 +19,8 @@
       "file": "flip2-installer-full-magisk.zip",
       "purpose": "Flip2 Magisk installer (full): prefetched APKs, Sherpa STT tarballs, flip2burnMouse module, home keys, 321x428, wallpaper, gamepad.conf (ime_stt). Self-removes after first boot.",
       "url": "https://flip2burn.online/packages/flip2-installer-full-magisk.zip",
-      "size": 449044692,
-      "sha256": "11283dbd05cc604ee3e965c773ffc14ac7e62e428608b4732956b1ba44c79606",
+      "size": 449166486,
+      "sha256": "acd7574d21d16ff368be076e0b31fab93b03d79c1eec2e2f9e6dfaa7be5f3417",
       "license": "See flip2 repo",
       "author": "MRsmallAgain (flip2 project)",
       "upstream": "gitlab.com/mrsmallagain-group/flip2 release 1.4.0-alpha.42-flip2"
@@ -130,7 +130,7 @@
       "purpose": "Shattered Pixel Dungeon \u2014 Flip2 light patch; hybrid portrait cursor + numpad virtual gamepad (flip2burnMouse).",
       "url": "https://flip2burn.online/packages/shattered-pixel-dungeon.apk",
       "size": 30684870,
-      "sha256": "72eaa66ee84612a4fb727b02e30ee18d57f97647a95c1f56967e55509a1f2cd4",
+      "sha256": "5837877da027956851a6f447428060172c4da36a3840188245ae166a3cad6e95",
       "license": "GPL-3.0",
       "author": "Shattered Pixel / MRsmallAgain patch",
       "upstream": "pipeline/shattered-pd light patch; F-Droid base v932"
