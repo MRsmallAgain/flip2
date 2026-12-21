@@ -27,10 +27,171 @@ def apply_edits(patched):
     ps = ps.replace("MIN_WIDTH_P:F = 135.0f", "MIN_WIDTH_P:F = 80.0f")
     ps = ps.replace("0x43070000    # 135.0f", "0x42a00000    # 80.0f flip2 portrait min width")
     ps = ps.replace("0x43610000    # 225.0f", "0x42d60000    # 107.0f flip2 portrait min height")
+    # flip2: non-zero scale pref is authoritative (scale=2 = 2X); stock :cond_3 lifts to ceil(2*density)≈3
+    honor_scale_old = """    sput v0, Lcom/shatteredpixel/shatteredpixeldungeon/scenes/PixelScene;->defaultZoom:I
+
+    .line 103
+    .line 104
+    int-to-double v5, v0"""
+    honor_scale_new = """    sput v0, Lcom/shatteredpixel/shatteredpixeldungeon/scenes/PixelScene;->defaultZoom:I
+
+    if-nez v0, :cond_4
+
+    .line 103
+    .line 104
+    int-to-double v5, v0"""
+    if honor_scale_old in ps:
+        ps = ps.replace(honor_scale_old, honor_scale_new, 1)
+    else:
+        sys.exit("PixelScene honor-scale gate not found — re-decode stock 932")
+    # flip2: pref scale=0 — skip interfaceSize midpoint bump that pushes defaultZoom to middle tick
+    iface_bump_old = """    .line 146
+    .line 147
+    invoke-static {}, Lcom/shatteredpixel/shatteredpixeldungeon/SPDSettings;->interfaceSize()I
+
+    .line 148
+    .line 149
+    .line 150
+    move-result v0
+
+    .line 151
+    if-lez v0, :cond_4"""
+    iface_bump_new = """    .line 146
+    .line 147
+    invoke-static {}, Lcom/shatteredpixel/shatteredpixeldungeon/SPDSettings;->scale()I
+
+    move-result v0
+
+    if-nez v0, :cond_4
+
+    invoke-static {}, Lcom/shatteredpixel/shatteredpixeldungeon/SPDSettings;->interfaceSize()I
+
+    .line 148
+    .line 149
+    .line 150
+    move-result v0
+
+    .line 151
+    if-lez v0, :cond_4"""
+    if iface_bump_old in ps:
+        ps = ps.replace(iface_bump_old, iface_bump_new, 1)
+    else:
+        sys.exit("PixelScene interfaceSize gate not found — re-decode stock 932")
+    cond4_enforce_old = """    :cond_4
+    const/high16 v0, 0x3f800000    # 1.0f
+
+    .line 168
+    .line 169
+    sput v0, Lcom/shatteredpixel/shatteredpixeldungeon/scenes/PixelScene;->minZoom:F"""
+    cond4_enforce_new = """    :cond_4
+    invoke-static {}, Lcom/shatteredpixel/shatteredpixeldungeon/SPDSettings;->scale()I
+
+    move-result v2
+
+    if-lez v2, :cond_flip2_skip_zoom
+
+    sput v2, Lcom/shatteredpixel/shatteredpixeldungeon/scenes/PixelScene;->defaultZoom:I
+
+    :cond_flip2_skip_zoom
+    const/high16 v0, 0x3f800000    # 1.0f
+
+    .line 168
+    .line 169
+    sput v0, Lcom/shatteredpixel/shatteredpixeldungeon/scenes/PixelScene;->minZoom:F"""
+    if cond4_enforce_old in ps:
+        ps = ps.replace(cond4_enforce_old, cond4_enforce_new, 1)
+    else:
+        sys.exit("PixelScene cond_4 enforce block not found — re-decode stock 932")
     smi(patched, "com/shatteredpixel/shatteredpixeldungeon/scenes/PixelScene.smali").write_text(ps)
+    ss = smi(patched, "com/shatteredpixel/shatteredpixeldungeon/SPDSettings.smali").read_text()
+    scale_def_old = """    const-string v0, "scale"
+
+    .line 2
+    .line 3
+    const/4 v1, 0x0
+
+    .line 4
+    invoke-static {v0, v1}, Lcom/watabou/utils/GameSettings;->getInt(Ljava/lang/String;I)I"""
+    scale_def_new = """    const-string v0, "scale"
+
+    .line 2
+    .line 3
+    const/4 v1, 0x2
+
+    .line 4
+    invoke-static {v0, v1}, Lcom/watabou/utils/GameSettings;->getInt(Ljava/lang/String;I)I"""
+    if scale_def_old in ss:
+        ss = ss.replace(scale_def_old, scale_def_new, 1)
+    else:
+        sys.exit("SPDSettings.scale default not found — re-decode stock 932")
+    smi(patched, "com/shatteredpixel/shatteredpixeldungeon/SPDSettings.smali").write_text(ss)
     ut = smi(patched, "com/shatteredpixel/shatteredpixeldungeon/windows/WndSettings$UITab.smali").read_text()
     ut = ut.replace("0x43b40000    # 360.0f", "0x42a00000    # 80.0f flip2 ui gate")
     ut = ut.replace("0x43480000    # 200.0f", "0x42d60000    # 107.0f flip2 ui gate")
+    scale_slider_old = (
+        "    sget v2, Lcom/shatteredpixel/shatteredpixeldungeon/scenes/PixelScene;->defaultZoom:I\n\n"
+        "    .line 205\n"
+        "    .line 206\n"
+        "    invoke-virtual {v0, v2}, Lcom/shatteredpixel/shatteredpixeldungeon/ui/OptionSlider;->setSelectedValue(I)V"
+    )
+    scale_slider_new = (
+        "    invoke-static {}, Lcom/shatteredpixel/shatteredpixeldungeon/SPDSettings;->scale()I\n\n"
+        "    move-result v2\n\n"
+        "    .line 205\n"
+        "    .line 206\n"
+        "    invoke-virtual {v0, v2}, Lcom/shatteredpixel/shatteredpixeldungeon/ui/OptionSlider;->setSelectedValue(I)V"
+    )
+    if scale_slider_old in ut:
+        ut = ut.replace(scale_slider_old, scale_slider_new, 1)
+    else:
+        sys.exit("WndSettings UITab scale setSelectedValue not found")
+    # Scale slider floor: stock min = ceil(2*density)≈3; Flip2 low tick is scale=2 (2X)
+    scale_min_gate_old = """    .line 125
+    sget v2, Lcom/shatteredpixel/shatteredpixeldungeon/scenes/PixelScene;->maxDefaultZoom:I
+
+    .line 126
+    .line 127
+    if-ge v0, v2, :cond_1"""
+    scale_min_gate_new = """    .line 125
+    sget v2, Lcom/shatteredpixel/shatteredpixeldungeon/scenes/PixelScene;->maxDefaultZoom:I
+
+    const/4 v0, 0x2    # flip2 scale slider always visible (min index 2)
+
+    if-ge v0, v2, :cond_1"""
+    if scale_min_gate_old in ut:
+        ut = ut.replace(scale_min_gate_old, scale_min_gate_new, 1)
+    scale_min_label_old = """    move-result-wide v3
+
+    .line 148
+    double-to-int v3, v3
+
+    .line 149
+    new-instance v4, Ljava/lang/StringBuilder;"""
+    scale_min_label_new = """    move-result-wide v3
+
+    .line 148
+    const/4 v3, 0x2    # flip2 min label 2X
+
+    .line 149
+    new-instance v4, Ljava/lang/StringBuilder;"""
+    if scale_min_label_old in ut:
+        ut = ut.replace(scale_min_label_old, scale_min_label_new, 1)
+    scale_min_ctor_old = """    move-result-wide v5
+
+    .line 192
+    double-to-int v5, v5
+
+    .line 193
+    sget v6, Lcom/shatteredpixel/shatteredpixeldungeon/scenes/PixelScene;->maxDefaultZoom:I"""
+    scale_min_ctor_new = """    move-result-wide v5
+
+    .line 192
+    const/4 v5, 0x2    # flip2 slider min index
+
+    .line 193
+    sget v6, Lcom/shatteredpixel/shatteredpixeldungeon/scenes/PixelScene;->maxDefaultZoom:I"""
+    if scale_min_ctor_old in ut:
+        ut = ut.replace(scale_min_ctor_old, scale_min_ctor_new, 1)
     smi(patched, "com/shatteredpixel/shatteredpixeldungeon/windows/WndSettings$UITab.smali").write_text(ut)
     ts = smi(patched, "com/shatteredpixel/shatteredpixeldungeon/scenes/TitleScene.smali").read_text()
     needle = "    :cond_a\n    invoke-virtual {v1}, Lcom/shatteredpixel/shatteredpixeldungeon/scenes/PixelScene;->fadeIn()V"

@@ -5,8 +5,8 @@ HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(cd "$HERE/../.." && pwd)"
 PKG=com.shatteredpixel.shatteredpixeldungeon
 GP=/data/local/flip2/gamepad.conf
-SPD_SCALE="${SPD_SCALE:-0}"
-SPD_ZOOM="${SPD_ZOOM:-2}"
+SPD_SCALE="${SPD_SCALE:-2}"
+SPD_ZOOM="${SPD_ZOOM:-0}"
 SKIP_CONTROLS="${SKIP_CONTROLS:-0}"
 SKIP_APK="${SKIP_APK:-0}"
 
@@ -21,8 +21,8 @@ Apply Flip2 portrait cursor (auto mouse while SPD focused), optional light APK,
 scale/zoom prefs, controls sheet, then launch SPD.
 
 Options:
-  --scale N       Interface scale pref (default: 0 = in-game "2x")
-  --zoom N        Camera zoom offset (default: 2)
+  --scale N       Interface scale pref (default: 2 = low slider 2X on light APK)
+  --zoom N        Camera zoom offset (default: 0; dungeon = defaultZoom + zoom)
   --skip-controls Do not push controls HTML
   --skip-apk      gamepad.conf + prefs only
   --conf-only     Alias for --skip-apk
@@ -93,8 +93,13 @@ PKG='$PKG'
 PREFS='/data/data/'\$PKG'/shared_prefs/settings.xml.xml'
 mkdir -p "\$(dirname "\$PREFS")"
 cp /sdcard/Download/spd-settings.xml "\$PREFS"
+SP=\$(dirname "\$PREFS")
 O=\$(stat -c '%u:%g' "/data/data/\$PKG" 2>/dev/null)
-[ -n "\$O" ] && chown "\$O" "\$PREFS" 2>/dev/null || true
+if [ -n "\$O" ]; then
+  chown "\$O" "\$SP" 2>/dev/null || true
+  chown "\$O" "\$PREFS" 2>/dev/null || true
+fi
+chmod 770 "\$SP" 2>/dev/null || true
 chmod 660 "\$PREFS"
 SCRIPT
 adb push /tmp/flip2-spd-prefs.sh /data/local/tmp/flip2-spd-prefs.sh >/dev/null

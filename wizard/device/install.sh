@@ -311,18 +311,23 @@ apply_spd_prefs() {
   cat > "$STAGE/spd-settings.xml" <<'SPDXML'
 <?xml version='1.0' encoding='utf-8' standalone='yes' ?>
 <map>
-    <int name="scale" value="0" />
-    <int name="zoom" value="2" />
+    <int name="scale" value="2" />
+    <int name="zoom" value="0" />
     <int name="version" value="932" />
     <boolean name="intro" value="false" />
 </map>
 SPDXML
   _uid="$(stat -c '%u:%g' "/data/data/$_pkg" 2>/dev/null || true)"
   cp "$STAGE/spd-settings.xml" "$_prefs" || fail "spd prefs"
-  [ -n "$_uid" ] && chown "$_uid" "$_prefs" 2>/dev/null || true
+  _sp="$(dirname "$_prefs")"
+  if [ -n "$_uid" ]; then
+    chown "$_uid" "$_sp" 2>/dev/null || true
+    chown "$_uid" "$_prefs" 2>/dev/null || true
+  fi
+  chmod 770 "$_sp" 2>/dev/null || true
   chmod 660 "$_prefs" 2>/dev/null || true
   rm -f "$STAGE/spd-settings.xml"
-  ok "SPD scale=0 zoom=2 (in-game 2x interface)"
+  ok "SPD scale=2 zoom=0 (2X interface; dungeon camera = defaultZoom + zoom)"
 }
 
 apply_scummvm_post() {

@@ -36,14 +36,14 @@ Lowers **portrait** and **full/large UI** minimum viewport sizes to **80×107**,
 
 ## In-game settings (Flip2)
 
-- **Interface → Scale**: visible on **light** and **full** builds; Flip2 defaults to pref **`scale=0`**, which SPD labels **2x** in Settings (do not use `scale=2` — that is a higher/middle step on the slider).
+- **Interface → Scale**: visible on **light** and **full** builds. On the **light** APK the slider uses **zoom indices** from `ceil(2×density)` through `maxDefaultZoom` — the **low** tick is labeled **2X** and the matching pref is **`scale=2`**, not `0`. Pref **`scale=0`** is below the slider minimum and produced oversized / mismatched UI. Flip2 defaults to **`scale=2`** + **`zoom=0`**. The light patch skips the **`interfaceSize()` midpoint bump** when `scale==0` (legacy installs) and initializes the Scale slider from **`SPDSettings.scale()``.
 - **Interface → UI mode**: visible on **light**; **large** is safest on **full** patch only.
-- **Camera zoom**: default offset **`zoom=2`** in prefs (the framing many users get with cursor mode + **#** / soft-left scroll). Tune with `--zoom N`.
+- **Camera zoom**: in the dungeon, effective zoom is **`defaultZoom` (Interface Scale) + `zoom` pref**. Default **`zoom=0`** so 2X interface is not blown up; use **`--zoom 2`** if you want a wider field. Soft-left scroll adjusts camera zoom in-game.
 
 ## Commands
 
 ```bash
-# Recommended one-shot: portrait cursor + light APK + scale pref 0 (in-game 2x) + zoom + launch
+# Recommended one-shot: portrait cursor + light APK + scale pref 2 (low slider 2X) + zoom + launch
 flip2 shattered-pd start
 
 # Conf/prefs only (already have light APK)
@@ -75,7 +75,7 @@ flip2 shattered-pd release
 | **\*** | **Y** (`BTN_NORTH`) — bind **Inventory** (controller column) |
 | **#** | **RT** (`BTN_TR2`) — bind **Examine** (controller column) |
 | **OK** | Left click + light APK Enter/DPAD_CENTER |
-| **Soft-left** | Scroll wheel → **camera zoom** (pref default **`zoom=2`**) |
+| **Soft-left** | Scroll wheel → **camera zoom** (starts at **`zoom=0`** + interface scale) |
 | **Soft-right** | Right click |
 | **Back** | Android Back |
 
@@ -95,7 +95,7 @@ After changing `gamepad.conf`, flip2burnMouse reloads on poll (~1.5 s), or run `
 
 Ten bypass schemes were simulated (~160 actions). Score = 0.45·ease + 0.35·(lower travel) + 0.20·(lower clicks). **Bake-off complete** — full write-up: [control-bakeoff-results.md](control-bakeoff-results.md). **Phone graphic:** [flip2-spd-controls.html](flip2-spd-controls.html) (local) · [flip2burn.online/docs/spd-controls.html](https://flip2burn.online/docs/spd-controls.html) — default overlay **HYBRID** (shipped); dropdown includes S1–S10.
 
-**Wizard / Arcade Apply** sets **Interface scale = 0** (smallest) and **zoom = 2** via `install.sh` (`apply_spd_prefs`). Same as `flip2 shattered-pd start` default.
+**Wizard / Arcade Apply** sets **Interface scale = 2** (low slider **2X**) and **zoom = 0** via `install.sh` (`apply_spd_prefs`). Same as `flip2 shattered-pd start` default.
 
 | Role | Key | SPD Settings → Bindings |
 |------|-----|---------------------------|
