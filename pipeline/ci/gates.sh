@@ -90,9 +90,13 @@ for id in installer-full installer-slim installer-base; do
   [[ -f "$zip" ]] || continue
   got="$(sha256sum "$zip" | awk '{print $1}')"
   [[ "$got" == "$exp" ]] || bad "catalog $id sha256 mismatch (repack? run flip2 installer pack + update catalog + flip2 wizard pins)"
-	done
+		done
 
-# --- 7. catalog.json version matches manifest.json -------------------------
+# --- 7. manifest external.sha256 vs catalog (patched / pinned APKs) -------
+section "manifest external.sha256 vs catalog"
+bash "$ROOT/pipeline/ci/gate-manifest-catalog-external.sh" || bad "manifest external.sha256 drift (update manifest.json or catalog.json)"
+
+# --- 8. catalog.json version matches manifest.json -------------------------
 section "catalog version vs manifest"
 CAT_VER="$(jq -r '.version // empty' "$ROOT/wizard/catalog.json")"
 MAN_VER="$(jq -r '.version // empty' "$ROOT/pipeline/deploy/manifest.json")"

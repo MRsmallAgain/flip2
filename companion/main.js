@@ -1483,7 +1483,33 @@ async function readLocal(id, index) {
   const cands = (await localFiles())[id] || [];
   const c = cands[index || 0];
   if (!c) throw new Error(f.file + ' is not in a folder the wizard can read');
-  return { id: id, path: c.name, bytes: await fsp.readFile(c.name) };
+  const bytes = await fsp.readFile(c.name);
+  try {
+    verifyCatalogBytes(f, bytes);
+  } catch (e) {
+    unlinkIfUnderDownloadDir(c.name);
+    throw e;
+  }
+  return { id: id, path: c.name, bytes: bytes };
+}
+
+function unlinkIfUnderDownloadDir(filePath) {
+  let real;
+  try {
+    real = fs.realpathSync(filePath);
+  } catch (e) {
+    return;
+  }
+  const wizDir = path.resolve(downloadDir());
+  let wizReal;
+  try {
+    wizReal = fs.realpathSync(wizDir);
+  } catch (e) {
+    return;
+  }
+  if (real === wizReal || real.startsWith(wizReal + path.sep)) {
+    fs.unlinkSync(real);
+  }
 }
 
 function verifyCatalogBytes(f, buf) {
@@ -1495,7 +1521,8 @@ function verifyCatalogBytes(f, buf) {
     const installer = String(f.file || '').indexOf('installer') >= 0 || String(f.id || '').indexOf('installer') >= 0;
     const hint = installer
       ? ' Repacked installers keep the same size but change SHA-256 — stale cache was cleared; try Get again.'
-      : ' Delete any stale local copy or press Get to fetch again.';
+      : ' Patched APKs can keep the same size — remove Downloads/flip2-wizard/' +
+        f.file + ' (or press Get again; stale wizard cache is removed when detected).';
     throw new Error(f.file + ': SHA-256 does not match the catalog pin.' + hint);
   }
 }
@@ -1525,7 +1552,12 @@ async function downloadFile(id) {
       await fsp.unlink(dst).catch(function () {});
     }
   } catch (e) { /* not cached yet */ }
-  const res = await net.fetch(f.url, { redirect: 'follow' });
+  let fetchUrl = f.url;
+  if (f.sha256) {
+    const sep = fetchUrl.indexOf('?') >= 0 ? '&' : '?';
+    fetchUrl = fetchUrl + sep + 'pin=' + encodeURIComponent(f.sha256.slice(0, 16));
+  }
+  const res = await net.fetch(fetchUrl, { redirect: 'follow', cache: 'no-store' });
   if (!res.ok) throw new Error('HTTP ' + res.status + ' from ' + f.upstream);
   const buf = Buffer.from(await res.arrayBuffer());
   verifyCatalogBytes(f, buf);

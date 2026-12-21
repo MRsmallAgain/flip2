@@ -1028,7 +1028,8 @@ function acceptBytes(id, bytes) {
       var installer = (f.file && f.file.indexOf('installer') >= 0) || (id && String(id).indexOf('installer') >= 0);
       var hint = installer
         ? ' Stale copy (repacks can keep the same size). Press Get again or remove the old file from Downloads.'
-        : ' Fetch again or choose a matching local file.';
+        : ' Patched builds can keep the same file size — delete Downloads/flip2-wizard/' + f.file +
+          ' or any older copy in Downloads, then fetch again.';
       return { ok: false, msg: f.file + ': SHA-256 does not match the catalog pin.' + hint };
     }
     if (view.byteLength !== f.size) {
@@ -1050,7 +1051,12 @@ function catalogFetchUrl(entry) {
   if (window.FLIP2_NATIVE && window.FLIP2_NATIVE.downloadFile) {
     return entry.url || null;
   }
-  return '/packages/' + encodeURIComponent(entry.file);
+  var base = '/packages/' + encodeURIComponent(entry.file);
+  // Same file name + size can hide a rebuilt APK in browser/CDN cache; pin in query is ignored by S3/CF origin.
+  if (entry.sha256) {
+    base += '?pin=' + encodeURIComponent(entry.sha256.slice(0, 16));
+  }
+  return base;
 }
 
 function fetchOne(id, btn, opts) {
@@ -1074,7 +1080,7 @@ function fetchOne(id, btn, opts) {
       return acceptBytes(id, r.bytes);
     });
   } else {
-    fetchP = fetch(fetchUrl, { mode: 'cors', credentials: 'omit' }).then(function (res) {
+    fetchP = fetch(fetchUrl, { mode: 'cors', credentials: 'omit', cache: 'no-store' }).then(function (res) {
       if (!res.ok) {
         throw new Error('HTTP ' + res.status + (res.statusText ? ' ' + res.statusText : ''));
       }

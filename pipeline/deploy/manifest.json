@@ -1,5 +1,5 @@
 {
-  "$schema_comment": "Flip2 deployment manifest \u2014 source of truth for all deploy tiers. Consumed by pack-all.sh, pack-installer.sh, setup.sh, image/build-tree.sh.",
+  "$schema_comment": "Flip2 deployment manifest — source of truth for all deploy tiers. Consumed by pack-all.sh, pack-installer.sh, setup.sh, image/build-tree.sh.",
   "version_scheme": "<name> X.Y.Z-flip2 + monotonic versionCode",
   "components": [
     {
@@ -176,7 +176,7 @@
         "repo": "MRsmallAgain/TelegramAndroid",
         "tag": "flip2-13.0.2.0-r1",
         "asset": "forkgram-13.0.2.0-flip2-patched.apk",
-        "note": "GPL; not stored in this repo \u2014 downloaded at install time"
+        "note": "GPL; not stored in this repo — downloaded at install time"
       }
     },
     {
@@ -254,7 +254,7 @@
       "external": {
         "url": "https://f-droid.org/repo/dev.skye.intertune_106.apk",
         "asset": "dev.skye.intertune_106.apk",
-        "sha256": "64779316cc70046276c03964358dc7a7471dca9c7f2b24e1c4a79966745638fe",
+        "sha256": "b7f3f0c67a5bdb4822bf6a5ea76da0ea5451ea4b26a8f4332d6cc6372e4737e3",
         "source": "sources/dev.skye.intertune_106.apk"
       }
     },
@@ -307,7 +307,7 @@
         "image"
       ],
       "install_order": 871,
-      "notes": "F-Droid v1.5; upstream InputRouter supports DPAD/gamepad. No Flip2 smali patch yet \u2014 see pipeline/astro-loop/README.md.",
+      "notes": "F-Droid v1.5; upstream InputRouter supports DPAD/gamepad. No Flip2 smali patch yet — see pipeline/astro-loop/README.md.",
       "image_preload": {
         "system_app_dir": "AstroLoop",
         "source": "sources/com.astroloop.game_6.apk"
@@ -362,11 +362,12 @@
         "portrait_sdl_pointer": true,
         "portrait_sdl_pointer_numpad_passthrough": true
       },
-      "notes": "Hybrid portrait cursor: D-pad \u2192 pointer; numpad \u2192 virtual gamepad (ControllerHandler). Light patch + scale 0 + zoom. Bind Wait/Inv/Examine on controller: 0=B, *=Y, #=RT.",
+      "notes": "Hybrid portrait cursor: D-pad → pointer; numpad → virtual gamepad (ControllerHandler). Light patch + scale 0 + zoom. Bind Wait/Inv/Examine on controller: 0=B, *=Y, #=RT.",
       "build": "flip2 shattered-pd patch --no-install && flip2 shattered-pd release",
       "external": {
-        "url": "https://f-droid.org/repo/com.shatteredpixel.shatteredpixeldungeon_932.apk",
-        "asset": "com.shatteredpixel.shatteredpixeldungeon.apk"
+        "url": "https://flip2burn.online/packages/shattered-pixel-dungeon.apk",
+        "asset": "shattered-pixel-dungeon.apk",
+        "sha256": "5837877da027956851a6f447428060172c4da36a3840188245ae166a3cad6e95"
       }
     },
     {
@@ -425,7 +426,7 @@
       "external": {
         "url": "https://f-droid.org/repo/org.fdroid.basic_2000053.apk",
         "asset": "org.fdroid.basic_2000053.apk",
-        "sha256": "bbc4a34a7f65b200f9e40c4c74af4745de5cdbff45752ac0172916deb9f3c97d",
+        "sha256": "59c65a93d5ac09256e7cbfbe268676367ad7c5d65acc9255ac1c53f7bdb0ce2d",
         "source": "sources/org.fdroid.basic_2000053.apk"
       }
     },
@@ -609,12 +610,12 @@
     ]
   },
   "tiers": {
-    "image": "Tier A \u2014 system tree for base-image builds (system/app + product/overlay + input modules)",
-    "image-post": "Tier B after Tier A flash \u2014 GPL sideloads + IME settings + deroot helper; no duplicate modules/APKs",
-    "clean": "Tier B clean \u2014 user APKs + settings only; installer self-removes; de-root friendly",
-    "full": "Tier B full / Tier C \u2014 everything, root required",
-    "bundle": "Tier D \u2014 per-component zips + APKs + SHA256SUMS",
-    "base": "Tier B base \u2014 wizard Base/Slim/Managed: flip2burnMouse + modules + Sherpa like full"
+    "image": "Tier A — system tree for base-image builds (system/app + product/overlay + input modules)",
+    "image-post": "Tier B after Tier A flash — GPL sideloads + IME settings + deroot helper; no duplicate modules/APKs",
+    "clean": "Tier B clean — user APKs + settings only; installer self-removes; de-root friendly",
+    "full": "Tier B full / Tier C — everything, root required",
+    "bundle": "Tier D — per-component zips + APKs + SHA256SUMS",
+    "base": "Tier B base — wizard Base/Slim/Managed: flip2burnMouse + modules + Sherpa like full"
   },
   "version": "1.4.0-alpha.42-flip2",
   "versionCode": 20261221
