@@ -31,6 +31,9 @@
  *     D-pad moves the cursor; numpad feeds the virtual gamepad (SPD movement).
  *   - portrait_sdl_pointer_dpad_passthrough_packages: in SDL pointer mode,
  *     D-pad moves cursor; numpad 2/4/6/8 pass arrow keys (Xeonjia ice); OK tap.
+ *   - ime_stt_packages (Forkgram, FluffyChat): not auto-SDL-pointer; default is
+ *     passive D-pad. If portrait mouse is on, D-pad / OK / Back still pass through
+ *     for list focus and composer delete.
  */
 
 // #define DEBUG 1
@@ -861,6 +864,15 @@ static int ime_stt_star_pound_passthrough(int code)
   if (!foreground_in_ime_stt_list())
     return 0;
   return code == STAR_CODE || code == POUND_CODE;
+}
+
+/* Forkgram / FluffyChat: D-pad + OK + Back drive focus while cursor mode is on. */
+static int ime_stt_nav_passthrough(int code)
+{
+  if (!foreground_in_ime_stt_list())
+    return 0;
+  return code == KEY_UP || code == KEY_DOWN || code == KEY_LEFT || code == KEY_RIGHT ||
+         code == KEY_ENTER || code == KEY_BACK;
 }
 
 /* Portrait SDL pointer: smaller steps (SDL_PTR_*), debounced OK only. */
@@ -1921,6 +1933,14 @@ static void fire_repeat(void)
 static int mouse_handle_event(device_t *dev, struct input_event *ev)
 {
   int keycode = ev->code;
+
+  if (ime_stt_nav_passthrough(keycode))
+  {
+    pass_through_uinput(dev, keycode, ev->value);
+    if (ev->value == 0 && app_state.mouse.held_code == keycode)
+      repeat_stop();
+    return MUTE_EVENT;
+  }
 
   if (sdl_ptr_numpad_passthrough_active())
   {
