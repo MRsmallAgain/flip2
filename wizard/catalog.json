@@ -243,11 +243,11 @@
       "file": "flip2-companion-1.4.0-alpha.42-linux-x86_64.AppImage",
       "purpose": "TCL Flip2 Manager desktop app (Linux x86_64 AppImage). Same wizard UI as flip2burn.online \u2014 Start \u00b7 Bundled Apps \u00b7 Device \u00b7 Set up.",
       "url": "https://flip2burn.online/packages/flip2-companion-1.4.0-alpha.42-linux-x86_64.AppImage",
-      "size": 115288422,
-      "sha256": "d758326664dbbdfcd0f3fdadd47bbc5ec5010587afba333b82ac3505580e11f2",
+      "size": 115292516,
+      "sha256": "61ef77a693ad99bbc569b4996d956d76a8dbe2b91c65a5ac12dc571c6dbf585d",
       "license": "MIT (companion); wizard assets see flip2 repo",
       "author": "MRsmallAgain (flip2 project)",
-      "upstream": "gitlab.com/mrsmallagain-group/flip2 release 1.4.0-alpha.42-flip2"
+      "upstream": "gitlab.com/mrsmallagain-group/flip2 master a40ae1f (low-storage UX)"
     },
     {
       "id": "companion-win",

@@ -153,8 +153,8 @@
     {
       "id": "companion-linux",
       "file": "flip2-companion-1.4.0-alpha.42-linux-x86_64.AppImage",
-      "sha256": "d758326664dbbdfcd0f3fdadd47bbc5ec5010587afba333b82ac3505580e11f2",
-      "size": 115288422,
+      "sha256": "61ef77a693ad99bbc569b4996d956d76a8dbe2b91c65a5ac12dc571c6dbf585d",
+      "size": 115292516,
       "url": "https://flip2burn.online/packages/flip2-companion-1.4.0-alpha.42-linux-x86_64.AppImage"
     },
     {
