@@ -2721,17 +2721,41 @@ async function wizardHostRunInstall(payload) {
 }
 
 async function wizardHostCleanup() {
+  return wizardHostFreeStorage({ trimCaches: false });
+}
+
+async function wizardHostFreeStorage(payload) {
+  const trim = payload && payload.trimCaches === true;
   const lines = [];
+  const log = (s) => { lines.push(String(s)); };
   try {
     const serial = await adbSerial();
+    const before = await adbRunShell(
+      ['-s', serial, 'shell', 'su', '0', 'sh', '-c', shellQuote('df -h /data | head -2; du -sh /data/local/flip2/incoming /data/local/tmp/flip2-staging 2>/dev/null || true')],
+      60000);
+    if (before.stdout) before.stdout.split('\n').filter(Boolean).forEach(log);
     await wizardHostSu(serial,
-      'rm -rf ' + shellQuote(DP.incomingDir) + ' && mkdir -p ' + shellQuote(DP.incomingDir),
+      'rm -rf ' + shellQuote(DP.shellStaging) + ' ' + shellQuote(WIZARD_STAGING) +
+        '; rm -f ' + shellQuote(DP.incomingDir) + '/*' +
+        ' ' + shellQuote(DP.stageRoot) + '/*.apk' +
+        ' ' + shellQuote(DP.stageRoot) + '/.sherpa-* 2>/dev/null' +
+        '; mkdir -p ' + shellQuote(DP.incomingDir),
       120000);
-    lines.push('OK: cleaned incoming/');
+    log('OK: wizard staging cleared');
+    if (trim) {
+      await wizardHostSu(serial,
+        'cmd package trim-caches 5000000000 2>/dev/null || pm trim-caches 5000000000 2>/dev/null || true',
+        300000);
+      log('OK: trimmed app caches (up to ~5 GB)');
+    }
+    const after = await adbRunShell(
+      ['-s', serial, 'shell', 'su', '0', 'sh', '-c', shellQuote('df -h /data | head -2')],
+      60000);
+    if (after.stdout) after.stdout.split('\n').filter(Boolean).forEach(log);
     return { ok: true, lines: lines };
   } catch (e) {
-    lines.push('note: cleanup skipped (' + (e.message || e) + ')');
-    return { ok: true, lines: lines, warning: e.message || String(e) };
+    lines.push('note: storage cleanup skipped (' + (e.message || e) + ')');
+    return { ok: false, lines: lines, warning: e.message || String(e) };
   }
 }
 
@@ -3587,6 +3611,7 @@ app.whenReady().then(function () {
   ipcMain.handle('wizard-host-push-one', function (_e, payload) { return wizardHostPushOne(payload); });
   ipcMain.handle('wizard-host-run-install', function (_e, payload) { return wizardHostRunInstall(payload); });
   ipcMain.handle('wizard-host-cleanup', function () { return wizardHostCleanup(); });
+  ipcMain.handle('wizard-host-free-storage', function (_e, payload) { return wizardHostFreeStorage(payload || {}); });
   ipcMain.handle('wizard-host-verify', function (_e, payload) { return wizardHostVerify(payload); });
   ipcMain.handle('wizard-host-write-profile', function (_e, payload) { return wizardHostWriteProfile(payload); });
   ipcMain.handle('wizard-host-read-flipmouse-speeds', function () { return wizardHostReadFlipmouseSpeeds(); });

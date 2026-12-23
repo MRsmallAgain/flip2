@@ -32,6 +32,7 @@ contextBridge.exposeInMainWorld('FLIP2_NATIVE', {
   wizardHostPushOne: function (payload) { return ipcRenderer.invoke('wizard-host-push-one', payload); },
   wizardHostRunInstall: function (payload) { return ipcRenderer.invoke('wizard-host-run-install', payload); },
   wizardHostCleanup: function () { return ipcRenderer.invoke('wizard-host-cleanup'); },
+  wizardHostFreeStorage: function (payload) { return ipcRenderer.invoke('wizard-host-free-storage', payload || {}); },
   wizardHostVerify: function (payload) { return ipcRenderer.invoke('wizard-host-verify', payload); },
   wizardHostWriteProfile: function (payload) { return ipcRenderer.invoke('wizard-host-write-profile', payload); },
   wizardHostReadFlipmouseSpeeds: function () { return ipcRenderer.invoke('wizard-host-read-flipmouse-speeds'); },

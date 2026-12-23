@@ -420,6 +420,20 @@ var PIPE = {
     });
   },
 
+  hostFreeStorage: function (opts, onLog) {
+    opts = opts || {};
+    var N = window.FLIP2_NATIVE;
+    if (!N || !N.wizardHostFreeStorage) {
+      return Promise.reject(new Error('Free space on phone needs the Flip 2 Companion app with USB debugging authorized.'));
+    }
+    return N.wizardHostFreeStorage({ trimCaches: !!opts.trimCaches }).then(function (r) {
+      if (r.lines) r.lines.forEach(onLog);
+      if (r.warning && onLog) onLog('note: ' + r.warning);
+      if (!r.ok) throw new Error(r.warning || 'storage cleanup failed');
+      return r;
+    });
+  },
+
   hostVerify: function (verifySh, onLog) {
     var N = window.FLIP2_NATIVE;
     if (!N || !N.wizardHostVerify) {

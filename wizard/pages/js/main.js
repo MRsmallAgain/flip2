@@ -274,6 +274,12 @@ function isBenignInstallError(msg) {
   return false;
 }
 
+function isLowStorageInstallError(msg) {
+  if (!msg) return false;
+  var m = String(msg);
+  return /not enough space|INSUFFICIENT_STORAGE|not enough internal storage/i.test(m);
+}
+
 function setStripInstall(text, cls) {
   var row = $('strip-install-row');
   if (row) row.classList.remove('hidden');
@@ -358,9 +364,14 @@ function hideInstallErrorPanel() {
     line.classList.add('hidden');
     line.textContent = '';
   }
+  var freeBtn = $('inst-free-space');
+  if (freeBtn) {
+    freeBtn.classList.add('hidden');
+    freeBtn.disabled = false;
+  }
 }
 
-function showInstallErrorPanel(errMsg) {
+function showInstallErrorPanel(errMsg, opts) {
   var head = $('inst-error-head');
   var line = $('inst-fail-line');
   if (!head || !line) return;
@@ -376,6 +387,15 @@ function showInstallErrorPanel(errMsg) {
   head.classList.remove('hidden');
   line.textContent = failLine;
   line.classList.remove('hidden');
+  var freeBtn = $('inst-free-space');
+  if (freeBtn) {
+    var lowStorage = opts && opts.lowStorage;
+    var canFree = lowStorage && window.FLIP2_NATIVE && window.FLIP2_NATIVE.wizardHostFreeStorage;
+    freeBtn.classList.toggle('hidden', !canFree);
+    if (canFree && isLowStorageInstallError(errMsg)) {
+      line.textContent = failLine + ' — free wizard staging on the phone, then Retry.';
+    }
+  }
 }
 
 function parseVerifyScore(logText) {
@@ -568,7 +588,7 @@ function runPushAndInstallCore() {
     setInstallProgressVisible(false);
     setStatus('inst-msg', errMsg, 'bad');
     setStripInstall(errMsg, 'bad');
-    showInstallErrorPanel(errMsg);
+    showInstallErrorPanel(errMsg, { lowStorage: isLowStorageInstallError(errMsg) });
     $('inst-retry').classList.remove('hidden');
     var skip = $('inst-skip-verify');
     var hint = $('inst-wipe-hint');
@@ -1792,16 +1812,34 @@ function initInstall() {
   }
   $('inst-retry').addEventListener('click', function () {
     this.classList.add('hidden');
+    hideInstallErrorPanel();
     setStatus('inst-msg', '', '');
-    $('inst-btn').disabled = false;
-    var next = $('inst-next');
-    next.disabled = true;
-    next.classList.add('hidden');
     var skip = $('inst-skip-verify');
     var hint = $('inst-wipe-hint');
     if (skip) skip.classList.add('hidden');
     if (hint) hint.classList.add('hidden');
+    runPushAndInstall();
   });
+  var instFreeSpace = $('inst-free-space');
+  if (instFreeSpace) {
+    instFreeSpace.addEventListener('click', function () {
+      var btn = this;
+      var log = makeLog('inst-log');
+      log.classList.remove('hidden');
+      btn.disabled = true;
+      setStatus('inst-msg', 'Freeing space on phone…', 'wait');
+      PIPE.hostFreeStorage({ trimCaches: true }, log).then(function (r) {
+        var freed = r && r.lines && r.lines.length ? r.lines.join(' ') : '';
+        setStatus('inst-msg', 'Space freed. Tap Retry to push and install again.', 'ok');
+        if (freed) log('done: ' + freed);
+      }).catch(function (e) {
+        setStatus('inst-msg', e.message || String(e), 'bad');
+        log('error: ' + (e.message || e));
+      }).then(function () {
+        btn.disabled = false;
+      });
+    });
+  }
   $('inst-next').addEventListener('click', function () { showStep('verify'); });
   var skipBtn = $('inst-skip-verify');
   if (skipBtn) {
