@@ -510,6 +510,35 @@ function deviceOnShot() {
   }).then(deviceEnd, deviceEnd);
 }
 
+function deviceOnClearStaging() {
+  var msg = $('device-clear-staging-msg');
+  var logEl = $('device-clear-staging-log');
+  if (typeof PIPE === 'undefined' || !PIPE.freeStorage) {
+    deviceStatus(msg, 'Setup tools are not loaded.', 'bad');
+    return;
+  }
+  var connected =
+    (typeof ADB !== 'undefined' && ADB && ADB.connected) ||
+    (window.FLIP2_NATIVE && window.FLIP2_NATIVE.wizardHostFreeStorage);
+  if (!connected) {
+    deviceStatus(msg, 'Connect the phone first.', 'wait');
+    return;
+  }
+  if (!deviceBegin()) return;
+  deviceStatus(msg, 'Clearing wizard staging…', 'wait');
+  function log(line) {
+    if (!logEl) return;
+    logEl.classList.remove('hidden');
+    logEl.textContent += String(line) + '\n';
+  }
+  if (logEl) logEl.textContent = '';
+  PIPE.freeStorage({ trimCaches: false }, log).then(function () {
+    deviceStatus(msg, 'Wizard staging cleared.', 'ok');
+  }, function (err) {
+    deviceFail(msg, err);
+  }).then(deviceEnd, deviceEnd);
+}
+
 function deviceOnKey(code) {
   var msg = $('device-key-msg');
   if (!DEVICE_KEYS[code]) {
@@ -545,6 +574,8 @@ function initDevice() {
     var btn = $('get-ready-connect');
     if (btn) btn.click();
   });
+  var clearStaging = $('device-clear-staging');
+  if (clearStaging) clearStaging.addEventListener('click', deviceOnClearStaging);
   $('device-install-btn').addEventListener('click', deviceOnInstall);
   $('device-apps-refresh').addEventListener('click', deviceOnRefreshApps);
   $('device-uninstall').addEventListener('click', deviceOnUninstall);

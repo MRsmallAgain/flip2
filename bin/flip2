@@ -300,8 +300,10 @@ case "$cmd" in
         echo "  User flow:  $FLIP2_ROOT/docs/BRIDGES-FLIP2.md"
         echo "  On-device:  $FLIP2_ROOT/docs/BRIDGE-ON-DEVICE-FLIP2.md"
         echo "  Hosting:    $FLIP2_ROOT/docs/BRIDGE-HOSTING.md"
+        echo "  Lightsail:  $FLIP2_ROOT/docs/BRIDGE-LIGHTSAIL.md"
         echo "  VPS kit:    $FLIP2_ROOT/pipeline/bridge-kit/README.md"
         echo "  Public HS:  $FLIP2_ROOT/docs/BRIDGE-FLIP2BURN-ONLINE.md"
+        echo "  Security:   $FLIP2_ROOT/docs/BRIDGE-SECURITY-UPDATES.md"
         echo "  CF deploy:  $FLIP2_ROOT/infra/cloudformation/BRIDGE-README.md"
         ;;
       pack)
@@ -325,13 +327,20 @@ case "$cmd" in
             ;;
         esac
         ;;
+      gvoice-submit)
+        exec "$FLIP2_ROOT/pipeline/bridge-kit/scripts/submit-gvoice-cookies.sh" "$@"
+        ;;
+      gvoice-export)
+        exec python3 "$FLIP2_ROOT/pipeline/bridge-kit/scripts/export-gvoice-cookies.py" "$@"
+        ;;
       help|-h|--help|*)
-        echo "Usage: flip2 bridges {doc|pack|rotate-creds|push-ssm|on-device}"
+        echo "Usage: flip2 bridges {doc|pack|rotate-creds|push-ssm|on-device|gvoice-submit}"
         echo "  doc — runbook paths"
         echo "  pack [OUT_DIR] — tarball Synapse + mautrix kit for VPS"
         echo "  rotate-creds [OUT] — write pipeline/bridge-kit/.env (FLIP2_BRIDGE_ROTATE_FORCE=1 to overwrite)"
         echo "  push-ssm [ENV] — upload .env secrets to SSM /flip2/bridge/*"
         echo "  on-device {status|open-signin} — phone tier-1 helpers"
+        echo "  gvoice-submit FILE — send GV cookie JSON/cURL to bridge (needs FLIP2_MATRIX_PASSWORD)"
         ;;
     esac
     ;;

@@ -6,9 +6,23 @@ services:
     profiles: ["synapse"]
     ports: []
 
+  flip2-register:
+    profiles: ["synapse"]
+    build: ./flip2-register
+    restart: unless-stopped
+    networks:
+      - flip2-bridge
+    environment:
+      SYNAPSE_REGISTRATION_SHARED_SECRET: ${SYNAPSE_REGISTRATION_SHARED_SECRET:-}
+      SYNAPSE_SERVER_NAME: ${SYNAPSE_SERVER_NAME:-bridge.flip2burn.online}
+      SYNAPSE_HOMESERVER_URL: https://${SYNAPSE_SERVER_NAME:-bridge.flip2burn.online}
+      FLIP2_REGISTER_CORS_ORIGINS: ${FLIP2_REGISTER_CORS_ORIGINS:-https://flip2burn.online,https://www.flip2burn.online}
+    depends_on:
+      - synapse
+
   caddy:
     profiles: ["synapse"]
-    image: caddy:2-alpine
+    image: ${CADDY_IMAGE:-caddy:2-alpine}
     restart: unless-stopped
     networks:
       - flip2-bridge

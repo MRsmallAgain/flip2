@@ -636,14 +636,48 @@ function bytesToB64(u8) {
   return btoa(bin);
 }
 
+function apkBytesForCatalogId(catalogId) {
+  var spec = APK_INCOMING[catalogId];
+  if (spec && spec.catalogId) {
+    if (!VERIFIED[spec.catalogId]) {
+      return { error: 'Download or verify ' + spec.catalogId + ' first.' };
+    }
+    return { name: spec.name, bytes: new Uint8Array(VERIFIED[spec.catalogId]) };
+  }
+  if (catalogId === 'fluffychat') {
+    if (!VERIFIED['fluffychat']) return { error: 'Download or verify fluffychat first.' };
+    return { name: 'fluffychat.apk', bytes: new Uint8Array(VERIFIED['fluffychat']) };
+  }
+  return { error: 'no install path for ' + catalogId };
+}
+
+function installFluffychatStandalone() {
+  var got = apkBytesForCatalogId('fluffychat');
+  if (!got || got.error) return Promise.reject(new Error(got && got.error || 'nothing to install'));
+  var bytes = got.bytes instanceof Uint8Array ? got.bytes : new Uint8Array(got.bytes);
+  if (typeof deviceTransport === 'function' && deviceTransport() === 'webusb' && typeof deviceInstallWeb === 'function') {
+    return deviceInstallWeb(bytes).then(function (res) {
+      if (!res || res.code !== 0) throw new Error((res && res.text) || 'install failed');
+      return { ok: true };
+    });
+  }
+  var N = window.FLIP2_NATIVE;
+  if (!N || !N.wizardHostPushOne || !N.wizardHostInstallApk) {
+    return Promise.reject(new Error('Connect phone (WebUSB or Flip 2 Companion with USB debugging).'));
+  }
+  return N.wizardHostPushOne({ name: got.name, dataBase64: bytesToB64(bytes) }).then(function () {
+    return N.wizardHostInstallApk({ name: got.name });
+  }).then(function (r) {
+    if (!r || r.ok === false) throw new Error((r && r.error) || 'install failed');
+    return r;
+  });
+}
+
 function apkBytesFor(row) {
   var spec = APK_INCOMING[row.id];
   if (!spec) return { error: 'no single-install path for ' + row.label };
   if (spec.catalogId) {
-    if (!VERIFIED[spec.catalogId]) {
-      return { error: 'Verify ' + spec.catalogId + ' under Prepare, Files, first.' };
-    }
-    return { name: spec.name, bytes: new Uint8Array(VERIFIED[spec.catalogId]) };
+    return apkBytesForCatalogId(spec.catalogId);
   }
   var instId = VERIFIED['installer-slim'] ? 'installer-slim' : 'installer-full';
   if (!VERIFIED[instId]) {

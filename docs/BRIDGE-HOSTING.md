@@ -31,6 +31,8 @@ Escalation: start tier 1 → on failure, provision tier 2 without changing Matri
 
 **Goal:** Always-on **mautrix** bridges + Matrix homeserver (or bridge-only to Beeper HS if your spike confirms that works).
 
+**Lightsail (simpler billing):** Single VM, no ALB — see [BRIDGE-LIGHTSAIL.md](BRIDGE-LIGHTSAIL.md) (~$24/mo for 4 GB + Let's Encrypt on the instance).
+
 **Prerequisites:**
 
 - Linux VPS (2 GB+ RAM for Synapse + bridges, or bridge-only to external HS)

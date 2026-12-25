@@ -5,7 +5,7 @@
 // Every module below is loaded by index.html before this one:
 //   CATALOG/loadCatalog/sha256Hex, ADBKEY, ADB, PIPE, PROFILES, BOOTROM.
 
-var ORDER = ['start', 'apps', 'device', 'prepare'];
+var ORDER = ['start', 'bridges', 'apps', 'device', 'prepare'];
 var PREPARE = ['download', 'udev', 'usb', 'install', 'verify'];
 var REACHED = { start: true };
 var VERIFIED = {};            // catalog id -> ArrayBuffer of a hash-checked file
@@ -81,6 +81,7 @@ function updatePrepareStrip(name) {
 
 var STEP_COLLAPSE_TITLE = {
   start: 'Start',
+  bridges: 'Bridged chat',
   apps: 'Bundled Apps',
   device: 'Device',
   download: 'Get files',
@@ -92,7 +93,7 @@ var STEP_COLLAPSE_TITLE = {
   factory: 'Return to factory'
 };
 
-var MAIN_TAB_IDS = ['start', 'apps', 'device'];
+var MAIN_TAB_IDS = ['start', 'bridges', 'apps', 'device'];
 
 function stepCollapseIds() {
   return MAIN_TAB_IDS.concat(PREPARE).concat(['root', 'factory']);
@@ -390,12 +391,18 @@ function showInstallErrorPanel(errMsg, opts) {
   var freeBtn = $('inst-free-space');
   if (freeBtn) {
     var lowStorage = opts && opts.lowStorage;
-    var canFree = lowStorage && window.FLIP2_NATIVE && window.FLIP2_NATIVE.wizardHostFreeStorage;
+    var canFree = lowStorage && canFreeStorageOnPhone();
     freeBtn.classList.toggle('hidden', !canFree);
     if (canFree && isLowStorageInstallError(errMsg)) {
       line.textContent = failLine + ' — free wizard staging on the phone, then Retry.';
     }
   }
+}
+
+function canFreeStorageOnPhone() {
+  var N = window.FLIP2_NATIVE;
+  if (N && N.wizardHostFreeStorage) return true;
+  return typeof ADB !== 'undefined' && ADB && ADB.connected;
 }
 
 function parseVerifyScore(logText) {
@@ -1828,7 +1835,7 @@ function initInstall() {
       log.classList.remove('hidden');
       btn.disabled = true;
       setStatus('inst-msg', 'Freeing space on phone…', 'wait');
-      PIPE.hostFreeStorage({ trimCaches: true }, log).then(function (r) {
+      PIPE.freeStorage({ trimCaches: true }, log).then(function (r) {
         var freed = r && r.lines && r.lines.length ? r.lines.join(' ') : '';
         setStatus('inst-msg', 'Space freed. Tap Retry to push and install again.', 'ok');
         if (freed) log('done: ' + freed);

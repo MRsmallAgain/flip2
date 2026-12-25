@@ -13,10 +13,11 @@ admin = os.environ.get("MAUTRIX_ADMIN_MXID", f"@flip2admin:{domain}")
 t = re.sub(r"^    address:.*", f"    address: {addr}", t, count=1, flags=re.M)
 t = re.sub(r"^    domain:.*", f"    domain: {domain}", t, count=1, flags=re.M)
 
+# relay = receive only; user = can send bridge commands (login qr, link, etc.)
 perm_block = (
     "    permissions:\n"
     f'        "{admin}": admin\n'
-    '        "*": relay\n'
+    '        "*": user\n'
 )
 t = re.sub(
     r"^    permissions:\n(?:        .+\n)+",

@@ -7,9 +7,42 @@
 		Strict-Transport-Security "max-age=31536000; includeSubDomains"
 		-X-Powered-By
 	}
-	reverse_proxy synapse:8008 {
-		header_up X-Forwarded-Proto {header.X-Forwarded-Proto}
-		header_up X-Forwarded-For {header.X-Forwarded-For}
-		header_up Host {host}
+
+	handle /_flip2/* {
+		uri strip_prefix /_flip2
+		reverse_proxy flip2-register:8091
+	}
+
+	@matrixclient path /_matrix/client/*
+	@matrixclient_preflight {
+		path /_matrix/client/*
+		method OPTIONS
+	}
+	handle @matrixclient_preflight {
+		header Access-Control-Allow-Origin "https://flip2burn.online"
+		header Access-Control-Allow-Methods "GET, POST, PUT, OPTIONS"
+		header Access-Control-Allow-Headers "Content-Type, Authorization"
+		header Access-Control-Max-Age "86400"
+		header Vary "Origin"
+		respond 204
+	}
+	handle @matrixclient {
+		header Access-Control-Allow-Origin "https://flip2burn.online"
+		header Access-Control-Allow-Methods "GET, POST, PUT, OPTIONS"
+		header Access-Control-Allow-Headers "Content-Type, Authorization"
+		header Vary "Origin"
+		reverse_proxy synapse:8008 {
+			header_up X-Forwarded-Proto {header.X-Forwarded-Proto}
+			header_up X-Forwarded-For {header.X-Forwarded-For}
+			header_up Host {host}
+		}
+	}
+
+	handle {
+		reverse_proxy synapse:8008 {
+			header_up X-Forwarded-Proto {header.X-Forwarded-Proto}
+			header_up X-Forwarded-For {header.X-Forwarded-For}
+			header_up Host {host}
+		}
 	}
 }

@@ -5,7 +5,7 @@
 services:
   mautrix-whatsapp:
     profiles: ["bridges"]
-    image: dock.mau.dev/mautrix/whatsapp:latest
+    image: ${MAUTRIX_WHATSAPP_IMAGE:-dock.mau.dev/mautrix/whatsapp:latest}
     restart: unless-stopped
     networks:
       - flip2-bridge
@@ -19,7 +19,7 @@ services:
 
   mautrix-signal:
     profiles: ["bridges"]
-    image: dock.mau.dev/mautrix/signal:latest
+    image: ${MAUTRIX_SIGNAL_IMAGE:-dock.mau.dev/mautrix/signal:latest}
     restart: unless-stopped
     networks:
       - flip2-bridge
@@ -33,7 +33,7 @@ services:
 
   mautrix-gvoice:
     profiles: ["bridges"]
-    image: dock.mau.dev/mautrix/gvoice:latest
+    image: ${MAUTRIX_GVOICE_IMAGE:-dock.mau.dev/mautrix/gvoice:latest}
     restart: unless-stopped
     networks:
       - flip2-bridge

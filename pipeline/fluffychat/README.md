@@ -6,6 +6,8 @@
 
 **Phase 0 / Phase 1 landing:** catalog pin, download/install with SHA-256 verify, and CLI mirror Forkgram. **Hardware BACK-delete and D-pad list focus patches are not shipped yet** — Flutter builds need a device spike before `*-back.patch` / `*-dpad.patch` exist. Until then, use **Flip2 Focus Bridge** (planned `pipeline/focus-bridge/`) where list focus is broken.
 
+**Input (no cursor):** `manifest.json` sets **`image_policy.native_keypad_bypass`** so flip2burnMouse does **not** inject a portrait cursor in FluffyChat — D-pad and OK go to the app when it has focus. Re-run installer emit / Apply managed gamepad.conf or add `chat.fluffy.fluffychat` to `native_keypad_bypass_packages` on an existing phone. Compose still uses Null Keyboard (* dictation, BACK per app); room list navigation without patches is still Flutter-dependent.
+
 ## Device constraints
 
 - Android 11 (API 30), **armeabi-v7a** only

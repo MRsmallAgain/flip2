@@ -1,0 +1,44 @@
+# Lightsail / single-VM deploy: Caddy terminates TLS on :80 and :443 (no ALB).
+# Use: docker compose -f compose.synapse.yml -f compose.vps.yml -f compose.lightsail.yml
+# Requires: SYNAPSE_SERVER_NAME in .env, DNS A → static IP, firewall 80+443.
+
+services:
+  synapse:
+    profiles: ["synapse"]
+    ports: []
+
+  flip2-register:
+    profiles: ["synapse"]
+    build: ./flip2-register
+    restart: unless-stopped
+    networks:
+      - flip2-bridge
+    environment:
+      SYNAPSE_REGISTRATION_SHARED_SECRET: ${SYNAPSE_REGISTRATION_SHARED_SECRET:-}
+      SYNAPSE_SERVER_NAME: ${SYNAPSE_SERVER_NAME:-bridge.flip2burn.online}
+      SYNAPSE_HOMESERVER_URL: https://${SYNAPSE_SERVER_NAME:-bridge.flip2burn.online}
+      FLIP2_REGISTER_CORS_ORIGINS: ${FLIP2_REGISTER_CORS_ORIGINS:-https://flip2burn.online,https://www.flip2burn.online}
+    depends_on:
+      - synapse
+
+  caddy:
+    profiles: ["synapse"]
+    image: ${CADDY_IMAGE:-caddy:2-alpine}
+    restart: unless-stopped
+    networks:
+      - flip2-bridge
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      BRIDGE_PUBLIC_HOST: ${SYNAPSE_SERVER_NAME:-bridge.flip2burn.online}
+    volumes:
+      - ./caddy/Caddyfile.lightsail:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      - synapse
+
+volumes:
+  caddy-data:
+  caddy-config:

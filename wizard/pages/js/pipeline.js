@@ -345,15 +345,78 @@ var PIPE = {
       });
   },
 
+  // Root su cleanup matching Companion wizardHostFreeStorage (minus trim).
+  _stagingCleanupSuCmd: function () {
+    return (
+      'rm -rf ' + DP.shellStaging + ' ' + DP.sdcardStaging +
+      '; rm -f ' + DP.incomingDir + '/*' +
+      ' ' + DP.stageRoot + '/*.apk' +
+      ' ' + DP.stageRoot + '/.sherpa-* 2>/dev/null' +
+      '; rm -f /sdcard/Download/flip2-matrix-*.txt /sdcard/Download/flip2-matrix-login*.json' +
+      ' /sdcard/Download/fluffychat-*.json 2>/dev/null' +
+      '; mkdir -p ' + DP.incomingDir
+    );
+  },
+
   // Clean incoming/ once install has fully succeeded (install.sh keeps it
   // for Retry until this runs). Root: the shell user cannot unlink under the
   // stage root (SELinux), and the staging area goes too.
   cleanup: function (onLog) {
     if (!DP) return Promise.resolve();
-    return PIPE.shellChecked(
-      "su 0 sh -c 'rm -rf " + DP.shellStaging + ' ' + DP.incomingDir + "/*'",
-      'CLEAN', onLog
-    ).then(function () { onLog('OK: cleaned incoming/ and staging'); });
+    var inner = PIPE._stagingCleanupSuCmd();
+    return PIPE.shellChecked("su 0 sh -c '" + inner + "'", 'CLEAN', onLog)
+      .then(function () { onLog('OK: wizard staging cleared'); });
+  },
+
+  // WebUSB path when host adb is unavailable (phone connected in browser only).
+  webFreeStorage: function (opts, onLog) {
+    opts = opts || {};
+    if (!DP) {
+      return Promise.reject(new Error('DEVICE_PATHS missing'));
+    }
+    if (typeof ADB === 'undefined' || !ADB || !ADB.connected) {
+      return Promise.reject(new Error('Connect the phone in this browser tab first (Connect phone).'));
+    }
+    onLog = onLog || function () {};
+    var seq = PIPE.shellChecked(
+      "su 0 sh -c 'df -h /data | head -2; du -sh " + DP.incomingDir + ' ' + DP.shellStaging + " 2>/dev/null || true'",
+      'DF', onLog
+    );
+    seq = seq.then(function () {
+      var inner = PIPE._stagingCleanupSuCmd();
+      return PIPE.shellChecked("su 0 sh -c '" + inner + "'", 'CLEAN', onLog);
+    }).then(function () {
+      onLog('OK: wizard staging cleared');
+      if (opts.trimCaches) {
+        return PIPE.shellChecked(
+          "su 0 sh -c 'cmd package trim-caches 5000000000 2>/dev/null || pm trim-caches 5000000000 2>/dev/null || true'",
+          'TRIM', onLog
+        ).then(function () { onLog('OK: trimmed app caches (up to ~5 GB)'); });
+      }
+    });
+    return seq.then(function () {
+      return PIPE.shellChecked(
+        "su 0 sh -c 'df -h /data | head -2'",
+        'DF2', onLog
+      ).then(function () { return { ok: true }; });
+    });
+  },
+
+  freeStorage: function (opts, onLog) {
+    opts = opts || {};
+    var N = window.FLIP2_NATIVE;
+    if (N && N.wizardHostFreeStorage) {
+      return PIPE.hostFreeStorage(opts, onLog).catch(function (e) {
+        var m = String(e && e.message ? e.message : e);
+        if (/no devices|device offline|unauthorized|adb/i.test(m) &&
+            typeof ADB !== 'undefined' && ADB && ADB.connected) {
+          if (onLog) onLog('note: host adb unavailable — using WebUSB');
+          return PIPE.webFreeStorage(opts, onLog);
+        }
+        throw e;
+      });
+    }
+    return PIPE.webFreeStorage(opts, onLog);
   },
 
   // Companion: host adb push (avoids WebUSB sync: timeout on Linux).

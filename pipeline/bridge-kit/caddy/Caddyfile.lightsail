@@ -1,0 +1,50 @@
+# Direct HTTPS on the VM (Lightsail / homelab) — Let's Encrypt via ports 80+443.
+# Set BRIDGE_PUBLIC_HOST (same as SYNAPSE_SERVER_NAME, e.g. bridge.flip2burn.online).
+
+{$BRIDGE_PUBLIC_HOST} {
+	encode gzip zstd
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		-X-Powered-By
+	}
+
+	# Browser onboarding: registration broker (secret stays on server).
+	handle /_flip2/* {
+		uri strip_prefix /_flip2
+		reverse_proxy flip2-register:8091
+	}
+
+		# Matrix client API — allow wizard origins for password login + Hydrate in Chrome.
+		@matrixclient path /_matrix/client/*
+		@matrixclient_preflight {
+			path /_matrix/client/*
+			method OPTIONS
+		}
+		handle @matrixclient_preflight {
+			header Access-Control-Allow-Origin "https://flip2burn.online"
+			header Access-Control-Allow-Methods "GET, POST, PUT, OPTIONS"
+			header Access-Control-Allow-Headers "Content-Type, Authorization"
+			header Access-Control-Max-Age "86400"
+			header Vary "Origin"
+			respond 204
+		}
+		handle @matrixclient {
+			header Access-Control-Allow-Origin "https://flip2burn.online"
+			header Access-Control-Allow-Methods "GET, POST, PUT, OPTIONS"
+			header Access-Control-Allow-Headers "Content-Type, Authorization"
+			header Vary "Origin"
+			reverse_proxy synapse:8008 {
+				header_up X-Forwarded-Proto https
+				header_up X-Forwarded-For {remote_host}
+				header_up Host {host}
+			}
+		}
+
+	handle {
+		reverse_proxy synapse:8008 {
+			header_up X-Forwarded-Proto https
+			header_up X-Forwarded-For {remote_host}
+			header_up Host {host}
+		}
+	}
+}

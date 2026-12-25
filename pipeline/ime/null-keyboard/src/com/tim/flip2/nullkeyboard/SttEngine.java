@@ -32,6 +32,9 @@ interface SttEngine {
 
     boolean isListening();
 
+    /** True while # lang cycle tears down and reloads models — blocks overlapping PTT. */
+    default boolean isLangSwitching() { return false; }
+
     boolean startListening();
 
     void stopListening(boolean deliverFinal);

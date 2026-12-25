@@ -1182,6 +1182,129 @@ table.safety-paths td:first-child {
   margin-bottom: 8px;
 }
 
+.bridges-lead {
+  margin: 8px 0 12px;
+  line-height: 1.45;
+}
+
+.bridges-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  margin-top: 12px;
+}
+
+.bridges-step {
+  padding: 14px 0 16px;
+  border-bottom: 1px solid var(--border, #ddd);
+}
+
+.bridges-step:last-of-type {
+  border-bottom: none;
+}
+
+.bridges-step-title {
+  margin: 0 0 8px;
+  font-size: 1.05rem;
+  font-weight: 600;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.bridges-step-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+  border-radius: 50%;
+  background: var(--accent, #2563eb);
+  color: #fff;
+}
+
+.bridges-step-badge {
+  font-size: 0.72rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--ink-muted);
+}
+
+.bridges-step-lead {
+  margin: 0 0 10px;
+}
+
+.bridges-hs-inline {
+  font-size: 0.88em;
+  word-break: break-all;
+}
+
+.bridges-primary-actions {
+  margin: 10px 0;
+}
+
+.bridges-primary-btn {
+  font-weight: 600;
+}
+
+.bridges-step-after {
+  margin: 8px 0 10px;
+}
+
+.bridges-creds-label {
+  margin: 0 0 4px;
+}
+
+.bridges-creds-mxid-line {
+  margin: 0 0 8px;
+  word-break: break-all;
+}
+
+.bridges-more {
+  margin-top: 14px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--border, #ddd);
+}
+
+.bridges-more-inner {
+  margin-top: 10px;
+}
+
+.bridges-creds-manual {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 0;
+}
+
+.bridges-backup-row {
+  margin-top: 8px;
+}
+
+.bridges-status {
+  display: block;
+  margin-top: 12px;
+}
+
+.bridges-wa-details {
+  margin-top: 12px;
+}
+
+.bridges-bot-head {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 4px;
+}
+
+.bridges-bot-cmd code {
+  font-weight: 600;
+}
+
 .bridges-bot-list {
   margin: 10px 0;
   display: flex;
@@ -1244,6 +1367,101 @@ table.safety-paths td:first-child {
   border: 1px solid var(--border, #ddd);
   border-radius: 8px;
   background: #fff;
+}
+
+.bridges-desktop-pair-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+  margin: 14px 0;
+}
+
+@media (min-width: 720px) {
+  .bridges-desktop-pair-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.bridges-desktop-pair-card {
+  padding: 12px;
+  border: 1px solid var(--border, #ddd);
+  border-radius: 8px;
+  background: var(--surface-muted, #f9f9f9);
+}
+
+.bridges-pair-card-title {
+  margin: 0 0 8px;
+  font-size: 1rem;
+}
+
+.bridges-pair-result {
+  margin-top: 12px;
+  text-align: left;
+}
+
+.bridges-pair-link {
+  display: block;
+  word-break: break-all;
+  margin-bottom: 8px;
+}
+
+.bridges-pair-body {
+  white-space: pre-wrap;
+  max-height: 12rem;
+  overflow: auto;
+  font-size: 0.85rem;
+  margin: 8px 0;
+}
+
+.bridges-pair-img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 8px auto;
+  border: 1px solid var(--border, #ddd);
+  border-radius: 8px;
+  background: #fff;
+}
+
+.bridges-pair-fallback {
+  margin-top: 16px;
+}
+
+.bridges-gvoice-flow {
+  margin-top: 12px;
+}
+
+.bridges-gvoice-steps {
+  margin: 0 0 12px 1.2rem;
+  padding: 0;
+}
+
+.bridges-gvoice-cookies {
+  font-family: ui-monospace, monospace;
+  font-size: 0.8rem;
+  min-height: 6rem;
+}
+
+.bridges-desktop-pair-grid--wa-only {
+  max-width: 22rem;
+}
+
+.bridges-how-to-use {
+  margin-top: 1.25rem;
+  padding: 12px 14px;
+  border: 1px solid var(--border, #ddd);
+  border-radius: 8px;
+  background: var(--surface-muted, #f9f9f9);
+}
+
+.bridges-how-to-use-title {
+  margin: 0 0 10px;
+  font-size: 1rem;
+}
+
+.bridges-how-to-use-steps {
+  margin: 0 0 10px 1.2rem;
+  padding: 0;
 }
 
 .dl-files-panel summary.dl-files-summary {

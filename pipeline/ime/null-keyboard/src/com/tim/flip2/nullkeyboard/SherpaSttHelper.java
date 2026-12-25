@@ -87,6 +87,8 @@ final class SherpaSttHelper implements SttEngine {
     private final ExecutorService mBg = Executors.newSingleThreadExecutor();
     /** Offline commit decode — separate from mBg so the next * PTT is not stuck behind NeMo decode. */
     private final ExecutorService mCommitBg = Executors.newSingleThreadExecutor();
+    /** Model load only — PTT and # lang cycle must not queue behind each other on one thread. */
+    private final ExecutorService mLoadBg = Executors.newSingleThreadExecutor();
     private final SttEngine.Listener mListener;
     private OnlineRecognizer mRecognizer;
     private String mLoadedLang;
@@ -274,9 +276,17 @@ final class SherpaSttHelper implements SttEngine {
         return mListening || mStarting;
     }
 
+    @Override public boolean isLangSwitching() {
+        return mSwitchingLang;
+    }
+
     @Override
     public boolean startListening() {
         synchronized (mPttLock) {
+            if (mSwitchingLang) {
+                Log.i(TAG, "ptt start ignored lang switch in progress");
+                return false;
+            }
             if (mListening || mStarting) {
                 Log.i(TAG, "ptt start ignored already active listening=" + mListening + " starting=" + mStarting);
                 return true;
@@ -295,16 +305,21 @@ final class SherpaSttHelper implements SttEngine {
             clearStreamingUtterancePcm();
             synchronized (mStreamSegments) { mStreamSegments.setLength(0); }
             mAbortStartup = false;
-            /* EN and UK both use offline NeMo (batch decode on * release). */
-            mOfflineMode = LANG_EN.equals(lang) || LANG_UK.equals(lang);
+            final boolean useStreaming = prefersStreamingEn(lang);
+            mOfflineMode = !useStreaming;
             mPttSession++;
             mLoggedFirstPartial = false;
             mListeningSinceUptimeMs = 0;
-            boolean offlineWarm;
+            boolean modelWarm;
             synchronized (this) {
-                offlineWarm = mOffline != null && lang.equals(mLoadedOfflineLang);
+                if (useStreaming) {
+                    modelWarm = mRecognizer != null && lang.equals(mLoadedLang);
+                } else {
+                    modelWarm = mOffline != null && lang.equals(mLoadedOfflineLang);
+                }
             }
-            Log.i(TAG, "ptt start session=" + mPttSession + " lang=" + lang + " offline_warm=" + offlineWarm);
+            Log.i(TAG, "ptt start session=" + mPttSession + " lang=" + lang
+                    + " streaming=" + useStreaming + " warm=" + modelWarm);
             mStarting = true;
             mListener.onPreparing();
             if (!startMicPreroll()) {
@@ -313,15 +328,20 @@ final class SherpaSttHelper implements SttEngine {
             }
             final int captureSession = mPttSession;
             final String loadLang = lang;
+            final boolean loadStreaming = useStreaming;
             mPendingBeginCapture = null;
-            if (offlineWarm) {
+            if (modelWarm) {
                 beginCapture(captureSession);
             } else {
                 final Runnable onMain = () -> beginCapture(captureSession);
                 mPendingBeginCapture = onMain;
-                mBg.execute(() -> {
+                mLoadBg.execute(() -> {
                     try {
-                        ensureOfflineLocked(loadLang);
+                        if (loadStreaming) {
+                            ensureRecognizerLocked(loadLang);
+                        } else {
+                            ensureOfflineLocked(loadLang);
+                        }
                         mMain.post(onMain);
                     } catch (Throwable t) {
                         String err = t.getMessage();
@@ -480,16 +500,16 @@ final class SherpaSttHelper implements SttEngine {
             mStarting = false;
             mListening = true;
             mListeningSinceUptimeMs = android.os.SystemClock.uptimeMillis();
-            boolean warm;
-            synchronized (this) {
-                warm = mOffline != null && getLang(mApp).equals(mLoadedOfflineLang);
-            }
-            Log.i(TAG, "listening session=" + mPttSession + " offline_warm=" + warm
+            Log.i(TAG, "listening session=" + mPttSession + " offline=" + mOfflineMode
                     + " preroll_s=" + (prerollSamples / (float) SAMPLE_RATE));
             mListener.onListening();
             armListenTimeouts();
             final List<float[]> pr = preroll;
-            mCaptureThread = new Thread(() -> captureOffline(pr), "flip2-sherpa");
+            if (mOfflineMode) {
+                mCaptureThread = new Thread(() -> captureOffline(pr), "flip2-sherpa");
+            } else {
+                mCaptureThread = new Thread(() -> captureStreaming(pr), "flip2-sherpa");
+            }
             mCaptureThread.start();
         } catch (Throwable t) {
             mStarting = false;
@@ -781,6 +801,31 @@ final class SherpaSttHelper implements SttEngine {
                     });
                 }
             });
+        } else if (!offline && deliverFinal && (wasListening || onlyStarting)) {
+            final int commitSession = session;
+            final String flush = mStreamFinal;
+            final String merged = mergedStreamFinal();
+            final List<float[]> utterance = drainStreamingUtterancePcm();
+            mCommitInProgress = true;
+            mMain.post(mListener::onProcessing);
+            mCommitBg.execute(() -> {
+                String text = merged;
+                if (text == null || text.trim().isEmpty()) {
+                    text = decodeStreamingUtterance(utterance, commitSession);
+                }
+                if (text == null || text.trim().isEmpty()) {
+                    text = flush;
+                }
+                final String finalText = text != null ? text.trim() : "";
+                mMain.post(() -> {
+                    mCommitInProgress = false;
+                    Log.i(TAG, "onFinal session=" + commitSession + " source=STREAMING"
+                            + " [" + finalText + "]");
+                    if (finalText.length() > 0) mListener.onFinal(finalText);
+                    scheduleRecognizerWarmupAfterUtterance();
+                    mListener.onIdle();
+                });
+            });
         } else {
             clearOfflinePcm();
             clearStreamingUtterancePcm();
@@ -946,10 +991,10 @@ final class SherpaSttHelper implements SttEngine {
         final String lang = getLang(mApp);
         Log.i(TAG, "switchLang start -> " + lang);
         stopListening(false);
-        mBg.execute(() -> {
+        mLoadBg.execute(() -> {
             try {
                 releaseRecognizersLocked();
-                ensureOfflineLocked(lang);
+                warmModelsForLangLocked(lang);
             } catch (Throwable t) {
                 Log.e(TAG, "switchLang load " + lang, t);
                 final String err = t.getMessage() != null ? t.getMessage() : t.getClass().getSimpleName();
@@ -964,6 +1009,7 @@ final class SherpaSttHelper implements SttEngine {
                 mSwitchingLang = false;
                 if (!startListening()) {
                     Log.w(TAG, "switchLang restart failed");
+                    mListener.onIdle();
                 }
             });
         });
@@ -972,16 +1018,36 @@ final class SherpaSttHelper implements SttEngine {
     @Override
     public void release() {
         stopListening(false);
-        mBg.execute(this::releaseRecognizersLocked);
+        mLoadBg.execute(this::releaseRecognizersLocked);
         mBg.shutdown();
+        mLoadBg.shutdown();
         mCommitBg.shutdown();
     }
 
     private void invalidateRecognizer() {
-        mBg.execute(() -> {
+        mLoadBg.execute(() -> {
             releaseRecognizersLocked();
             preloadAsync(getLang(mApp));
         });
+    }
+
+    private static boolean hasStreamingEnModel(Context ctx) {
+        File dir = findModelDir(ctx, LANG_EN);
+        if (dir == null) return false;
+        return new File(dir, "encoder-epoch-99-avg-1.onnx").isFile()
+                || new File(dir, "encoder-epoch-99-avg-1.int8.onnx").isFile();
+    }
+
+    private boolean prefersStreamingEn(String lang) {
+        return LANG_EN.equals(lang) && hasStreamingEnModel(mApp);
+    }
+
+    private void warmModelsForLangLocked(String lang) throws Exception {
+        if (prefersStreamingEn(lang)) {
+            ensureRecognizerLocked(lang);
+        } else {
+            ensureOfflineLocked(lang);
+        }
     }
 
     private synchronized void releaseRecognizersLocked() {
@@ -1004,17 +1070,21 @@ final class SherpaSttHelper implements SttEngine {
     }
 
     @Override
-    /** Warm NeMo in background so first * in chat is not a 10–15s cold start. */
+    /** Warm models in background so first * in chat is not a multi-second cold start. */
     public void warmOfflineInBackground(String lang) {
         if (!sLibOk || !modelAvailable(mApp, lang)) return;
         synchronized (this) {
-            if (mOffline != null && lang.equals(mLoadedOfflineLang)) return;
+            if (prefersStreamingEn(lang)) {
+                if (mRecognizer != null && lang.equals(mLoadedLang)) return;
+            } else if (mOffline != null && lang.equals(mLoadedOfflineLang)) {
+                return;
+            }
         }
-        mBg.execute(() -> {
+        mLoadBg.execute(() -> {
             try {
-                ensureOfflineLocked(lang);
+                warmModelsForLangLocked(lang);
             } catch (Throwable t) {
-                Log.w(TAG, "offline preload " + lang, t);
+                Log.w(TAG, "model preload " + lang, t);
             }
         });
     }
@@ -1128,6 +1198,8 @@ final class SherpaSttHelper implements SttEngine {
     private static boolean isSherpaModelDir(File dir, String lang) {
         if (dir == null || !dir.isDirectory() || !new File(dir, "tokens.txt").isFile()) return false;
         if (LANG_UK.equals(lang) && new File(dir, "encoder_model.ort").isFile()) return true;
-        return new File(dir, "encoder.int8.onnx").isFile();
+        if (new File(dir, "encoder.int8.onnx").isFile()) return true;
+        return new File(dir, "encoder-epoch-99-avg-1.onnx").isFile()
+                || new File(dir, "encoder-epoch-99-avg-1.int8.onnx").isFile();
     }
 }

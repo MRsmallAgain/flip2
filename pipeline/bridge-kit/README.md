@@ -14,9 +14,50 @@ Docker Compose **fragments** for Matrix bridges (WhatsApp, Signal, Google Voice)
 |------|---------|
 | `compose.vps.yml` | Bridge services (profile `bridges`) |
 | `compose.synapse.yml` | Optional minimal Synapse + Postgres (profile `synapse`) |
+| `compose.lightsail.yml` | Caddy **:80/:443** on single VM (no ALB) — use with `caddy/Caddyfile.lightsail` |
+| `compose.prod.yml` | EC2 behind **ALB** only — Caddy :8080 |
 | `.env.example` | Placeholder variables — copy to `.env` on host |
+| `images.env.example` | Pin image tags — copy to `images.env` on host; source before compose |
+| `bootstrap-lightsail.sh` | First boot on Lightsail / single-VM (dnf or apt) |
+| `bootstrap-ec2.sh` | First boot on EC2 after CloudFormation |
+| `flip2-register/` | Browser-safe registration broker (shared secret server-side only) |
 
-## Usage (tier 2)
+## Browser registration broker (`flip2-register`)
+
+Chrome onboarding on [flip2burn.online](https://flip2burn.online) must **not** ship `SYNAPSE_REGISTRATION_SHARED_SECRET` to the browser. The wizard calls:
+
+- `GET https://<bridge-host>/_flip2/health`
+- `POST https://<bridge-host>/_flip2/v1/register` with `{ "username", "password?" }`
+
+Caddy (`Caddyfile.lightsail`) strips the `/_flip2` prefix and proxies to `flip2-register:8091`. The broker calls Synapse admin register on the **Docker network** (`http://synapse:8008`) and returns the public homeserver URL to the client.
+
+Required on the host (in `.env`, same value as in Synapse `homeserver.yaml`):
+
+- `SYNAPSE_REGISTRATION_SHARED_SECRET`
+- `SYNAPSE_SERVER_NAME` / `SYNAPSE_HOMESERVER_URL` (public URL in API responses)
+
+`compose.lightsail.yml` adds the `flip2-register` service when using profile `synapse`. Matrix `/_matrix/client/*` needs CORS from `https://flip2burn.online` for password login and FluffyChat Hydrate in the wizard (handled in the Lightsail Caddyfile).
+
+Smoke after deploy:
+
+```sh
+curl -sS "https://bridge.flip2burn.online/_flip2/health"
+curl -sS -X POST "https://bridge.flip2burn.online/_flip2/v1/register" \
+  -H 'Content-Type: application/json' \
+  -d '{"username":"smoketest","password":"change-me-please"}'
+```
+
+## Lightsail (tier 2, recommended cost)
+
+See `docs/BRIDGE-LIGHTSAIL.md`. After extract + `.env`:
+
+```sh
+sudo bash bootstrap-lightsail.sh
+```
+
+Compose: `compose.synapse.yml` + `compose.vps.yml` + `compose.lightsail.yml`.
+
+## Usage (tier 2, generic)
 
 ```sh
 cp .env.example .env

@@ -5,7 +5,7 @@
 services:
   postgres:
     profiles: ["synapse"]
-    image: postgres:16-alpine
+    image: ${POSTGRES_IMAGE:-postgres:16-alpine}
     restart: unless-stopped
     networks:
       - flip2-bridge
@@ -24,7 +24,7 @@ services:
 
   synapse:
     profiles: ["synapse"]
-    image: matrixdotorg/synapse:latest
+    image: ${SYNAPSE_IMAGE:-matrixdotorg/synapse:latest}
     restart: unless-stopped
     networks:
       - flip2-bridge

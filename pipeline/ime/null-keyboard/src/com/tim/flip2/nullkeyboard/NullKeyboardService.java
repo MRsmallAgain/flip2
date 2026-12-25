@@ -1439,8 +1439,12 @@ public class NullKeyboardService extends InputMethodService {
         }
 
         // #
-        if (mStt != null && mStt.isListening()) {
+        if (mStt != null && (mStt.isListening() || mStt.isLangSwitching())) {
             if (action == KeyEvent.ACTION_DOWN && event.getRepeatCount() == 0) {
+                if (mStt.isLangSwitching()) {
+                    toast("STT: switching language…");
+                    return true;
+                }
                 String next = SherpaSttHelper.cycleLang(this);
                 toast("STT lang: " + next.toUpperCase());
                 mSttLangSwitchActive = true;

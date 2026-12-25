@@ -21,7 +21,21 @@ The Flip is a **secondary device**. The **master smartphone** (future app) or **
 2. **Bundle v2:** `flip2://matrix-login` or `onboarding.json` with `hs`, `user`, short-lived token — pushed via ADB from master or desktop Companion.
 3. **MSC3880 QR (future):** Optional; master phone scanner preferred over Flip camera.
 
-**Today:** Wizard **Unified messaging** panel — `Create Matrix account` on desktop; **Paste homeserver / user / password on phone** via ADB clipboard; **Open sign-in + paste homeserver** opens FluffyChat and preloads the HS URL on the device clipboard. Focus each FluffyChat field, then use the matching Paste on phone button.
+**Today:** Wizard **Bridged chat** tab (top-level on [flip2burn.online](https://flip2burn.online)) — same flows as below.
+
+### Chrome (no Companion required for account + Hydrate build)
+
+1. **Create chat account** — wizard `POST`s to `https://bridge.flip2burn.online/_flip2/v1/register` (broker holds shared secret; never sent to browser).
+2. **Load from this browser** — `localStorage` key `flip2-bridge-matrix-creds` after successful register.
+3. Password login + FluffyChat Hydrate JSON — direct `/_matrix/client/v3/login` from the wizard origin (CORS on bridge host).
+4. **WebUSB** (Get ready): install FluffyChat, push Hydrate file to Download, optional login hint `.txt`.
+5. **Export / import login backup** — download or pick `.json` (`flip2.matrix-login-backup` v1) without Companion.
+
+Registration key UI is hidden in Chrome; Companion still supports manual shared secret for self-hosted kits.
+
+### Companion extras
+
+**Create Matrix account** with local shared secret from bridge kit; **Paste homeserver / user / password on phone** via ADB clipboard; **Open sign-in + paste homeserver** opens FluffyChat and preloads the HS URL on the device clipboard. Focus each FluffyChat field, then use the matching Paste on phone button.
 
 **FluffyChat Hydrate** (`client.importDump` JSON — not Flip2 login `.json`):
 

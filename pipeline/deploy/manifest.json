@@ -199,9 +199,10 @@
       "incoming": "fluffychat.apk",
       "label": "FluffyChat",
       "image_policy": {
-        "ime_stt": true
+        "ime_stt": true,
+        "native_keypad_bypass": true
       },
-      "notes": "Opt-in on Base/Slim (componentDefaults off). Messaging preset turns Apply on. F-Droid v3580; bridge.flip2burn.online tier 2.",
+      "notes": "Opt-in on Base/Slim (componentDefaults off). Messaging preset turns Apply on. F-Droid v3580; bridge.flip2burn.online tier 2. D-pad to app first (no portrait cursor) until Flutter patches ship.",
       "external": {
         "note": "AGPL; wizard/catalog.json id fluffychat"
       }

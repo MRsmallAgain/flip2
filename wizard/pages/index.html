@@ -29,6 +29,7 @@
 <div id="page-chrome">
 	  <nav id="steps">
 	    <span data-step="start">Start</span>
+	    <span data-step="bridges">Bridged chat</span>
 	    <span data-step="apps">Bundled Apps</span>
 	    <span data-step="device">Device</span>
 	    <span data-step="prepare">Set up</span>
@@ -117,18 +118,161 @@
     </label>
   </div>
   <button type="button" class="big-btn" id="start-setup-btn" data-goto-step="prepare">Start setup</button>
-  <button type="button" class="big-btn secondary" data-goto-step="apps">Phone already done?</button>
+  <button type="button" class="big-btn secondary" data-goto-step="bridges">Bridged chat (WA / Signal / GV)</button>
+  <button type="button" class="big-btn secondary ghost" data-goto-step="apps">Phone already done?</button>
 
   <details class="apps-panel tier-jumps-compact">
     <summary>Other steps (Set up, Device, root, factory)</summary>
     <p class="tier-jumps action-row action-row--compact">
       <button type="button" class="tier-jump ghost small" data-goto-step="prepare">Set up</button>
+      <button type="button" class="tier-jump ghost small" data-goto-step="bridges">Bridged chat</button>
       <button type="button" class="tier-jump ghost small" data-goto-step="apps">Bundled Apps</button>
       <button type="button" class="tier-jump ghost small" data-goto-step="device">Device</button>
       <button type="button" class="tier-jump ghost small" data-goto-step="root">Erase and root</button>
       <button type="button" class="tier-jump ghost small" data-goto-step="factory">Return to factory</button>
     </p>
-  </details>
+	  </details>
+</section>
+
+<section class="step step-compact" id="step-bridges">
+  <h2>Bridged chat</h2>
+  <p class="bridges-lead step-lead">Telegram stays in <strong>Forkgram</strong>. <strong>WhatsApp</strong> on the Flip goes through <strong>FluffyChat</strong> (bridged from your phone’s WhatsApp). Signal and Google Voice are not in the wizard yet.</p>
+  <p class="note"><a href="../../docs/BRIDGES-FLIP2.md" target="_blank" rel="noopener">Full guide</a> · <strong>Flip&nbsp;2 Companion</strong> recommended for install and sign-in (browser can copy text only).</p>
+
+  <div id="bridges-panel" class="bridges-tab-panel">
+    <input type="url" id="bridges-homeserver" class="wide hidden" autocomplete="off" spellcheck="false" value="https://bridge.flip2burn.online" aria-hidden="true">
+
+    <div class="bridges-steps">
+      <section class="bridges-step" aria-labelledby="bridges-step0-title">
+        <h3 class="bridges-step-title" id="bridges-step0-title"><span class="bridges-step-num">1</span> Put FluffyChat on the phone</h3>
+        <p class="note bridges-step-lead">Downloads the pinned FluffyChat APK and installs it over USB. Does not depend on Bundled Apps or a full profile install.</p>
+        <div class="bridges-primary-actions">
+          <button type="button" id="bridges-install-fluffy" class="bridges-primary-btn">Download and install FluffyChat</button>
+        </div>
+        <span id="bridges-install-msg" class="status"></span>
+      </section>
+
+      <section class="bridges-step" aria-labelledby="bridges-step1-title">
+        <h3 class="bridges-step-title" id="bridges-step1-title"><span class="bridges-step-num">2</span> Get a chat account</h3>
+        <p class="note bridges-step-lead">One Matrix user on <code class="bridges-hs-inline">https://bridge.flip2burn.online</code> — not a server admin account.</p>
+        <div class="bridges-account-block" id="bridges-account-block">
+          <p class="note" id="bridges-secret-hint">Companion reads the registration key from your bridge kit on this PC when available.</p>
+          <label class="stacked">Pick a username <span class="note">(letters and numbers only)</span>
+            <input type="text" id="bridges-username" class="wide" autocomplete="off" spellcheck="false" placeholder="e.g. flip2lab">
+          </label>
+          <label class="stacked">Password <span class="note">(leave blank to auto-generate)</span>
+            <input type="password" id="bridges-password" class="wide" autocomplete="new-password">
+          </label>
+          <label class="stacked hidden" id="bridges-secret-wrap">Registration key
+            <input type="password" id="bridges-reg-secret" class="wide" autocomplete="off" spellcheck="false">
+          </label>
+          <label class="inline bridges-secret-manual"><input type="checkbox" id="bridges-secret-manual"> Enter registration key by hand</label>
+          <div class="action-row action-row--compact bridges-account-actions">
+            <button type="button" id="bridges-create-account">Create chat account</button>
+            <button type="button" id="bridges-recall-creds" class="ghost small">Load account saved on this PC</button>
+          </div>
+          <span id="bridges-msg-account" class="status bridges-status" role="status" aria-live="polite"></span>
+          <div id="bridges-creds" class="bridges-creds hidden">
+            <p class="note bridges-creds-label">Your account</p>
+            <p class="bridges-creds-mxid-line"><strong id="bridges-creds-mxid"></strong></p>
+            <p class="note">Password: <code id="bridges-creds-pass"></code>
+              <button type="button" id="bridges-copy-pass" class="small ghost">Copy password</button>
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="bridges-step" aria-labelledby="bridges-step2-title">
+        <h3 class="bridges-step-title" id="bridges-step2-title"><span class="bridges-step-num">3</span> Sign in on the Flip <span class="bridges-step-badge">recommended</span></h3>
+        <p class="note bridges-step-lead">Pushes a one-tap restore file to the phone — no typing homeserver or password on the small screen.</p>
+        <div class="bridges-primary-actions">
+          <button type="button" id="bridges-push-fluffy-session" class="bridges-primary-btn">Put sign-in file on phone</button>
+        </div>
+        <span id="bridges-msg-step3" class="status bridges-status bridges-step-status" role="status" aria-live="polite"></span>
+        <p class="note bridges-step-after">On the Flip: open FluffyChat → <em>Restore backup / Hydrate</em> → <strong>Download</strong> → pick the newest <code>fluffychat-session-… .json</code>.</p>
+        <button type="button" id="bridges-open-signin" class="small ghost">Only open FluffyChat on phone</button>
+      </section>
+
+      <section class="bridges-step bridges-step-pairing" aria-labelledby="bridges-step3-title">
+        <h3 class="bridges-step-title" id="bridges-step3-title"><span class="bridges-step-num">4</span> Link WhatsApp</h3>
+        <p class="note bridges-step-lead">Scan the QR on this computer with your <strong>smartphone WhatsApp</strong> (Settings → Linked devices → Link a device). You do not need to chat with a bot on the Flip.</p>
+        <div class="bridges-desktop-pair-grid bridges-desktop-pair-grid--wa-only">
+          <div class="bridges-desktop-pair-card" id="bridges-pair-card-whatsapp">
+            <button type="button" id="bridges-wa-qr" class="bridges-primary-btn">Show WhatsApp QR</button>
+            <div id="bridges-wa-qr-display" class="bridges-wa-qr-display hidden">
+              <img id="bridges-wa-qr-img" alt="WhatsApp login QR" width="280" height="280">
+              <p class="note" id="bridges-wa-qr-hint"></p>
+            </div>
+          </div>
+        </div>
+        <p class="note">Signal and Google Voice pairing is paused in this wizard — WhatsApp only for now.</p>
+        <input type="password" id="bridges-wa-password" class="hidden" autocomplete="current-password" aria-hidden="true" tabindex="-1">
+        <span id="bridges-msg-step4" class="status bridges-status bridges-step-status" role="status" aria-live="polite"></span>
+
+        <section class="bridges-how-to-use" aria-labelledby="bridges-how-to-use-title">
+          <h4 class="bridges-how-to-use-title" id="bridges-how-to-use-title">Using WhatsApp on the Flip</h4>
+          <p class="note bridges-step-lead">After steps 3 and 4, open <strong>FluffyChat</strong> on the phone (from the app menu). Your WhatsApp chats show up like a normal chat list — one room per conversation.</p>
+          <ol class="bridges-how-to-use-steps note">
+            <li><strong>D-pad up/down</strong> — move through conversations.</li>
+            <li><strong>OK</strong> — open a chat and read messages.</li>
+            <li><strong>Compose</strong> — tap the message field, use the Flip keyboard (or Null Keyboard + BACK to delete).</li>
+            <li>Reply here; delivery goes through WhatsApp like on your linked phone.</li>
+            <li>Keep your smartphone online sometimes — the bridge syncs from the linked WhatsApp device.</li>
+          </ol>
+          <p class="note">New chats may take a minute to appear after the first sync. Telegram stays in <strong>Forkgram</strong>, not FluffyChat.</p>
+        </section>
+
+        <details class="bridges-more bridges-pair-fallback hidden" id="bridges-pair-fallback-details">
+          <summary>Advanced: bridge bot chats (all networks)</summary>
+          <p class="note">Not needed for WhatsApp QR pairing. Signal/Google Voice helpers are tabled.</p>
+          <div class="bridges-primary-actions">
+            <button type="button" id="bridges-bootstrap-bots" class="ghost">Start WhatsApp bridge chat only</button>
+          </div>
+          <div id="bridges-bot-list" class="bridges-bot-list"></div>
+        </details>
+        <div id="bridges-pair-stubs-signal-gvoice" class="hidden" aria-hidden="true">
+          <button type="button" id="bridges-pair-signal" tabindex="-1"></button>
+          <button type="button" id="bridges-pair-gvoice" tabindex="-1"></button>
+          <button type="button" id="bridges-gvoice-submit" tabindex="-1"></button>
+          <textarea id="bridges-gvoice-cookies" tabindex="-1"></textarea>
+        </div>
+      </section>
+
+      <details class="bridges-more">
+        <summary>Type login on the Flip yourself, backups, server options</summary>
+        <p class="note">Use these if Hydrate failed or you prefer manual sign-in. Paste actions need Companion + USB debugging.</p>
+        <div class="action-row action-row--compact">
+          <button type="button" id="bridges-copy-hs" class="ghost small">Copy server URL</button>
+          <button type="button" id="bridges-paste-hs-on-phone" class="small ghost">Paste server URL on phone</button>
+        </div>
+        <div id="bridges-creds-manual" class="bridges-creds-manual hidden">
+          <button type="button" id="bridges-paste-user-on-phone" class="small ghost">Paste username on phone</button>
+          <button type="button" id="bridges-paste-mxid-on-phone" class="small ghost">Paste full @name on phone</button>
+          <button type="button" id="bridges-paste-pass-on-phone" class="small ghost">Paste password on phone</button>
+          <button type="button" id="bridges-copy-creds" class="small ghost">Copy all fields</button>
+          <button type="button" id="bridges-push-creds-phone" class="small">Save text login file on phone</button>
+          <button type="button" id="bridges-signin-assisted" class="small">Open FluffyChat + copy server URL</button>
+        </div>
+        <details class="bridges-more-inner">
+          <summary>PC backup files</summary>
+          <div class="action-row action-row--compact bridges-backup-row">
+            <button type="button" id="bridges-export-backup" class="ghost small">Save PC login backup…</button>
+            <button type="button" id="bridges-import-backup" class="ghost small">Restore PC login backup…</button>
+            <button type="button" id="bridges-export-fluffy-session" class="ghost small">Save Hydrate file on PC…</button>
+            <button type="button" id="bridges-push-fluffy-backup" class="ghost small">Push backup from another FluffyChat…</button>
+          </div>
+        </details>
+        <select id="bridges-tier" class="hidden" aria-hidden="true" tabindex="-1">
+          <option value="1">On phone only (limited)</option>
+          <option value="2" selected>flip2burn server</option>
+          <option value="3">My own server</option>
+        </select>
+        <p class="note hidden" id="bridges-tier-note"></p>
+      </details>
+    </div>
+
+    <span id="bridges-msg" class="status bridges-status" role="status" aria-live="polite"></span>
+  </div>
 </section>
 
 <section class="step step-compact" id="step-apps">
@@ -143,79 +287,8 @@
   </div>
   <pre class="log hidden" id="apps-log"></pre>
   <details class="apps-panel apps-advanced-panel">
-    <summary>Advanced (messaging, Managed, unroot)</summary>
-    <details class="apps-subpanel hidden" id="bridges-panel">
-      <summary>Unified messaging (Matrix bridges)</summary>
-      <p class="note">Forkgram stays Telegram. FluffyChat + bridged WhatsApp, Signal, Google Voice. <a href="../../docs/BRIDGES-FLIP2.md" target="_blank" rel="noopener">Docs</a></p>
-    <label class="stacked">Homeserver URL
-      <input type="url" id="bridges-homeserver" class="wide" autocomplete="off" spellcheck="false" value="https://bridge.flip2burn.online" placeholder="https://bridge.flip2burn.online">
-    </label>
-    <div class="action-row action-row--compact">
-      <button type="button" id="bridges-copy-hs" class="ghost small">Copy URL</button>
-      <button type="button" id="bridges-paste-hs-on-phone" class="small ghost">Paste homeserver on phone</button>
-      <button type="button" id="bridges-open-signin" class="small">Open sign-in on phone</button>
-    </div>
-    <div class="bridges-account-block" id="bridges-account-block">
-      <p class="note" id="bridges-secret-hint">Create an end-user Matrix account (not admin).</p>
-      <label class="stacked">Username (localpart)
-        <input type="text" id="bridges-username" class="wide" autocomplete="off" spellcheck="false" placeholder="alice">
-      </label>
-      <label class="stacked">Password <span class="note">(optional — generated if blank)</span>
-        <input type="password" id="bridges-password" class="wide" autocomplete="new-password">
-      </label>
-      <label class="stacked hidden" id="bridges-secret-wrap">Registration shared secret
-        <input type="password" id="bridges-reg-secret" class="wide" autocomplete="off" spellcheck="false">
-      </label>
-      <label class="inline"><input type="checkbox" id="bridges-secret-manual"> Paste registration secret manually</label>
-      <div class="action-row action-row--compact">
-        <button type="button" id="bridges-create-account">Create Matrix account</button>
-        <button type="button" id="bridges-recall-creds" class="ghost small">Show last saved on this PC</button>
-        <button type="button" id="bridges-export-backup" class="ghost small">Export Flip2 login (.json)…</button>
-        <button type="button" id="bridges-import-backup" class="ghost small">Restore Flip2 login on PC…</button>
-        <button type="button" id="bridges-push-fluffy-backup" class="small">Push FluffyChat session backup to phone…</button>
-        <button type="button" id="bridges-export-fluffy-session" class="small ghost">Save FluffyChat session for phone…</button>
-        <button type="button" id="bridges-push-fluffy-session" class="small">Push FluffyChat login bundle to phone</button>
-      </div>
-      <p class="note">Flip2 <strong>.json</strong> restores wizard/Companion login only. <strong>Save / Push FluffyChat login bundle</strong> logs in on the PC and builds a Hydrate file (no typing on the Flip). <strong>Push … session backup</strong> is for a dump exported from FluffyChat on another device. On the Flip: sign-in → <em>Hydrate</em> → Download → file.</p>
-      <div id="bridges-creds" class="bridges-creds hidden">
-        <p><strong id="bridges-creds-mxid"></strong>
-          <button type="button" id="bridges-paste-user-on-phone" class="small ghost">Paste username on phone</button>
-          <button type="button" id="bridges-paste-mxid-on-phone" class="small ghost">Paste full MXID</button></p>
-        <p class="note">Username paste sends <em>localpart only</em> (e.g. alice) for FluffyChat — not @alice:server.</p>
-        <p class="note">Password (shown once): <code id="bridges-creds-pass"></code>
-          <button type="button" id="bridges-copy-pass" class="small ghost">Copy</button>
-          <button type="button" id="bridges-paste-pass-on-phone" class="small ghost">Paste password on phone</button></p>
-        <p class="note">Focus the field in FluffyChat first, then use Paste on phone — or long-press in the field and Paste.</p>
-        <button type="button" id="bridges-copy-creds" class="small ghost">Copy all for FluffyChat</button>
-        <button type="button" id="bridges-push-creds-phone" class="small">Save login file on phone (if paste fails)</button>
-        <button type="button" id="bridges-signin-assisted" class="small">Open sign-in + paste homeserver</button>
-      </div>
-      <div class="bridges-wa-qr-block" id="bridges-wa-qr-block">
-        <p class="note">Pair WhatsApp: Matrix password from creds above or type here. Scan QR with smartphone WhatsApp (Linked devices).</p>
-        <label class="stacked">Matrix password (for desktop QR)
-          <input type="password" id="bridges-wa-password" class="wide" autocomplete="current-password">
-        </label>
-        <div class="action-row action-row--compact">
-          <button type="button" id="bridges-wa-qr">Show WhatsApp QR on desktop</button>
-        </div>
-        <div id="bridges-wa-qr-display" class="bridges-wa-qr-display hidden">
-          <img id="bridges-wa-qr-img" alt="WhatsApp login QR" width="280" height="280">
-          <p class="note" id="bridges-wa-qr-hint"></p>
-        </div>
-      </div>
-    </div>
-    <label class="inline">Bridge tier:
-      <select id="bridges-tier">
-        <option value="1">1 — on-device (try first)</option>
-        <option value="2" selected>2 — VPS (flip2burn)</option>
-        <option value="3">3 — homelab</option>
-      </select>
-    </label>
-    <p class="note" id="bridges-tier-note"></p>
-    <p class="note">Sign into Matrix on the phone, then DM each bridge bot and send the pairing command shown.</p>
-    <div id="bridges-bot-list" class="bridges-bot-list"></div>
-      <span id="bridges-msg" class="status"></span>
-    </details>
+    <summary>Advanced (Managed, unroot)</summary>
+    <p class="note"><button type="button" class="tier-jump ghost small" data-goto-step="bridges">Bridged chat (WA / Signal / GV)</button> has its own tab — no need to enable FluffyChat under Bundled Apps.</p>
     <details class="apps-subpanel">
       <summary>Device owner (Managed)</summary>
       <div id="apps-owner" class="hidden">
@@ -594,6 +667,12 @@
     <span id="device-transport" class="status"></span>
     <button type="button" id="device-connect" class="small">Connect phone</button>
   </div>
+  <div class="action-row action-row--compact">
+    <button type="button" id="device-clear-staging" class="ghost" data-device-action>Clear wizard staging on phone</button>
+    <span id="device-clear-staging-msg" class="status"></span>
+  </div>
+  <p class="note">Clears installer scratch space under /data/local and bridge helper files in Download. Does not remove your apps.</p>
+  <pre class="log hidden" id="device-clear-staging-log"></pre>
 
   <h3>Install apk</h3>
   <div class="action-row action-row--compact">
@@ -788,6 +867,7 @@
 <script src="js/profiles.js"></script>
 <script src="js/manager.js"></script>
 <script src="js/bridge-defaults.js"></script>
+<script src="js/matrix-browser.js"></script>
 <script src="js/bridges.js"></script>
 <script src="js/device.js"></script>
 <script src="js/main.js"></script>

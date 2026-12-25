@@ -2,12 +2,16 @@
 
 Matrix homeserver for Flip2 FluffyChat: **WhatsApp**, **Signal**, **Google Voice** via mautrix. Separate from static **flip2burn.online** (S3/CloudFront wizard only).
 
+**Lower cost / simpler ops:** [BRIDGE-LIGHTSAIL.md](BRIDGE-LIGHTSAIL.md) — single Lightsail VM, no ALB (~$24/mo 4 GB plan).
+
 ## URLs
 
 | Endpoint | Purpose |
 |----------|---------|
 | `https://bridge.flip2burn.online` | Client API (FluffyChat homeserver URL) |
 | `https://bridge.flip2burn.online/_matrix/client/versions` | Health / version probe |
+| `https://bridge.flip2burn.online/_flip2/health` | Registration broker probe (`flip2-register`) |
+| `https://bridge.flip2burn.online/_flip2/v1/register` | Browser-safe Matrix user create (wizard on flip2burn.online) |
 
 Federation **8448** is disabled in v1 public posture.
 
@@ -115,4 +119,5 @@ flip2 bridges on-device open-signin
 ## Related
 
 - [BRIDGE-HOSTING.md](BRIDGE-HOSTING.md)
+- [BRIDGE-SECURITY-UPDATES.md](BRIDGE-SECURITY-UPDATES.md) — image pins, rotation, patching when stack is live
 - [BRIDGES-FLIP2.md](BRIDGES-FLIP2.md)

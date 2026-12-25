@@ -66,5 +66,10 @@ docker run --rm -v "${HS_VOL}:/data" -v /tmp/registered-bridges.list:/tmp/list:r
   python:3.11-alpine python3 /patch.py
 
 log "Restart synapse + start bridges"
-docker compose -f compose.synapse.yml -f compose.vps.yml -f compose.prod.yml \
-  --profile synapse --profile bridges up -d
+COMPOSE_FILES="-f compose.synapse.yml -f compose.vps.yml"
+if [[ -f compose.lightsail.yml ]]; then
+  COMPOSE_FILES="${COMPOSE_FILES} -f compose.lightsail.yml"
+elif [[ -f compose.prod.yml ]]; then
+  COMPOSE_FILES="${COMPOSE_FILES} -f compose.prod.yml"
+fi
+docker compose ${COMPOSE_FILES} --profile synapse --profile bridges up -d
