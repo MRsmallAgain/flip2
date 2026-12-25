@@ -548,16 +548,6 @@ function runPushAndInstallCore() {
   }
   var pushTotal = Object.keys(pushSet).length;
   var useHost = window.FLIP2_NATIVE && window.FLIP2_NATIVE.wizardHostPrepare;
-  if (!useHost && PROFILES.selectedId === 'managed') {
-    setInstallProgressVisible(false);
-    var managedMsg = 'Managed needs Flip 2 Companion app';
-    setStatus('inst-msg', managedMsg, 'bad');
-    setStripInstall(managedMsg, 'bad');
-    showInstallErrorPanel(managedMsg);
-    $('inst-retry').classList.remove('hidden');
-    $('inst-btn').disabled = false;
-    return;
-  }
   if (!useHost) {
     setStatus('inst-msg', 'pushing ' + Object.keys(pushSet).length + ' files…', 'wait');
     setStripInstall('Install running', 'wait');
