@@ -56,6 +56,9 @@ companion/vcom-driver-win/*
 # External APKs fetched by flip2 source fetch
 pipeline/deploy/sources/
 
+# Local staging for sync-site-packages.sh / manual S3 uploads (APKs gitignored via **/*.apk)
+pipeline/deploy/incoming/
+
 # Local MTK / SP Flash tooling (host-only clones, not part of repo)
 .venv-mtk/
 mtkclient/
